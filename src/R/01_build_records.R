@@ -1,0 +1,175 @@
+load_project_config <- function(path = "config/config.yml") {
+  if (!requireNamespace("yaml", quietly = TRUE)) {
+    stop("Package 'yaml' is required. Install with install.packages('yaml').", call. = FALSE)
+  }
+  if (!file.exists(path)) {
+    stop(sprintf("Config file not found: %s", path), call. = FALSE)
+  }
+  cfg <- yaml::read_yaml(path)
+  validate_project_config(cfg)
+  cfg
+}
+
+validate_project_config <- function(cfg) {
+  required_path_keys <- c("data_dir", "raw_dir", "interim_dir", "results_dir", "scripts_dir", "raw_records_file", "cleaned_data_file")
+  missing_path_keys <- required_path_keys[!required_path_keys %in% names(cfg$paths)]
+  if (length(missing_path_keys) > 0) {
+    stop(
+      sprintf("Missing required config paths keys: %s", paste(missing_path_keys, collapse = ", ")),
+      call. = FALSE
+    )
+  }
+
+  if (is.null(cfg$stages) || length(cfg$stages) == 0) {
+    stop("Config must define at least one stage in `stages`.", call. = FALSE)
+  }
+
+  missing_scripts <- character(0)
+  for (stage_name in names(cfg$stages)) {
+    scripts <- cfg$stages[[stage_name]]$scripts
+    if (is.null(scripts) || length(scripts) == 0) {
+      missing_scripts <- c(missing_scripts, sprintf("%s:<none>", stage_name))
+      next
+    }
+    for (script_name in scripts) {
+      script_path <- file.path(cfg$paths$scripts_dir, script_name)
+      if (!file.exists(script_path)) {
+        missing_scripts <- c(missing_scripts, script_path)
+      }
+    }
+  }
+  if (length(missing_scripts) > 0) {
+    stop(
+      sprintf("Stage scripts missing or invalid: %s", paste(missing_scripts, collapse = ", ")),
+      call. = FALSE
+    )
+  }
+
+  invisible(TRUE)
+}
+
+list_artifact_files <- function() {
+  all_files <- list.files(".", recursive = TRUE, full.names = TRUE, all.files = FALSE, no.. = TRUE)
+  all_files <- all_files[file.info(all_files)$isdir %in% FALSE]
+  all_files <- gsub("\\\\", "/", all_files)
+
+  # Exclude source/control/data directories from artifact harvesting.
+  excluded_prefixes <- c(
+    ".git/", ".github/", "src/", "scripts/", "config/", "docs/", "tests/", "tools/",
+    "data/", "renv/", "_targets/", "results/"
+  )
+  keep <- !vapply(all_files, function(p) any(startsWith(p, excluded_prefixes)), logical(1))
+  all_files[keep]
+}
+
+snapshot_artifacts <- function() {
+  files <- list_artifact_files()
+  if (length(files) == 0) return(setNames(character(0), character(0)))
+  info <- file.info(files)
+  sig <- paste0(info$size, "::", as.numeric(info$mtime))
+  names(sig) <- files
+  sig
+}
+
+relocate_stage_artifacts <- function(stage_name, before_sig, cfg) {
+  if (!isTRUE(cfg$runtime$collect_artifacts)) return(invisible(NULL))
+
+  after_sig <- snapshot_artifacts()
+  persist <- cfg$runtime$persist_root_files
+  if (is.null(persist)) persist <- character(0)
+
+  changed <- names(after_sig)[!(names(after_sig) %in% names(before_sig) & after_sig == before_sig[names(after_sig)])]
+  if (length(changed) == 0) return(invisible(NULL))
+
+  changed <- changed[!(basename(changed) %in% persist)]
+  if (length(changed) == 0) return(invisible(NULL))
+
+  stage_root <- file.path(cfg$paths$results_dir, stage_name, "legacy_artifacts")
+  dir.create(stage_root, recursive = TRUE, showWarnings = FALSE)
+
+  for (src in changed) {
+    if (!file.exists(src)) next
+    dest <- file.path(stage_root, src)
+    dir.create(dirname(dest), recursive = TRUE, showWarnings = FALSE)
+
+    moved <- suppressWarnings(file.rename(src, dest))
+    if (!isTRUE(moved)) {
+      copied <- file.copy(src, dest, overwrite = TRUE)
+      if (isTRUE(copied)) {
+        unlink(src, recursive = TRUE, force = TRUE)
+      }
+    }
+  }
+
+  invisible(NULL)
+}
+
+prepare_stage_inputs <- function(stage_name, cfg) {
+  # No-op: stages read directly from configured paths in cfg.
+  invisible(NULL)
+}
+
+run_script <- function(script_name, cfg) {
+  script_path <- file.path(cfg$paths$scripts_dir, script_name)
+  if (!file.exists(script_path)) {
+    stop(sprintf("Script not found: %s", script_path), call. = FALSE)
+  }
+  if (isTRUE(cfg$runtime$verbose)) {
+    message(sprintf("[run] %s", script_path))
+  }
+  source(script_path, chdir = FALSE, local = new.env(parent = globalenv()))
+  invisible(script_path)
+}
+
+log_stage_result <- function(result, cfg) {
+  log_dir <- file.path(cfg$paths$results_dir, "pipeline")
+  dir.create(log_dir, recursive = TRUE, showWarnings = FALSE)
+  log_path <- file.path(log_dir, "stage_execution_log.csv")
+
+  row <- data.frame(
+    stage = as.character(result$stage),
+    started_at = format(result$started_at, tz = "UTC", usetz = TRUE),
+    finished_at = format(result$finished_at, tz = "UTC", usetz = TRUE),
+    duration_sec = as.numeric(difftime(result$finished_at, result$started_at, units = "secs")),
+    scripts = paste(result$scripts, collapse = "|"),
+    stringsAsFactors = FALSE
+  )
+
+  if (file.exists(log_path)) {
+    out <- rbind(read.csv(log_path, stringsAsFactors = FALSE), row)
+  } else {
+    out <- row
+  }
+  write.csv(out, log_path, row.names = FALSE)
+  invisible(log_path)
+}
+
+run_stage <- function(stage_name, cfg) {
+  stage_cfg <- cfg$stages[[stage_name]]
+  if (is.null(stage_cfg) || is.null(stage_cfg$scripts)) {
+    stop(sprintf("Stage '%s' not configured in config/config.yml", stage_name), call. = FALSE)
+  }
+
+  prepare_stage_inputs(stage_name, cfg)
+  before_sig <- snapshot_artifacts()
+
+  started_at <- Sys.time()
+  scripts_run <- vapply(
+    stage_cfg$scripts,
+    FUN = function(s) {
+      run_script(s, cfg)
+      s
+    },
+    FUN.VALUE = character(1)
+  )
+  relocate_stage_artifacts(stage_name, before_sig, cfg)
+
+  result <- list(
+    stage = stage_name,
+    started_at = started_at,
+    finished_at = Sys.time(),
+    scripts = unname(scripts_run)
+  )
+  log_stage_result(result, cfg)
+  result
+}
