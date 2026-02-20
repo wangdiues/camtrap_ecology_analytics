@@ -12,6 +12,8 @@ library(janitor)
 library(overlap)
 library(patchwork)
 
+set.seed(42)  # reproducibility: overlap bootstrap CI estimation
+
 output_dir <- file.path("results", "tiger_prey")
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 

@@ -20,6 +20,8 @@ library(gridExtra)
 library(ggridges)
 library(plotly)
 
+set.seed(42)  # reproducibility: fitact bootstrap resampling
+
 cat("=== PHASE 3: ACTIVITY & TEMPORAL MODELS ===\n")
 
 # ================================================================================

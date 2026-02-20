@@ -17,6 +17,8 @@ library(broom)
 library(gridExtra)
 library(corrplot)
 
+set.seed(42)  # reproducibility: parboot parametric bootstrap
+
 cat("=== PHASE 3: SINGLE-SEASON OCCUPANCY MODELS ===\n")
 
 # ================================================================================
