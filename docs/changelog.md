@@ -32,3 +32,7 @@
 - Added config preflight validation to fail early on missing stage scripts.
 - Added stage execution logging to `results/pipeline/stage_execution_log.csv`.
 - Added architecture tests to assert registry consistency and pipeline target coverage.
+- Fixed `tests/testthat.R` test discovery pattern (`pattern` instead of invalid `filter`).
+- Added lockfile sanity checker: `tools/check_lockfile.R`.
+- CI now enforces lockfile sanity before restore and includes dependency fallback install.
+- Updated `renv.lock` from empty to a non-empty baseline package set.

@@ -16,11 +16,19 @@ jobs:
         with:
           r-version: 'release'
 
+      - name: Lockfile sanity check
+        run: |
+          Rscript tools/check_lockfile.R
+
       - uses: r-lib/actions/setup-renv@v2
 
       - name: Restore dependencies
         run: |
           Rscript -e "renv::settings\$use.cache(FALSE); renv::restore(prompt=FALSE)"
+
+      - name: Dependency fallback for CI runner
+        run: |
+          Rscript -e "pkgs <- c('yaml','testthat','readr','dplyr','lubridate','tidyr','broom','targets','jsonlite'); miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly=TRUE)]; if (length(miss)>0) install.packages(miss, repos='https://cloud.r-project.org')"
 
       - name: Repository validation
         run: |

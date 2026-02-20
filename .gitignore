@@ -7,10 +7,12 @@ Thumbs.db
 .RData
 .Rproj.user/
 .Ruserdata
+.Rlib/
 
 # Targets / caches
 _targets/
 .targets/
+renv/library/
 
 # Python / misc envs
 .venv/

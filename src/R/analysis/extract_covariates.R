@@ -131,20 +131,20 @@ run_covariate_extraction_module <- function(cfg = NULL) {
   dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
   # Bioclim long-term climatology covariates.
-  bio1 <- ct_extract_raster(points_sf, file.path(ext_root, "bio_clim_historical_Bhutan1986_2015", "Historical_1986-2015_bio1.tif"), "bio1_ann_temp")
-  bio12 <- ct_extract_raster(points_sf, file.path(ext_root, "bio_clim_historical_Bhutan1986_2015", "Historical_1986-2015_bio12.tif"), "bio12_ann_precip")
-  bio4 <- ct_extract_raster(points_sf, file.path(ext_root, "bio_clim_historical_Bhutan1986_2015", "Historical_1986-2015_bio4.tif"), "bio4_temp_seasonality")
-  bio15 <- ct_extract_raster(points_sf, file.path(ext_root, "bio_clim_historical_Bhutan1986_2015", "Historical_1986-2015_bio15.tif"), "bio15_precip_seasonality")
-  dem <- ct_extract_raster(points_sf, file.path(ext_root, "dem", "DEM_Bhutan_12.5NG.tif"), "elevation_m")
+  bio1 <- ct_extract_raster(points_sf, file.path(ext_root, "bioclim_1986_2015", "bio1.tif"), "bio1_ann_temp")
+  bio12 <- ct_extract_raster(points_sf, file.path(ext_root, "bioclim_1986_2015", "bio12.tif"), "bio12_ann_precip")
+  bio4 <- ct_extract_raster(points_sf, file.path(ext_root, "bioclim_1986_2015", "bio4.tif"), "bio4_temp_seasonality")
+  bio15 <- ct_extract_raster(points_sf, file.path(ext_root, "bioclim_1986_2015", "bio15.tif"), "bio15_precip_seasonality")
+  dem <- ct_extract_raster(points_sf, file.path(ext_root, "dem", "dem_bhutan.tif"), "elevation_m")
 
-  dist_water <- ct_extract_min_distance_m(points_sf, file.path(ext_root, "water_sources", "watershed_water_source.shp"), "dist_water_source_m")
-  dist_river <- ct_extract_min_distance_m(points_sf, file.path(ext_root, "rivers_streams", "Major_Rivers.shp"), "dist_major_river_m")
-  dist_stream <- ct_extract_min_distance_m(points_sf, file.path(ext_root, "rivers_streams", "Stream_above3.shp"), "dist_stream_m")
-  dist_road <- ct_extract_min_distance_m(points_sf, file.path(ext_root, "road_network_bhutan", "Road Network of Bhutan.shp"), "dist_road_m")
-  dist_building <- ct_extract_min_distance_m(points_sf, file.path(ext_root, "NCRP_building_footprints", "NCRP Building Footprints.shp"), "dist_building_m")
+  dist_water <- ct_extract_min_distance_m(points_sf, file.path(ext_root, "water_sources", "water_sources.shp"), "dist_water_source_m")
+  dist_river <- ct_extract_min_distance_m(points_sf, file.path(ext_root, "rivers_streams", "major_rivers.shp"), "dist_major_river_m")
+  dist_stream <- ct_extract_min_distance_m(points_sf, file.path(ext_root, "rivers_streams", "streams.shp"), "dist_stream_m")
+  dist_road <- ct_extract_min_distance_m(points_sf, file.path(ext_root, "road_network", "road_network.shp"), "dist_road_m")
+  dist_building <- ct_extract_min_distance_m(points_sf, file.path(ext_root, "building_footprints", "building_footprints.shp"), "dist_building_m")
 
-  lulc <- ct_extract_polygon_class(points_sf, file.path(ext_root, "Land Use Land Cover 2020", "Land Use Land Cover 2020.shp"), "lulc_class")
-  cadastral <- ct_extract_cadastral_flag(points_sf, file.path(ext_root, "cadastral", "2022_07_01_cadastral_fixed.shp"), "in_cadastral")
+  lulc <- ct_extract_polygon_class(points_sf, file.path(ext_root, "lulc_2020", "lulc_2020.shp"), "lulc_class")
+  cadastral <- ct_extract_cadastral_flag(points_sf, file.path(ext_root, "cadastral", "cadastral_2022.shp"), "in_cadastral")
 
   covs <- station_base %>%
     left_join(bio1, by = "station") %>%

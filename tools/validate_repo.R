@@ -19,7 +19,9 @@ critical <- c(
   "LICENSE",
   "CITATION.cff",
   "docs/runbook.md",
-  "docs/model_registry.md"
+  "docs/model_registry.md",
+  "HISTORY.md",
+  "tools/check_lockfile.R"
 )
 invisible(lapply(critical, assert_non_empty))
 
@@ -34,7 +36,8 @@ tests <- c(
   "tests/testthat.R",
   "tests/test-data-contracts.R",
   "tests/test-cleaning-rules.R",
-  "tests/test-model-smoke.R"
+  "tests/test-model-smoke.R",
+  "tests/test-architecture.R"
 )
 invisible(lapply(tests, assert_non_empty))
 
