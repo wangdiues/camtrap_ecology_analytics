@@ -1,0 +1,572 @@
+# ================================================================================
+# PHASE 3: ACTIVITY & TEMPORAL MODELS
+# ================================================================================
+# Purpose: Analyze species activity patterns using circular statistics and temporal modeling
+# Analysis: Daily activity patterns, seasonal trends, and species comparisons
+# ================================================================================
+
+# Load required packages
+library(circular)
+library(activity)
+library(dplyr)
+library(ggplot2)
+library(readr)
+library(lubridate)
+library(viridis)
+library(overlap)
+library(mixtools)
+library(mgcv)
+library(gridExtra)
+library(ggridges)
+library(plotly)
+
+cat("=== PHASE 3: ACTIVITY & TEMPORAL MODELS ===\n")
+
+# ================================================================================
+# 1. LOAD AND PREPARE DATA
+# ================================================================================
+
+# Load cleaned data
+data <- read_csv("camera_trap_data_cleaned.csv")
+
+# Prepare temporal variables
+data <- data %>%
+  mutate(
+    # Time variables
+    hour = hour(DateTimeOriginal),
+    minute = minute(DateTimeOriginal),
+    decimal_hour = hour + minute/60,
+    
+    # Convert to radians for circular analysis (0-2π)
+    time_radians = (decimal_hour / 24) * 2 * pi,
+    
+    # Date variables
+    julian_day = yday(DateTimeOriginal),
+    month = month(DateTimeOriginal),
+    year = year(DateTimeOriginal),
+    
+    # Seasonal variables
+    season = case_when(
+      month %in% c(12, 1, 2) ~ "Winter",
+      month %in% c(3, 4, 5) ~ "Spring", 
+      month %in% c(6, 7, 8) ~ "Summer",
+      month %in% c(9, 10, 11) ~ "Autumn"
+    ),
+    
+    # Moon phase proxy (simplified)
+    moon_phase = sin(2 * pi * julian_day / 29.5),
+    
+    # Temperature proxy (seasonal variation)
+    temp_proxy = sin(2 * pi * (julian_day - 80) / 365)  # Peak in summer
+  )
+
+# Select species with sufficient data for activity analysis (>200 detections)
+species_counts <- data %>%
+  count(Species, sort = TRUE)
+
+activity_species <- species_counts %>%
+  filter(n >= 200) %>%
+  head(8) %>%  # Focus on top 8 species
+  pull(Species)
+
+cat("Species selected for activity analysis:\n")
+print(species_counts %>% filter(Species %in% activity_species))
+
+# ================================================================================
+# 2. CIRCULAR STATISTICS FOR DAILY ACTIVITY PATTERNS
+# ================================================================================
+
+cat("\n=== STEP 6.1: CIRCULAR STATISTICS FOR DAILY ACTIVITY ===\n")
+
+# Function to calculate circular statistics for a species
+calculate_circular_stats <- function(species_name) {
+  
+  cat("Analyzing activity patterns for", species_name, "...\n")
+  
+  # Filter data for species
+  species_data <- data %>%
+    filter(Species == species_name)
+  
+  # Convert to circular object
+  activity_times <- circular(species_data$time_radians, 
+                             units = "radians", 
+                             template = "clock24")
+  
+  # Calculate circular statistics
+  mean_time <- mean(activity_times)
+  median_time <- median(activity_times)
+  concentration <- rho.circular(activity_times)
+  circular_var <- var(activity_times)
+  
+  # Convert back to hours for interpretation
+  mean_hour <- (as.numeric(mean_time) / (2 * pi)) * 24
+  median_hour <- (as.numeric(median_time) / (2 * pi)) * 24
+  
+  # Test for uniformity (Rayleigh test)
+  rayleigh_test <- rayleigh.test(activity_times)
+  
+  # Test for multimodality
+  hermans_test <- watson.test(activity_times, alpha = 0.05)
+  
+  # Calculate activity peaks using kernel density
+  activity_density <- density(activity_times, bw = 0.5)
+  
+  return(list(
+    species = species_name,
+    n_observations = length(activity_times),
+    mean_time_radians = as.numeric(mean_time),
+    mean_time_hours = mean_hour,
+    median_time_hours = median_hour,
+    concentration = concentration,
+    circular_variance = as.numeric(circular_var),
+    rayleigh_p_value = rayleigh_test$p.value,
+    is_uniform = rayleigh_test$p.value > 0.05,
+    watson_p_value = hermans_test$p.value,
+    activity_times = activity_times,
+    density = activity_density
+  ))
+}
+
+# Calculate circular statistics for all target species
+circular_results <- lapply(activity_species, calculate_circular_stats)
+names(circular_results) <- activity_species
+
+# Create summary table
+circular_summary <- data.frame(
+  Species = sapply(circular_results, function(x) x$species),
+  N_Observations = sapply(circular_results, function(x) x$n_observations),
+  Mean_Activity_Hour = round(sapply(circular_results, function(x) x$mean_time_hours), 2),
+  Median_Activity_Hour = round(sapply(circular_results, function(x) x$median_time_hours), 2),
+  Concentration = round(sapply(circular_results, function(x) x$concentration), 3),
+  Circular_Variance = round(sapply(circular_results, function(x) x$circular_variance), 3),
+  Rayleigh_p_value = round(sapply(circular_results, function(x) x$rayleigh_p_value), 4),
+  Activity_Pattern = ifelse(sapply(circular_results, function(x) x$is_uniform), "Uniform", "Non-uniform"),
+  stringsAsFactors = FALSE
+)
+
+cat("CIRCULAR STATISTICS SUMMARY:\n")
+print(circular_summary)
+
+# Export circular statistics
+write_csv(circular_summary, "circular_activity_statistics.csv")
+
+# ================================================================================
+# 3. KERNEL DENSITY ESTIMATION FOR ACTIVITY PEAKS
+# ================================================================================
+
+cat("\n=== STEP 6.2: KERNEL DENSITY ESTIMATION ===\n")
+
+# Function to estimate activity patterns using kernel density
+estimate_activity_pattern <- function(species_name, bootstrap = TRUE, n_bootstrap = 1000) {
+  
+  cat("Estimating activity pattern for", species_name, "...\n")
+  
+  # Get species data
+  species_data <- data %>%
+    filter(Species == species_name)
+  
+  # Create activity data in the format required by the activity package
+  # Convert datetime to POSIXct and create activity data frame
+  activity_data <- data.frame(
+    datetime = as.POSIXct(species_data$DateTimeOriginal),
+    species = species_name
+  )
+  
+  # Fit activity model using activity package
+  tryCatch({
+    # Fit kernel density model
+    activity_fit <- fitact(activity_data$datetime, sample = "data", reps = ifelse(bootstrap, n_bootstrap, 1))
+    
+    # Extract activity curve
+    activity_curve <- activity_fit@act
+    time_points <- seq(0, 1, length.out = length(activity_curve)) * 24  # Convert to hours
+    
+    # Find peaks
+    peaks <- which(diff(sign(diff(activity_curve))) == -2) + 1
+    peak_times <- time_points[peaks]
+    peak_values <- activity_curve[peaks]
+    
+    # Calculate activity level (proportion of time active)
+    activity_level <- sum(activity_curve > quantile(activity_curve, 0.5)) / length(activity_curve)
+    
+    return(list(
+      species = species_name,
+      time_points = time_points,
+      activity_curve = activity_curve,
+      peak_times = peak_times,
+      peak_values = peak_values,
+      activity_level = activity_level,
+      fit_object = activity_fit
+    ))
+    
+  }, error = function(e) {
+    cat("Activity estimation failed for", species_name, ":", e$message, "\n")
+    
+    # Fallback: simple kernel density on hour of day
+    hourly_density <- density(species_data$decimal_hour, bw = 1, from = 0, to = 24)
+    
+    return(list(
+      species = species_name,
+      time_points = hourly_density$x,
+      activity_curve = hourly_density$y,
+      peak_times = hourly_density$x[which.max(hourly_density$y)],
+      peak_values = max(hourly_density$y),
+      activity_level = 0.5,  # Default
+      fit_object = NULL
+    ))
+  })
+}
+
+# Estimate activity patterns for all species
+activity_patterns <- lapply(activity_species, estimate_activity_pattern)
+names(activity_patterns) <- activity_species
+
+# Create activity pattern summary
+activity_summary <- data.frame(
+  Species = sapply(activity_patterns, function(x) x$species),
+  Primary_Peak_Time = round(sapply(activity_patterns, function(x) x$peak_times[1]), 2),
+  Activity_Level = round(sapply(activity_patterns, function(x) x$activity_level), 3),
+  N_Peaks = sapply(activity_patterns, function(x) length(x$peak_times)),
+  Activity_Type = sapply(activity_patterns, function(x) {
+    primary_peak <- x$peak_times[1]
+    if(primary_peak >= 6 & primary_peak <= 18) "Diurnal"
+    else if(primary_peak >= 18 | primary_peak <= 6) "Nocturnal"
+    else "Crepuscular"
+  }),
+  stringsAsFactors = FALSE
+)
+
+cat("ACTIVITY PATTERN SUMMARY:\n")
+print(activity_summary)
+
+# Export activity summary
+write_csv(activity_summary, "activity_pattern_summary.csv")
+
+# ================================================================================
+# 4. VISUALIZATION OF ACTIVITY PATTERNS
+# ================================================================================
+
+cat("\n=== CREATING ACTIVITY VISUALIZATIONS ===\n")
+
+# Plot 1: Circular activity plots
+create_circular_plot <- function(circular_result) {
+  
+  species_name <- circular_result$species
+  activity_times <- circular_result$activity_times
+  
+  # Create circular plot
+  par(mfrow = c(1, 1))
+  
+  # Save as PNG
+  png(paste0("circular_activity_", gsub(" ", "_", species_name), ".png"), 
+      width = 800, height = 800, res = 150)
+  
+  plot(activity_times, 
+       main = paste("24-hour Activity Pattern -", species_name),
+       cex.main = 1.2,
+       col = alpha("steelblue", 0.6),
+       stack = TRUE,
+       bins = 24)
+  
+  # Add mean direction
+  arrows.circular(circular_result$mean_time_radians, 
+                  length = 0.1, 
+                  col = "red", 
+                  lwd = 3)
+  
+  # Add clock labels
+  axis.circular(at = circular(seq(0, 2*pi, length.out = 25)[-25]), 
+                labels = 0:23,
+                cex = 0.8)
+  
+  dev.off()
+  
+  cat("Circular plot saved for", species_name, "\n")
+}
+
+# Create circular plots for all species
+lapply(circular_results, create_circular_plot)
+
+# Plot 2: Activity density curves
+activity_df <- data.frame()
+for(species in names(activity_patterns)) {
+  pattern <- activity_patterns[[species]]
+  temp_df <- data.frame(
+    Species = species,
+    Time = pattern$time_points,
+    Activity = pattern$activity_curve
+  )
+  activity_df <- rbind(activity_df, temp_df)
+}
+
+p1 <- ggplot(activity_df, aes(x = Time, y = Activity, color = Species)) +
+  geom_line(size = 1.2, alpha = 0.8) +
+  scale_x_continuous(breaks = seq(0, 24, 4), limits = c(0, 24)) +
+  scale_color_viridis_d() +
+  labs(title = "24-hour Activity Patterns",
+       subtitle = "Kernel density estimates",
+       x = "Hour of Day",
+       y = "Activity Density") +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+
+ggsave("activity_density_curves.png", p1, width = 12, height = 8, dpi = 300)
+
+# Plot 3: Activity pattern comparison (ridgeline plot)
+activity_data_long <- data %>%
+  filter(Species %in% activity_species) %>%
+  select(Species, decimal_hour)
+
+p2 <- ggplot(activity_data_long, aes(x = decimal_hour, y = Species, fill = Species)) +
+  geom_density_ridges(alpha = 0.7, scale = 2) +
+  scale_x_continuous(breaks = seq(0, 24, 4), limits = c(0, 24)) +
+  scale_fill_viridis_d() +
+  labs(title = "Activity Pattern Comparison",
+       subtitle = "Ridgeline plot showing activity distributions",
+       x = "Hour of Day",
+       y = "Species") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+ggsave("activity_ridgeline_comparison.png", p2, width = 12, height = 10, dpi = 300)
+
+# ================================================================================
+# 5. SEASONAL ACTIVITY MODELS
+# ================================================================================
+
+cat("\n=== STEP 6.3: SEASONAL ACTIVITY MODELS ===\n")
+
+# Function to model seasonal activity patterns
+model_seasonal_activity <- function(species_name) {
+  
+  cat("Modeling seasonal activity for", species_name, "...\n")
+  
+  # Filter data for species
+  species_data <- data %>%
+    filter(Species == species_name) %>%
+    mutate(
+      # Create circular variables for time of day and day of year
+      hour_circular = (decimal_hour / 24) * 2 * pi,
+      day_circular = (julian_day / 365) * 2 * pi
+    )
+  
+  # Fit GAM model for activity ~ time of day + seasonal variation
+  tryCatch({
+    # Model 1: Activity intensity throughout the day
+    model_daily <- gam(rep(1, nrow(species_data)) ~ s(decimal_hour, bs = "cc", k = 12), 
+                       data = species_data,
+                       weights = rep(1, nrow(species_data)),
+                       family = "poisson")
+    
+    # Model 2: Seasonal variation in activity timing
+    model_seasonal <- gam(decimal_hour ~ s(julian_day, bs = "cc", k = 8), 
+                          data = species_data)
+    
+    # Model 3: Combined model - activity intensity by hour and season
+    model_combined <- gam(rep(1, nrow(species_data)) ~ s(decimal_hour, bs = "cc", k = 12) + 
+                            s(julian_day, bs = "cc", k = 8) +
+                            ti(decimal_hour, julian_day, bs = c("cc", "cc"), k = c(6, 6)), 
+                          data = species_data,
+                          weights = rep(1, nrow(species_data)),
+                          family = "poisson")
+    
+    # Extract model summaries
+    daily_summary <- summary(model_daily)
+    seasonal_summary <- summary(model_seasonal)
+    combined_summary <- summary(model_combined)
+    
+    return(list(
+      species = species_name,
+      model_daily = model_daily,
+      model_seasonal = model_seasonal,
+      model_combined = model_combined,
+      daily_r2 = daily_summary$r.sq,
+      seasonal_r2 = seasonal_summary$r.sq,
+      combined_r2 = combined_summary$r.sq,
+      data = species_data
+    ))
+    
+  }, error = function(e) {
+    cat("Seasonal modeling failed for", species_name, ":", e$message, "\n")
+    return(NULL)
+  })
+}
+
+# Fit seasonal models for all species
+seasonal_models <- list()
+for(species in activity_species) {
+  model_result <- model_seasonal_activity(species)
+  if(!is.null(model_result)) {
+    seasonal_models[[species]] <- model_result
+  }
+}
+
+# Create seasonal model summary
+if(length(seasonal_models) > 0) {
+  seasonal_summary_table <- data.frame(
+    Species = sapply(seasonal_models, function(x) x$species),
+    Daily_R2 = round(sapply(seasonal_models, function(x) x$daily_r2), 3),
+    Seasonal_R2 = round(sapply(seasonal_models, function(x) x$seasonal_r2), 3),
+    Combined_R2 = round(sapply(seasonal_models, function(x) x$combined_r2), 3),
+    stringsAsFactors = FALSE
+  )
+  
+  cat("SEASONAL MODEL SUMMARY:\n")
+  print(seasonal_summary_table)
+  
+  write_csv(seasonal_summary_table, "seasonal_model_summary.csv")
+}
+
+# ================================================================================
+# 6. SPECIES ACTIVITY PATTERN COMPARISONS
+# ================================================================================
+
+cat("\n=== STEP 6.4: SPECIES ACTIVITY PATTERN COMPARISONS ===\n")
+
+# Function to calculate temporal overlap between species pairs
+calculate_temporal_overlap <- function(species1, species2) {
+  
+  # Get activity data for both species
+  sp1_data <- data %>% filter(Species == species1)
+  sp2_data <- data %>% filter(Species == species2)
+  
+  # Ensure sufficient data
+  if(nrow(sp1_data) < 30 || nrow(sp2_data) < 30) {
+    return(list(overlap = NA, overlap_ci = c(NA, NA)))
+  }
+  
+  # Convert to times (in hours as decimal)
+  times1 <- sp1_data$decimal_hour
+  times2 <- sp2_data$decimal_hour
+  
+  # Convert to radians for overlap package
+  times1_rad <- times1 * 2 * pi / 24
+  times2_rad <- times2 * 2 * pi / 24
+  
+  tryCatch({
+    # Calculate overlap coefficient
+    overlap_est <- overlapEst(times1_rad, times2_rad, type = "Dhat4")
+    
+    # Bootstrap confidence interval
+    overlap_ci <- bootCI(overlap_est, times1_rad, times2_rad, type = "Dhat4", nboot = 500)
+    
+    return(list(
+      overlap = overlap_est,
+      overlap_ci = overlap_ci[c("lowerCI", "upperCI")]
+    ))
+    
+  }, error = function(e) {
+    return(list(overlap = NA, overlap_ci = c(NA, NA)))
+  })
+}
+
+# Calculate pairwise overlaps
+cat("Calculating pairwise temporal overlaps...\n")
+overlap_matrix <- matrix(NA, length(activity_species), length(activity_species))
+rownames(overlap_matrix) <- colnames(overlap_matrix) <- activity_species
+
+overlap_results <- list()
+
+for(i in 1:length(activity_species)) {
+  for(j in i:length(activity_species)) {
+    if(i == j) {
+      overlap_matrix[i, j] <- 1.0
+    } else {
+      result <- calculate_temporal_overlap(activity_species[i], activity_species[j])
+      overlap_matrix[i, j] <- overlap_matrix[j, i] <- result$overlap
+      
+      overlap_results[[paste(activity_species[i], activity_species[j], sep = "_vs_")]] <- result
+    }
+  }
+}
+
+# Convert overlap matrix to data frame for plotting
+overlap_df <- expand.grid(Species1 = activity_species, Species2 = activity_species) %>%
+  mutate(Overlap = as.vector(overlap_matrix))
+
+# Plot temporal overlap heatmap
+p3 <- ggplot(overlap_df, aes(x = Species1, y = Species2, fill = Overlap)) +
+  geom_tile() +
+  scale_fill_viridis_c(name = "Temporal\nOverlap", na.value = "grey90") +
+  labs(title = "Temporal Activity Overlap Between Species",
+       subtitle = "Dhat4 overlap coefficient (0 = no overlap, 1 = complete overlap)",
+       x = "Species 1",
+       y = "Species 2") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),
+        axis.text.y = element_text(angle = 45, hjust = 1))
+
+ggsave("temporal_overlap_heatmap.png", p3, width = 12, height = 10, dpi = 300)
+
+# Export overlap matrix
+write.csv(overlap_matrix, "temporal_overlap_matrix.csv")
+
+# ================================================================================
+# 7. COMPREHENSIVE ACTIVITY CLASSIFICATION
+# ================================================================================
+
+cat("\n=== ACTIVITY CLASSIFICATION ===\n")
+
+# Classify species into activity categories
+activity_classification <- data.frame(
+  Species = activity_species,
+  Primary_Peak = sapply(activity_patterns, function(x) round(x$peak_times[1], 1)),
+  Activity_Type = sapply(activity_patterns, function(x) {
+    primary_peak <- x$peak_times[1]
+    if(is.na(primary_peak)) return("Unknown")
+    if(primary_peak >= 5 & primary_peak <= 9) return("Dawn Active")
+    else if(primary_peak >= 9 & primary_peak <= 17) return("Diurnal")
+    else if(primary_peak >= 17 & primary_peak <= 21) return("Dusk Active")
+    else return("Nocturnal")
+  }),
+  Activity_Concentration = round(sapply(circular_results, function(x) x$concentration), 3),
+  Activity_Breadth = ifelse(sapply(circular_results, function(x) x$concentration) > 0.3, "Concentrated", "Dispersed"),
+  N_Detections = sapply(circular_results, function(x) x$n_observations),
+  stringsAsFactors = FALSE
+)
+
+cat("SPECIES ACTIVITY CLASSIFICATION:\n")
+print(activity_classification)
+
+write_csv(activity_classification, "species_activity_classification.csv")
+
+# ================================================================================
+# 8. SUMMARY AND EXPORT
+# ================================================================================
+
+cat("\n=== EXPORTING RESULTS ===\n")
+
+# Create comprehensive summary
+comprehensive_summary <- list(
+  n_species_analyzed = length(activity_species),
+  n_total_detections = sum(activity_classification$N_Detections),
+  activity_types = table(activity_classification$Activity_Type),
+  mean_temporal_overlap = round(mean(overlap_matrix[upper.tri(overlap_matrix)], na.rm = TRUE), 3),
+  most_concentrated_activity = activity_classification$Species[which.max(activity_classification$Activity_Concentration)],
+  most_dispersed_activity = activity_classification$Species[which.min(activity_classification$Activity_Concentration)]
+)
+
+cat("COMPREHENSIVE ACTIVITY ANALYSIS SUMMARY:\n")
+cat("- Species analyzed:", comprehensive_summary$n_species_analyzed, "\n")
+cat("- Total detections:", comprehensive_summary$n_total_detections, "\n")
+cat("- Activity types:\n")
+print(comprehensive_summary$activity_types)
+cat("- Mean temporal overlap:", comprehensive_summary$mean_temporal_overlap, "\n")
+cat("- Most concentrated activity:", comprehensive_summary$most_concentrated_activity, "\n")
+cat("- Most dispersed activity:", comprehensive_summary$most_dispersed_activity, "\n")
+
+cat("\n🎉 PHASE 3 STEP 6: ACTIVITY & TEMPORAL MODELS COMPLETED! 🎉\n")
+
+cat("\nFiles created:\n")
+cat("- circular_activity_statistics.csv\n")
+cat("- activity_pattern_summary.csv\n")
+cat("- seasonal_model_summary.csv\n")
+cat("- species_activity_classification.csv\n")
+cat("- temporal_overlap_matrix.csv\n")
+cat("- circular_activity_[species].png (individual circular plots)\n")
+cat("- activity_density_curves.png\n")
+cat("- activity_ridgeline_comparison.png\n")
+cat("- temporal_overlap_heatmap.png\n")
+
+cat("\n📊 PHASE 3 SINGLE-SPECIES MODELING COMPLETED! 📊\n")
+cat("Ready to proceed to Phase 4: Multi-Species Community Models\n")

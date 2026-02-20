@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "camera_trap_cleaned_data",
+  "type": "object",
+  "required": [
+    "station",
+    "Species",
+    "DateTimeOriginal",
+    "Date",
+    "Time",
+    "latitude",
+    "longitude",
+    "setup_date",
+    "retrieval_date"
+  ],
+  "properties": {
+    "station": { "type": "string", "minLength": 1 },
+    "Species": { "type": "string", "minLength": 1 },
+    "DateTimeOriginal": { "type": "string", "minLength": 10 },
+    "Date": { "type": "string", "minLength": 8 },
+    "Time": { "type": "string", "minLength": 5 },
+    "delta.time.secs": { "type": ["number", "integer", "string"] },
+    "delta.time.mins": { "type": ["number", "integer", "string"] },
+    "delta.time.hours": { "type": ["number", "integer", "string"] },
+    "delta.time.days": { "type": ["number", "integer", "string"] },
+    "Directory": { "type": ["string", "null"] },
+    "FileName": { "type": ["string", "null"] },
+    "n_images": { "type": ["number", "integer", "string", "null"] },
+    "latitude": { "type": ["number", "integer", "string"] },
+    "longitude": { "type": ["number", "integer", "string"] },
+    "setup_date": { "type": ["string", "number", "integer"] },
+    "retrieval_date": { "type": ["string", "number", "integer"] },
+    "Species_Original": { "type": ["string", "null"] },
+    "DateTimeOriginal_Raw": { "type": ["string", "null"] }
+  },
+  "additionalProperties": true
+}

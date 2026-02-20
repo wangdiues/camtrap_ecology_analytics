@@ -1,0 +1,15 @@
+name: render-reports
+
+on:
+  workflow_dispatch:
+
+jobs:
+  validate-artifacts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show expected report/output directories
+        run: |
+          ls -la docs || true
+          ls -la reports || true
+          ls -la results || true

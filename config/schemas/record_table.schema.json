@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "camera_trap_record_table",
+  "type": "object",
+  "required": [
+    "station",
+    "Species",
+    "DateTimeOriginal",
+    "FileName"
+  ],
+  "properties": {
+    "station": { "type": "string", "minLength": 1 },
+    "Species": { "type": "string", "minLength": 1 },
+    "DateTimeOriginal": { "type": "string", "minLength": 10 },
+    "FileName": { "type": "string", "minLength": 1 },
+    "Directory": { "type": ["string", "null"] },
+    "delta.time.mins": { "type": ["number", "integer", "string", "null"] },
+    "n_images": { "type": ["number", "integer", "string", "null"] }
+  },
+  "additionalProperties": true
+}

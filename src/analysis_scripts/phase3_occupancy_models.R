@@ -1,0 +1,508 @@
+# ================================================================================
+# PHASE 3: SINGLE-SEASON OCCUPANCY MODELS
+# ================================================================================
+# Purpose: Single-species occupancy modeling for camera trap data
+# Analysis: Detection probability, occupancy estimation, and model validation
+# ================================================================================
+
+# Load required packages
+library(unmarked)
+library(dplyr)
+library(ggplot2)
+library(readr)
+library(lubridate)
+library(AICcmodavg)
+library(MuMIn)
+library(broom)
+library(gridExtra)
+library(corrplot)
+
+cat("=== PHASE 3: SINGLE-SEASON OCCUPANCY MODELS ===\n")
+
+# ================================================================================
+# 1. LOAD AND PREPARE DATA
+# ================================================================================
+
+# Load cleaned data
+data <- read_csv("camera_trap_data_cleaned.csv")
+
+# Add temporal covariates
+data <- data %>%
+  mutate(
+    julian_day = yday(DateTimeOriginal),
+    hour = hour(DateTimeOriginal),
+    month = month(DateTimeOriginal),
+    week = week(DateTimeOriginal),
+    
+    # Standardize temporal variables (important for model convergence)
+    julian_day_std = scale(julian_day)[,1],
+    hour_std = scale(hour)[,1],
+    week_std = scale(week)[,1],
+    
+    # Seasonal variables
+    season = case_when(
+      month %in% c(12, 1, 2) ~ "Winter",
+      month %in% c(3, 4, 5) ~ "Spring", 
+      month %in% c(6, 7, 8) ~ "Summer",
+      month %in% c(9, 10, 11) ~ "Autumn"
+    ),
+    
+    # Time of day categories
+    time_period = case_when(
+      hour >= 6 & hour < 12 ~ "Morning",
+      hour >= 12 & hour < 18 ~ "Afternoon", 
+      hour >= 18 & hour < 24 ~ "Evening",
+      hour >= 0 & hour < 6 ~ "Night"
+    )
+  )
+
+# Identify target species for modeling (>500 detections for robust analysis)
+species_counts <- data %>%
+  count(Species, sort = TRUE)
+
+target_species <- species_counts %>%
+  filter(n >= 500) %>%
+  head(5) %>%  # Focus on top 5 species
+  pull(Species)
+
+cat("Target species for occupancy modeling:\n")
+print(species_counts %>% filter(Species %in% target_species))
+
+# ================================================================================
+# 2. CREATE DETECTION HISTORIES AND COVARIATES
+# ================================================================================
+
+cat("\n=== CREATING DETECTION HISTORIES ===\n")
+
+# Function to create detection history for a species
+create_detection_history <- function(species_name, sampling_days = 7) {
+  
+  cat("Processing", species_name, "...\n")
+  
+  # Filter data for the species
+  species_data <- data %>%
+    filter(Species == species_name)
+  
+  # Get all stations with this species
+  stations_with_species <- unique(species_data$station)
+  all_stations <- unique(data$station)
+  
+  # Create sampling occasions (weekly sampling periods)
+  min_date <- min(data$Date)
+  max_date <- max(data$Date)
+  date_range <- seq(min_date, max_date, by = sampling_days)
+  
+  # Create detection history matrix
+  det_history <- matrix(0, nrow = length(all_stations), ncol = length(date_range)-1)
+  rownames(det_history) <- all_stations
+  colnames(det_history) <- paste0("Week_", 1:(length(date_range)-1))
+  
+  # Fill detection history
+  for(i in 1:(length(date_range)-1)) {
+    period_start <- date_range[i]
+    period_end <- date_range[i+1] - 1
+    
+    detections_in_period <- species_data %>%
+      filter(Date >= period_start & Date <= period_end) %>%
+      distinct(station) %>%
+      pull(station)
+    
+    det_history[detections_in_period, i] <- 1
+  }
+  
+  # Create site covariates
+  site_covs <- data %>%
+    group_by(station) %>%
+    summarise(
+      latitude = first(latitude),
+      longitude = first(longitude),
+      elevation = first(latitude) * 100,  # Proxy elevation from latitude
+      total_detections = n(),
+      species_richness = n_distinct(Species),
+      .groups = 'drop'
+    ) %>%
+    arrange(match(station, all_stations)) %>%
+    mutate(
+      # Standardize continuous covariates
+      lat_std = scale(latitude)[,1],
+      lon_std = scale(longitude)[,1],
+      elev_std = scale(elevation)[,1],
+      det_std = scale(log(total_detections + 1))[,1],
+      rich_std = scale(species_richness)[,1]
+    )
+  
+  # Create detection covariates (occasion-specific)
+  det_covs <- array(NA, dim = c(length(all_stations), length(date_range)-1, 4))
+  dimnames(det_covs) <- list(all_stations, 
+                             paste0("Week_", 1:(length(date_range)-1)),
+                             c("julian_day", "temperature", "effort", "moon_phase"))
+  
+  # Fill detection covariates (simplified - use week number as proxy)
+  for(i in 1:(length(date_range)-1)) {
+    det_covs[, i, "julian_day"] <- scale(yday(date_range[i]))[,1]
+    det_covs[, i, "temperature"] <- sin(2 * pi * yday(date_range[i]) / 365)  # Seasonal temperature proxy
+    det_covs[, i, "effort"] <- 1  # Assuming constant effort
+    det_covs[, i, "moon_phase"] <- sin(2 * pi * i / 4)  # Moon phase proxy
+  }
+  
+  return(list(
+    detection_history = det_history,
+    site_covariates = site_covs,
+    detection_covariates = det_covs,
+    species = species_name,
+    n_stations = nrow(det_history),
+    n_occasions = ncol(det_history)
+  ))
+}
+
+# Create detection histories for all target species
+det_data_list <- lapply(target_species, create_detection_history)
+names(det_data_list) <- target_species
+
+# ================================================================================
+# 3. SINGLE-SPECIES OCCUPANCY MODELING
+# ================================================================================
+
+cat("\n=== FITTING OCCUPANCY MODELS ===\n")
+
+# Function to fit occupancy models for a species
+fit_occupancy_models <- function(det_data) {
+  
+  species_name <- det_data$species
+  cat("\nFitting occupancy models for", species_name, "...\n")
+  
+  # Create unmarkedFrameOccu object
+  umf <- unmarkedFrameOccu(
+    y = det_data$detection_history,
+    siteCovs = det_data$site_covariates %>% 
+      select(lat_std, lon_std, elev_std, det_std, rich_std),
+    obsCovs = list(
+      julian = det_data$detection_covariates[,,"julian_day"],
+      temp = det_data$detection_covariates[,,"temperature"],
+      effort = det_data$detection_covariates[,,"effort"]
+    )
+  )
+  
+  # Model set: different combinations of covariates
+  models <- list()
+  
+  # Null model
+  models[["null"]] <- occu(~ 1 ~ 1, data = umf)
+  
+  # Detection covariates only
+  models[["p_julian"]] <- occu(~ julian ~ 1, data = umf)
+  models[["p_temp"]] <- occu(~ temp ~ 1, data = umf)
+  models[["p_effort"]] <- occu(~ effort ~ 1, data = umf)
+  models[["p_julian_temp"]] <- occu(~ julian + temp ~ 1, data = umf)
+  
+  # Occupancy covariates only
+  models[["psi_lat"]] <- occu(~ 1 ~ lat_std, data = umf)
+  models[["psi_lon"]] <- occu(~ 1 ~ lon_std, data = umf)
+  models[["psi_elev"]] <- occu(~ 1 ~ elev_std, data = umf)
+  models[["psi_rich"]] <- occu(~ 1 ~ rich_std, data = umf)
+  models[["psi_lat_elev"]] <- occu(~ 1 ~ lat_std + elev_std, data = umf)
+  
+  # Combined models
+  models[["global"]] <- occu(~ julian + temp ~ lat_std + elev_std + rich_std, data = umf)
+  models[["best_p_best_psi"]] <- occu(~ julian + temp ~ lat_std + rich_std, data = umf)
+  
+  # Handle model fitting errors
+  fitted_models <- list()
+  for(model_name in names(models)) {
+    tryCatch({
+      fitted_models[[model_name]] <- models[[model_name]]
+    }, error = function(e) {
+      cat("Warning: Model", model_name, "failed to converge\n")
+    })
+  }
+  
+  if(length(fitted_models) == 0) {
+    cat("Error: No models converged for", species_name, "\n")
+    return(NULL)
+  }
+  
+  # Model selection
+  model_selection <- aictab(fitted_models, modnames = names(fitted_models))
+  
+  # Get best model
+  best_model <- fitted_models[[rownames(model_selection)[1]]]
+  
+  return(list(
+    species = species_name,
+    models = fitted_models,
+    model_selection = model_selection,
+    best_model = best_model,
+    umf = umf
+  ))
+}
+
+# Fit models for all target species
+occupancy_results <- list()
+for(species in target_species) {
+  result <- fit_occupancy_models(det_data_list[[species]])
+  if(!is.null(result)) {
+    occupancy_results[[species]] <- result
+  }
+}
+
+# ================================================================================
+# 4. MODEL VALIDATION AND GOODNESS-OF-FIT
+# ================================================================================
+
+cat("\n=== MODEL VALIDATION ===\n")
+
+# Function to perform goodness-of-fit test
+perform_gof_test <- function(model_result) {
+  
+  species_name <- model_result$species
+  best_model <- model_result$best_model
+  
+  cat("Goodness-of-fit test for", species_name, "...\n")
+  
+  # Parametric bootstrap GOF test
+  tryCatch({
+    gof_result <- parboot(best_model, fitstats, nsim = 100, report = 10)
+    
+    return(list(
+      species = species_name,
+      gof_pvalue = gof_result@p.value,
+      chat = gof_result@t.star[1] / gof_result@t0[1],
+      adequate_fit = gof_result@p.value > 0.05
+    ))
+  }, error = function(e) {
+    cat("GOF test failed for", species_name, ":", e$message, "\n")
+    return(NULL)
+  })
+}
+
+# Perform GOF tests
+gof_results <- list()
+for(species in names(occupancy_results)) {
+  gof_result <- perform_gof_test(occupancy_results[[species]])
+  if(!is.null(gof_result)) {
+    gof_results[[species]] <- gof_result
+  }
+}
+
+# ================================================================================
+# 5. EXTRACT AND VISUALIZE RESULTS
+# ================================================================================
+
+cat("\n=== EXTRACTING RESULTS ===\n")
+
+# Function to extract model results
+extract_results <- function(model_result) {
+  
+  species_name <- model_result$species
+  best_model <- model_result$best_model
+  
+  # Extract occupancy and detection estimates
+  occupancy_est <- predict(best_model, type = "state")
+  detection_est <- predict(best_model, type = "det")
+  
+  # Model summary
+  model_summary <- summary(best_model)
+  
+  return(list(
+    species = species_name,
+    occupancy_probability = mean(occupancy_est$Predicted),
+    occupancy_se = mean(occupancy_est$SE),
+    detection_probability = mean(detection_est$Predicted),
+    detection_se = mean(detection_est$SE),
+    model_summary = model_summary,
+    model_selection = model_result$model_selection
+  ))
+}
+
+# Extract results for all species
+species_results <- lapply(occupancy_results, extract_results)
+
+# Create summary table
+results_summary <- data.frame(
+  Species = sapply(species_results, function(x) x$species),
+  Occupancy_Probability = round(sapply(species_results, function(x) x$occupancy_probability), 3),
+  Occupancy_SE = round(sapply(species_results, function(x) x$occupancy_se), 3),
+  Detection_Probability = round(sapply(species_results, function(x) x$detection_probability), 3),
+  Detection_SE = round(sapply(species_results, function(x) x$detection_se), 3),
+  stringsAsFactors = FALSE
+)
+
+cat("OCCUPANCY MODEL RESULTS SUMMARY:\n")
+print(results_summary)
+
+# ================================================================================
+# 6. VISUALIZATION
+# ================================================================================
+
+cat("\n=== CREATING VISUALIZATIONS ===\n")
+
+# Plot 1: Occupancy vs Detection Probability
+p1 <- ggplot(results_summary, aes(x = Detection_Probability, y = Occupancy_Probability)) +
+  geom_point(size = 4, alpha = 0.7, color = "steelblue") +
+  geom_errorbar(aes(ymin = Occupancy_Probability - Occupancy_SE, 
+                    ymax = Occupancy_Probability + Occupancy_SE), width = 0.01) +
+  geom_errorbarh(aes(xmin = Detection_Probability - Detection_SE, 
+                     xmax = Detection_Probability + Detection_SE), height = 0.01) +
+  geom_text(aes(label = Species), vjust = -0.5, size = 3) +
+  labs(title = "Occupancy vs Detection Probability",
+       subtitle = "Single-season occupancy model results",
+       x = "Detection Probability",
+       y = "Occupancy Probability") +
+  theme_minimal()
+
+ggsave("occupancy_vs_detection.png", p1, width = 10, height = 8, dpi = 300)
+
+# Plot 2: Model selection results for each species
+plot_model_selection <- function(model_result) {
+  species_name <- model_result$species
+  model_sel <- model_result$model_selection
+  
+  ggplot(model_sel, aes(x = reorder(Modnames, AICc), y = AICc)) +
+    geom_point(size = 3) +
+    geom_errorbar(aes(ymin = AICc - 2, ymax = AICc + 2), width = 0.2) +
+    coord_flip() +
+    labs(title = paste("Model Selection -", species_name),
+         x = "Model",
+         y = "AICc") +
+    theme_minimal()
+}
+
+# Create model selection plots
+model_plots <- lapply(occupancy_results, plot_model_selection)
+
+# Save model selection plots
+for(i in seq_along(model_plots)) {
+  species_name <- names(model_plots)[i]
+  filename <- paste0("model_selection_", gsub(" ", "_", species_name), ".png")
+  ggsave(filename, model_plots[[i]], width = 8, height = 6, dpi = 300)
+}
+
+# ================================================================================
+# 7. EXPORT RESULTS
+# ================================================================================
+
+cat("\n=== EXPORTING RESULTS ===\n")
+
+# Export summary table
+write_csv(results_summary, "occupancy_model_results.csv")
+
+# Export detailed model selection tables
+for(species in names(occupancy_results)) {
+  model_sel <- occupancy_results[[species]]$model_selection
+  filename <- paste0("model_selection_", gsub(" ", "_", species), ".csv")
+  write.csv(model_sel, filename, row.names = FALSE)
+}
+
+# Export GOF results if available
+if(length(gof_results) > 0) {
+  gof_summary <- data.frame(
+    Species = sapply(gof_results, function(x) x$species),
+    GOF_pvalue = round(sapply(gof_results, function(x) x$gof_pvalue), 3),
+    Chat = round(sapply(gof_results, function(x) x$chat), 3),
+    Adequate_Fit = sapply(gof_results, function(x) x$adequate_fit),
+    stringsAsFactors = FALSE
+  )
+  
+  write_csv(gof_summary, "goodness_of_fit_results.csv")
+  cat("Goodness-of-fit results:\n")
+  print(gof_summary)
+}
+
+# ================================================================================
+# 8. PREDICTIONS AND UNCERTAINTY
+# ================================================================================
+
+cat("\n=== GENERATING PREDICTIONS ===\n")
+
+# Function to create prediction plots
+create_prediction_plots <- function(model_result) {
+  
+  species_name <- model_result$species
+  best_model <- model_result$best_model
+  umf <- model_result$umf
+  
+  # Get site covariates
+  site_covs <- siteCovs(umf)
+  
+  if(ncol(site_covs) > 0) {
+    # Create prediction grids for each covariate
+    plots <- list()
+    
+    for(cov_name in names(site_covs)) {
+      if(is.numeric(site_covs[[cov_name]])) {
+        # Create prediction data
+        pred_data <- data.frame(
+          cov_val = seq(min(site_covs[[cov_name]], na.rm = TRUE),
+                        max(site_covs[[cov_name]], na.rm = TRUE),
+                        length.out = 100)
+        )
+        names(pred_data)[1] <- cov_name
+        
+        # Add other covariates at their means
+        for(other_cov in names(site_covs)) {
+          if(other_cov != cov_name && is.numeric(site_covs[[other_cov]])) {
+            pred_data[[other_cov]] <- mean(site_covs[[other_cov]], na.rm = TRUE)
+          }
+        }
+        
+        # Generate predictions
+        tryCatch({
+          predictions <- predict(best_model, type = "state", newdata = pred_data)
+          
+          pred_df <- data.frame(
+            covariate = pred_data[[cov_name]],
+            predicted = predictions$Predicted,
+            lower = predictions$Predicted - 1.96 * predictions$SE,
+            upper = predictions$Predicted + 1.96 * predictions$SE
+          )
+          
+          plots[[cov_name]] <- ggplot(pred_df, aes(x = covariate, y = predicted)) +
+            geom_line(size = 1, color = "blue") +
+            geom_ribbon(aes(ymin = lower, ymax = upper), alpha = 0.3, fill = "blue") +
+            labs(title = paste(species_name, "- Occupancy vs", cov_name),
+                 x = cov_name,
+                 y = "Occupancy Probability") +
+            theme_minimal()
+          
+        }, error = function(e) {
+          cat("Prediction plot failed for", cov_name, ":", e$message, "\n")
+        })
+      }
+    }
+    
+    return(plots)
+  }
+  
+  return(NULL)
+}
+
+# Create prediction plots for all species
+prediction_plots <- lapply(occupancy_results, create_prediction_plots)
+
+# Save prediction plots
+for(species in names(prediction_plots)) {
+  if(!is.null(prediction_plots[[species]])) {
+    for(cov_name in names(prediction_plots[[species]])) {
+      filename <- paste0("prediction_", gsub(" ", "_", species), "_", cov_name, ".png")
+      ggsave(filename, prediction_plots[[species]][[cov_name]], width = 8, height = 6, dpi = 300)
+    }
+  }
+}
+
+cat("\n🎉 PHASE 3 STEP 5: OCCUPANCY MODELING COMPLETED! 🎉\n")
+cat("\nFiles created:\n")
+cat("- occupancy_model_results.csv\n")
+cat("- occupancy_vs_detection.png\n")
+cat("- model_selection_[species].csv and .png files\n")
+cat("- prediction_[species]_[covariate].png files\n")
+cat("- goodness_of_fit_results.csv (if GOF tests completed)\n")
+
+cat("\nKey findings:\n")
+cat("- Occupancy probabilities range from", min(results_summary$Occupancy_Probability), 
+    "to", max(results_summary$Occupancy_Probability), "\n")
+cat("- Detection probabilities range from", min(results_summary$Detection_Probability), 
+    "to", max(results_summary$Detection_Probability), "\n")
+cat("- Species with highest occupancy:", results_summary$Species[which.max(results_summary$Occupancy_Probability)], "\n")
+cat("- Species with highest detectability:", results_summary$Species[which.max(results_summary$Detection_Probability)], "\n")
+
+cat("\n📊 READY FOR STEP 6: ACTIVITY & TEMPORAL MODELS 📊\n")

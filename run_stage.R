@@ -1,0 +1,23 @@
+args <- commandArgs(trailingOnly = TRUE)
+
+if (length(args) == 0) {
+  stop(
+    "Usage: Rscript run_stage.R <stage>\nExample: Rscript run_stage.R phase3",
+    call. = FALSE
+  )
+}
+
+stage <- args[[1]]
+source("src/R/stage_registry.R")
+
+suppressPackageStartupMessages({
+  if (!requireNamespace("targets", quietly = TRUE)) {
+    stop("Package 'targets' is required. Install with install.packages('targets').", call. = FALSE)
+  }
+  library(targets)
+})
+
+ct_validate_stage_name(stage)
+target_name <- ct_stage_to_target(stage)
+
+tar_make(script = "src/pipelines/_targets.R", names = target_name)

@@ -1,0 +1,38 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# R
+.Rhistory
+.RData
+.Rproj.user/
+.Ruserdata
+
+# Targets / caches
+_targets/
+.targets/
+
+# Python / misc envs
+.venv/
+venv/
+
+# Build artifacts
+*.log
+*.tmp
+*.aux
+*.out
+*.toc
+*.blg
+*.bbl
+
+# Data artifacts and bulky media
+data/raw/images/
+data/interim/
+results/
+outputs_*/
+*.tif
+*.png
+*.jpg
+*.jpeg
+
+# Keep documentation assets tracked explicitly if needed by removing patterns above.

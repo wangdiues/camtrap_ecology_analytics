@@ -1,0 +1,5 @@
+logging:
+  level: INFO
+  write_to_file: false
+  file_path: logs/pipeline.log
+  include_timestamp: true
