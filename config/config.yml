@@ -15,9 +15,6 @@ runtime:
   stop_on_error: true
   verbose: true
   collect_artifacts: true
-  persist_root_files:
-    - combined_station_records.csv
-    - camera_trap_data_cleaned.csv
 
 stages:
   clean_validate:

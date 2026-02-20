@@ -1,6 +1,5 @@
 run_stage_build_records <- function(cfg) {
-  # Reserved stage for future metadata/record merge modularization.
-  # Kept as a no-op to preserve numbered phase structure.
+  # Reserved for future metadata/record merge modularization.
   result <- list(
     stage = "build_records",
     started_at = Sys.time(),
