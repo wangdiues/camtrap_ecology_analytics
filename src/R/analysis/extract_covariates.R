@@ -144,7 +144,7 @@ run_covariate_extraction_module <- function(cfg = NULL) {
   dist_building <- ct_extract_min_distance_m(points_sf, file.path(ext_root, "NCRP_building_footprints", "NCRP Building Footprints.shp"), "dist_building_m")
 
   lulc <- ct_extract_polygon_class(points_sf, file.path(ext_root, "Land Use Land Cover 2020", "Land Use Land Cover 2020.shp"), "lulc_class")
-  cadastral <- ct_extract_cadastral_flag(points_sf, file.path(ext_root, "cadastral_2022", "cadastral_2022", "2022_07_01_cadastral_fixed.shp"), "in_cadastral")
+  cadastral <- ct_extract_cadastral_flag(points_sf, file.path(ext_root, "cadastral", "2022_07_01_cadastral_fixed.shp"), "in_cadastral")
 
   covs <- station_base %>%
     left_join(bio1, by = "station") %>%
