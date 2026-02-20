@@ -21,7 +21,7 @@ critical <- c(
   "docs/runbook.md",
   "docs/model_registry.md",
   "HISTORY.md",
-  "tools/check_lockfile.R"
+  "tools/02_check_lockfile.R"
 )
 invisible(lapply(critical, assert_non_empty))
 
@@ -34,10 +34,10 @@ invisible(lapply(schemas, assert_non_empty))
 
 tests <- c(
   "tests/testthat.R",
-  "tests/test-data-contracts.R",
-  "tests/test-cleaning-rules.R",
-  "tests/test-model-smoke.R",
-  "tests/test-architecture.R"
+  "tests/test-01-architecture.R",
+  "tests/test-02-data-contracts.R",
+  "tests/test-03-cleaning-rules.R",
+  "tests/test-04-model-smoke.R"
 )
 invisible(lapply(tests, assert_non_empty))
 

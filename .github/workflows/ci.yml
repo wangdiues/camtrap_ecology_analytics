@@ -18,7 +18,7 @@ jobs:
 
       - name: Lockfile sanity check
         run: |
-          Rscript tools/check_lockfile.R
+          Rscript tools/02_check_lockfile.R
 
       - uses: r-lib/actions/setup-renv@v2
 
@@ -32,7 +32,7 @@ jobs:
 
       - name: Repository validation
         run: |
-          Rscript tools/validate_repo.R
+          Rscript tools/01_validate_repo.R
 
       - name: Run tests
         run: |

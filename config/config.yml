@@ -18,40 +18,38 @@ runtime:
 
 stages:
   clean_validate:
-    scripts:
-      - camera_trap_cleaning_script.R
-      - data_validation_script.R
+    scripts: []
   phase2:
     scripts:
-      - phase2_exploratory_analysis.R
-      - phase2_summary_tables.R
+      - 01_exploratory_analysis.R
+      - 02_summary_tables.R
   phase3:
     scripts:
-      - phase3_occupancy_models.R
-      - phase3_activity_temporal_models.R
+      - 03_occupancy_models.R
+      - 04_activity_temporal_models.R
   phase4:
     scripts:
-      - phase4_multi_species_occupancy.r
-      - phase4_advanced_community_models.r
+      - 05_multi_species_occupancy.R
+      - 06_advanced_community_models.R
   phase5:
     scripts:
-      - phase5_spatial_analysis.r
-      - phase5_integrated_analysis.r
+      - 07_spatial_analysis.R
+      - 08_integrated_analysis.R
   behaviormap:
     scripts:
-      - behaviormap_early_warning.R
+      - 09_behaviormap_early_warning.R
   tiger_prey:
     scripts:
-      - tiger_prey_risk_windows.R
+      - 10_tiger_prey_risk_windows.R
   tiger_human:
     scripts:
-      - tiger_human_overlap_nocturnality.R
+      - 11_tiger_human_overlap_nocturnality.R
   extensions:
     scripts:
-      - phase6_extended_analytics.R
+      - 12_extended_analytics.R
   bayesian:
     scripts:
-      - phase7_bayesian_workbench.R
+      - 13_bayesian_workbench.R
   operational:
     scripts:
-      - phase8_operational_analytics.R
+      - 14_operational_analytics.R
