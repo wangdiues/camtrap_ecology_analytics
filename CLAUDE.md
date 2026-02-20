@@ -8,9 +8,9 @@ Full architecture: `docs/architecture.md`. Operations: `docs/runbook.md`.
 ```bash
 Rscript run_all.R                          # full pipeline
 Rscript run_stage.R <stage>               # single stage
-Rscript tests/testthat.R                   # all tests
-Rscript tools/validate_repo.R             # repo integrity
-Rscript -e "targets::tar_manifest(script='src/pipelines/_targets.R')"
+Rscript 04_tests/testthat.R               # all tests
+Rscript 05_tools/01_validate_repo.R       # repo integrity
+Rscript -e "targets::tar_manifest(script='03_src/03_pipelines/_targets.R')"
 ```
 
 Stages: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`,
@@ -20,10 +20,10 @@ Stages: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`,
 
 | File | Role |
 |------|------|
-| `src/R/stage_registry.R` | Stage ↔ target name mapping (single source of truth) |
-| `src/pipelines/_targets.R` | targets DAG |
-| `config/config.yml` | Stage scripts, paths, options |
-| `src/R/pipeline_runtime.R` | Config loading, execution, artifact management |
+| `03_src/01_R/stage_registry.R` | Stage ↔ target name mapping (single source of truth) |
+| `03_src/03_pipelines/_targets.R` | targets DAG |
+| `01_config/config.yml` | Stage scripts, paths, options |
+| `03_src/01_R/pipeline_runtime.R` | Config loading, execution, artifact management |
 
 ## Rules
 

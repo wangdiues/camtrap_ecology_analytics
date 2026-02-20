@@ -8,7 +8,7 @@ if (length(args) == 0) {
 }
 
 stage <- args[[1]]
-source("src/R/stage_registry.R")
+source("03_src/01_R/stage_registry.R")
 
 suppressPackageStartupMessages({
   if (!requireNamespace("targets", quietly = TRUE)) {
@@ -20,4 +20,4 @@ suppressPackageStartupMessages({
 ct_validate_stage_name(stage)
 target_name <- ct_stage_to_target(stage)
 
-tar_make(script = "src/pipelines/_targets.R", names = target_name)
+tar_make(script = "03_src/03_pipelines/_targets.R", names = target_name)

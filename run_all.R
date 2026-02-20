@@ -5,8 +5,8 @@ suppressPackageStartupMessages({
   library(targets)
 })
 
-target_script <- "src/pipelines/_targets.R"
-source("src/R/stage_registry.R")
+target_script <- "03_src/03_pipelines/_targets.R"
+source("03_src/01_R/stage_registry.R")
 
 args <- commandArgs(trailingOnly = TRUE)
 

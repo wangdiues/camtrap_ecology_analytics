@@ -1,4 +1,4 @@
-source("src/R/analysis/clean_validate.R")
+source("03_src/01_R/01_analysis/clean_validate.R")
 
 run_stage_clean_validate <- function(cfg) {
   started_at <- Sys.time()

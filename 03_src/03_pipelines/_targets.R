@@ -5,11 +5,11 @@ tar_option_set(
   format = "rds"
 )
 
-source("src/R/stage_registry.R")
-source("src/R/pipeline_runtime.R")
-source("src/R/02_merge_metadata.R")
-source("src/R/03_clean_validate.R")
-source("src/R/04_covariates.R")
+source("03_src/01_R/stage_registry.R")
+source("03_src/01_R/pipeline_runtime.R")
+source("03_src/01_R/02_merge_metadata.R")
+source("03_src/01_R/03_clean_validate.R")
+source("03_src/01_R/04_covariates.R")
 
 # Special-cased stages have their own runner functions.
 # All other stages dispatch generically through run_stage().
@@ -59,6 +59,6 @@ stage_targets <- lapply(names(stage_deps), function(stage_name) {
 })
 
 c(
-  list(tar_target(cfg, load_project_config("config/config.yml"))),
+  list(tar_target(cfg, load_project_config("01_config/config.yml"))),
   stage_targets
 )

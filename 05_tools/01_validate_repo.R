@@ -13,31 +13,31 @@ assert_non_empty <- function(path) {
 
 critical <- c(
   "README.md",
-  "config/config.yml",
-  "src/pipelines/_targets.R",
+  "01_config/config.yml",
+  "03_src/03_pipelines/_targets.R",
   ".gitignore",
   "LICENSE",
   "CITATION.cff",
-  "docs/runbook.md",
-  "docs/model_registry.md",
+  "06_docs/runbook.md",
+  "06_docs/model_registry.md",
   "HISTORY.md",
-  "tools/02_check_lockfile.R"
+  "05_tools/02_check_lockfile.R"
 )
 invisible(lapply(critical, assert_non_empty))
 
 schemas <- c(
-  "config/schemas/cleaned_data.schema.json",
-  "config/schemas/record_table.schema.json",
-  "config/schemas/station_metadata.schema.json"
+  "01_config/01_schemas/cleaned_data.schema.json",
+  "01_config/01_schemas/record_table.schema.json",
+  "01_config/01_schemas/station_metadata.schema.json"
 )
 invisible(lapply(schemas, assert_non_empty))
 
 tests <- c(
-  "tests/testthat.R",
-  "tests/test-01-architecture.R",
-  "tests/test-02-data-contracts.R",
-  "tests/test-03-cleaning-rules.R",
-  "tests/test-04-model-smoke.R"
+  "04_tests/testthat.R",
+  "04_tests/test-01-architecture.R",
+  "04_tests/test-02-data-contracts.R",
+  "04_tests/test-03-cleaning-rules.R",
+  "04_tests/test-04-model-smoke.R"
 )
 invisible(lapply(tests, assert_non_empty))
 

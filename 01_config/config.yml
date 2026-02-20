@@ -3,13 +3,13 @@ project:
   timezone: Asia/Thimphu
 
 paths:
-  data_dir: data
-  raw_dir: data/raw
-  interim_dir: data/interim
-  results_dir: results
-  scripts_dir: src/analysis_scripts
-  raw_records_file: data/raw/station_metadata/combined_station_records.csv
-  cleaned_data_file: data/raw/station_metadata/camera_trap_data_cleaned.csv
+  data_dir: 02_data
+  raw_dir: 02_data/04_raw
+  interim_dir: 02_data/02_interim
+  results_dir: 08_results
+  scripts_dir: 03_src/02_analysis_scripts
+  raw_records_file: 02_data/04_raw/station_metadata/combined_station_records.csv
+  cleaned_data_file: 02_data/04_raw/station_metadata/camera_trap_data_cleaned.csv
 
 runtime:
   stop_on_error: true

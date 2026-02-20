@@ -1,7 +1,7 @@
-source("src/R/pipeline_runtime.R")
-source("src/R/analysis/extract_covariates.R")
+source("03_src/01_R/pipeline_runtime.R")
+source("03_src/01_R/01_analysis/extract_covariates.R")
 
-cfg <- load_project_config("config/config.yml")
+cfg <- load_project_config("01_config/config.yml")
 res <- run_covariate_extraction_module(cfg)
 
 message("Covariate extraction complete.")

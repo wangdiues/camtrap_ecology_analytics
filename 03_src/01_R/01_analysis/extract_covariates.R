@@ -117,7 +117,7 @@ ct_extract_cadastral_flag <- function(points_sf, cadastral_path, out_name = "in_
 
 run_covariate_extraction_module <- function(cfg = NULL) {
   if (is.null(cfg)) {
-    cfg <- ct_load_project_config("config/config.yml")
+    cfg <- ct_load_project_config("01_config/config.yml")
   }
   ct_require_spatial_packages()
 
@@ -126,7 +126,7 @@ run_covariate_extraction_module <- function(cfg = NULL) {
   points_sf <- pts_obj$sf
   station_base <- pts_obj$data %>% select(station, latitude, longitude)
 
-  ext_root <- file.path(cfg$paths$data_dir, "external")
+  ext_root <- file.path(cfg$paths$data_dir, "01_external")
   out_dir <- file.path(cfg$paths$interim_dir, "covariates")
   dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 

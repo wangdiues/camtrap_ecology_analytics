@@ -1,4 +1,4 @@
-load_project_config <- function(path = "config/config.yml") {
+load_project_config <- function(path = "01_config/config.yml") {
   if (!requireNamespace("yaml", quietly = TRUE)) {
     stop("Package 'yaml' is required. Install with install.packages('yaml').", call. = FALSE)
   }
@@ -55,8 +55,8 @@ list_artifact_files <- function() {
 
   # Exclude source/control/data directories from artifact harvesting.
   excluded_prefixes <- c(
-    ".git/", ".github/", "src/", "scripts/", "config/", "docs/", "tests/", "tools/",
-    "data/", "renv/", "_targets/", "results/"
+    ".git/", ".github/", "03_src/", "01_config/", "06_docs/", "04_tests/", "05_tools/",
+    "02_data/", "renv/", "_targets/", "08_results/"
   )
   keep <- !vapply(all_files, function(p) any(startsWith(p, excluded_prefixes)), logical(1))
   all_files[keep]
@@ -147,7 +147,7 @@ log_stage_result <- function(result, cfg) {
 run_stage <- function(stage_name, cfg) {
   stage_cfg <- cfg$stages[[stage_name]]
   if (is.null(stage_cfg) || is.null(stage_cfg$scripts)) {
-    stop(sprintf("Stage '%s' not configured in config/config.yml", stage_name), call. = FALSE)
+    stop(sprintf("Stage '%s' not configured in 01_config/config.yml", stage_name), call. = FALSE)
   }
 
   prepare_stage_inputs(stage_name, cfg)

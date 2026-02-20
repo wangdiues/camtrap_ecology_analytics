@@ -18,7 +18,7 @@ jobs:
 
       - name: Lockfile sanity check
         run: |
-          Rscript tools/02_check_lockfile.R
+          Rscript 05_tools/02_check_lockfile.R
 
       - uses: r-lib/actions/setup-renv@v2
 
@@ -32,12 +32,12 @@ jobs:
 
       - name: Repository validation
         run: |
-          Rscript tools/01_validate_repo.R
+          Rscript 05_tools/01_validate_repo.R
 
       - name: Run tests
         run: |
-          Rscript tests/testthat.R
+          Rscript 04_tests/testthat.R
 
       - name: Pipeline manifest smoke check
         run: |
-          Rscript -e "targets::tar_manifest(script='src/pipelines/_targets.R')"
+          Rscript -e "targets::tar_manifest(script='03_src/03_pipelines/_targets.R')"

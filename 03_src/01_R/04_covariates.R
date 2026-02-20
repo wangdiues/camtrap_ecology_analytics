@@ -1,4 +1,4 @@
-source("src/R/analysis/extract_covariates.R")
+source("03_src/01_R/01_analysis/extract_covariates.R")
 
 run_stage_covariates <- function(cfg) {
   started_at <- Sys.time()
