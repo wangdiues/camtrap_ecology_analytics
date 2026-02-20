@@ -1,6 +1,7 @@
 ct_stage_map <- function() {
   c(
     clean_validate = "stage_clean_validate",
+    covariates     = "stage_covariates",
     phase2 = "stage_phase2",
     phase3 = "stage_phase3",
     phase4 = "stage_phase4",

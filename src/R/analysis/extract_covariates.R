@@ -28,21 +28,11 @@ ct_require_spatial_packages <- function() {
 }
 
 ct_get_cleaned_input <- function(cfg) {
-  candidates <- c(
-    cfg$paths$cleaned_data_file,
-    "camera_trap_data_cleaned.csv"
-  )
-  existing <- candidates[file.exists(candidates)]
-  if (length(existing) == 0) {
-    stop(
-      sprintf(
-        "No cleaned input found. Checked: %s",
-        paste(candidates, collapse = ", ")
-      ),
-      call. = FALSE
-    )
+  p <- cfg$paths$cleaned_data_file
+  if (!file.exists(p)) {
+    stop(sprintf("Cleaned data not found: %s", p), call. = FALSE)
   }
-  existing[[1]]
+  p
 }
 
 ct_station_points <- function(cleaned_path) {
