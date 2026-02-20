@@ -116,7 +116,36 @@ Project session log. Add one entry per working session so future visits have con
   - GitHub push blocked: `cadastral_2022` (168 MB) and `road_network_bhutan` (105 MB) shapefiles exceed GitHub 100 MB limit. Need Git LFS or filter-repo before push.
   - Rscript not on PATH in current WSL shell — pipeline not yet run.
 - Next actions:
-  - Run `Rscript tools/fix_raw_records.R` to apply raw data corrections, then rerun `clean_validate`.
+  - Run `Rscript 05_tools/03_fix_raw_records.R` to apply raw data corrections, then rerun `clean_validate`.
   - Run full pipeline: `Rscript run_all.R`.
   - Resolve GitHub large-file issue (Git LFS recommended) and push.
-  - Optionally supply `data/raw/station_metadata/species_traits.csv` to enable phase6 trait analysis.
+  - Optionally supply `02_data/04_raw/station_metadata/species_traits.csv` to enable phase6 trait analysis.
+
+### 2026-02-20 (File/Folder Standardisation)
+- Session goal: Apply uniform snake_case + numbered naming convention across the entire project.
+- What changed:
+  - Renamed all `data/external/` folders and files to snake_case:
+    - `Land Use Land Cover 2020/` → `lulc_2020/`, `NCRP_building_footprints/` → `building_footprints/`
+    - `bio_clim_historical_Bhutan1986_2015/` → `bioclim_1986_2015/`, `road_network_bhutan/` → `road_network/`
+    - All shapefiles renamed: `Major_Rivers.*` → `major_rivers.*`, `Stream_above3.*` → `streams.*`, etc.
+  - Added numbered prefixes to all `src/analysis_scripts/` files (01–16), removed "phase" from names, fixed `.r` → `.R`.
+  - Added numbered prefixes to `tests/` files (`test-01-` through `test-04-`).
+  - Added numbered prefixes to `tools/` files (`01_` through `05_`).
+  - Renamed `docs/concepts/` → `docs/01_concepts/`, `docs/manuscripts/` → `docs/02_manuscripts/`.
+  - Renamed all manuscript `.docx`/`.pdf` files to snake_case with numbers.
+  - Numbered all top-level folders: `config/` → `01_config/`, `data/` → `02_data/`, `src/` → `03_src/`, `tests/` → `04_tests/`, `tools/` → `05_tools/`, `docs/` → `06_docs/`, `reports/` → `07_reports/`, `results/` → `08_results/`.
+  - Numbered all subfolders: `01_config/01_schemas/`, `02_data/01_external/` through `02_data/04_raw/`, `03_src/01_R/01_analysis/`, `03_src/02_analysis_scripts/`, `03_src/03_pipelines/`.
+  - Updated all path references across: `01_config/config.yml`, `03_src/03_pipelines/_targets.R`, `03_src/01_R/03_clean_validate.R`, `03_src/01_R/04_covariates.R`, `03_src/01_R/pipeline_runtime.R`, `03_src/01_R/01_analysis/extract_covariates.R`, `run_all.R`, `run_stage.R`, `run_covariates.R`, `04_tests/testthat.R`, `05_tools/01_validate_repo.R`, `.github/workflows/ci.yml`, `CLAUDE.md`.
+- Decisions made:
+  - Internal pipeline stage names (`phase2`, `phase3`, etc. in `_targets.R` and `stage_registry.R`) left unchanged — these are logical identifiers, not file names.
+  - `renv/` folder left unchanged — renv hardcodes this directory name.
+  - Root-level entry scripts (`run_all.R`, `run_stage.R`, `run_covariates.R`, `finalize_lockfile.R`) left at root — standard R convention.
+  - `02_data/04_raw/` folder renamed but contents untouched per earlier instruction.
+- Open issues / blockers:
+  - `05_tools/03_fix_raw_records.R` still NOT yet executed — raw data still has 4 bad RMNP_041 records and 214 species strings.
+  - GitHub push still blocked by large shapefiles (road_network.shp 105 MB, cadastral_2022 previously 168 MB). Need Git LFS.
+  - Rscript not on PATH in WSL shell — pipeline not yet run.
+- Next actions:
+  - Run `Rscript 05_tools/03_fix_raw_records.R` to fix raw data, then run `Rscript run_all.R`.
+  - Set up Git LFS for large shapefiles and push to GitHub.
+  - Optionally supply `02_data/04_raw/station_metadata/species_traits.csv` to enable phase6 trait analysis.
