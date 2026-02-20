@@ -17,14 +17,14 @@ Rscript run_all.R
 # Single stage
 Rscript run_stage.R <stage_name>
 
-# Extract spatial covariates
+# Extract spatial covariates (also available as: Rscript run_stage.R covariates)
 Rscript run_covariates.R
 
 # Snapshot dependencies after changes
 Rscript finalize_lockfile.R
 ```
 
-Valid stage names: `clean_validate`, `phase2`, `phase3`, `phase4`, `phase5`, `behaviormap`, `tiger_prey`, `tiger_human`, `extensions`, `bayesian`, `operational`
+Valid stage names: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`, `behaviormap`, `tiger_prey`, `tiger_human`, `extensions`, `bayesian`, `operational`
 
 ### Testing & Validation
 
@@ -68,24 +68,48 @@ python src/analysis_scripts/extract_gee_covariates.py \
 
 The pipeline uses the **`targets`** R package (`src/pipelines/_targets.R`) for reproducible, dependency-tracked workflows. Stage names and target names are defined once in `src/R/stage_registry.R` and consumed by all entry points — this is the single source of truth for stage mappings.
 
-Entry points (`run_all.R`, `run_stage.R`) call into `_targets.R`, which builds a DAG of stage targets. Each stage runs isolated R environments to prevent state pollution.
+Entry points (`run_all.R`, `run_stage.R`) call into `_targets.R`, which builds a DAG of stage targets from an explicit dependency map (`stage_deps`). Stages with shared upstream targets run in parallel. Each stage runs in an isolated R environment to prevent state pollution.
+
+### Pipeline DAG
+
+```
+cfg → build_records → clean_validate ─┬─ phase2
+                                       ├─ phase3 ─┬─ phase4 ─ phase5 ─ extensions ─┐
+                                       │           └─ bayesian ──────────────────────→ operational
+                                       ├─ covariates ──────────→ (phase5) ───────────┘
+                                       ├─ behaviormap ──────────────────────────────→ operational
+                                       ├─ tiger_prey ───────────────────────────────→ operational
+                                       └─ tiger_human ──────────────────────────────→ operational
+```
+
+`phase2`, `phase3`, `covariates`, `behaviormap`, `tiger_prey`, and `tiger_human` all run in parallel after `clean_validate`.
 
 ### Configuration
 
-All stage-to-script mappings, file paths, and runtime options live in `config/config.yml`. Stages are keyed by name and list the analysis scripts to execute. `src/R/01_build_records.R` loads config and performs preflight validation.
+All stage-to-script mappings, file paths, and runtime options live in `config/config.yml`. Stages are keyed by name and list the analysis scripts to execute. `src/R/pipeline_runtime.R` loads config and performs preflight validation (checks all configured scripts exist before any stage runs).
 
 ### Stage Runner Pattern
 
-Each stage has a numbered runner in `src/R/` (e.g., `04_phase2_eda.R`) that reads its script list from config and executes each script in `src/analysis_scripts/`. After execution, `relocate_stage_artifacts()` collects outputs into `results/{stage}/legacy_artifacts/`, preserving root files listed under `runtime.persist_root_files`.
+Two kinds of stages exist in `src/R/`:
+
+- **Special runners** (`02_merge_metadata.R`, `03_clean_validate.R`, `04_covariates.R`) — contain real logic and define a `run_stage_<name>` function called directly by `_targets.R`.
+- **Generic stages** (`phase2`–`operational`) — dispatched through `run_stage(stage_name, cfg)` in `pipeline_runtime.R`, which reads the script list from config and executes each script in `src/analysis_scripts/` in an isolated environment.
+
+After each stage, `relocate_stage_artifacts()` moves any new root-level files (except those in `runtime.persist_root_files`) into `results/{stage}/legacy_artifacts/`.
 
 ### Data Flow
 
 ```
-data/raw/           → clean_validate → data/raw/station_metadata/camera_trap_data_cleaned.csv
-data/interim/       ← GEE/external covariates (run_covariates.R)
-data/processed/     ← Final model-ready data
-results/{stage}/    ← Per-stage outputs and artifacts
+data/raw/station_metadata/combined_station_records.csv   (raw input)
+  → clean_validate
+  → data/raw/station_metadata/camera_trap_data_cleaned.csv  (canonical cleaned output)
+  → covariates
+  → data/interim/covariates/station_covariates_extracted.csv
+  → data/interim/covariates/camera_trap_with_covariates.csv
+results/{stage}/   ← per-stage outputs and artifacts
 ```
+
+All stages read cleaned data from `cfg$paths$cleaned_data_file` — there is no root-level copy.
 
 ### Data Contracts
 
@@ -96,10 +120,11 @@ JSON schemas in `config/schemas/` define expected columns and types for `cleaned
 | File | Role |
 |------|------|
 | `src/R/stage_registry.R` | Stage name ↔ target name mapping (single source of truth) |
-| `src/pipelines/_targets.R` | targets DAG definition |
+| `src/pipelines/_targets.R` | targets DAG definition with explicit `stage_deps` map |
 | `config/config.yml` | Stage scripts, paths, runtime options |
-| `src/R/01_build_records.R` | Config loading & preflight checks |
+| `src/R/pipeline_runtime.R` | Config loading, script execution, artifact management, logging |
 | `src/R/analysis/clean_validate.R` | Integrated cleaning & validation module |
+| `src/R/analysis/extract_covariates.R` | Spatial covariate extraction module |
 
 ### Execution Logging
 
