@@ -7,8 +7,8 @@
 library(readr)
 library(dplyr)
 
-raw_path <- "data/raw/station_metadata/combined_station_records.csv"
-backup_path <- paste0("data/raw/station_metadata/combined_station_records_backup_",
+raw_path <- "02_data/04_raw/station_metadata/combined_station_records.csv"
+backup_path <- paste0("02_data/04_raw/station_metadata/combined_station_records_backup_",
                       format(Sys.Date(), "%Y%m%d"), ".csv")
 
 dat <- read_csv(raw_path, show_col_types = FALSE)

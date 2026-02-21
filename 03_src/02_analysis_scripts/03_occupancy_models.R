@@ -16,8 +16,10 @@ library(MuMIn)
 library(broom)
 library(gridExtra)
 library(corrplot)
+library(furrr)
 
 set.seed(42)  # reproducibility: parboot parametric bootstrap
+plan(multisession, workers = 4)
 
 cat("=== PHASE 3: SINGLE-SEASON OCCUPANCY MODELS ===\n")
 
@@ -157,8 +159,9 @@ create_detection_history <- function(species_name, sampling_days = 7) {
   ))
 }
 
-# Create detection histories for all target species
-det_data_list <- lapply(target_species, create_detection_history)
+# Create detection histories for all target species (parallel across species)
+det_data_list <- future_map(target_species, create_detection_history,
+                            .options = furrr_options(seed = TRUE))
 names(det_data_list) <- target_species
 
 # ================================================================================
@@ -238,14 +241,10 @@ fit_occupancy_models <- function(det_data) {
   ))
 }
 
-# Fit models for all target species
-occupancy_results <- list()
-for(species in target_species) {
-  result <- fit_occupancy_models(det_data_list[[species]])
-  if(!is.null(result)) {
-    occupancy_results[[species]] <- result
-  }
-}
+# Fit models for all target species (parallel across species)
+occupancy_results_raw <- future_map(det_data_list, fit_occupancy_models,
+                                    .options = furrr_options(seed = TRUE))
+occupancy_results <- Filter(Negate(is.null), occupancy_results_raw)
 
 # ================================================================================
 # 4. MODEL VALIDATION AND GOODNESS-OF-FIT
@@ -277,14 +276,10 @@ perform_gof_test <- function(model_result) {
   })
 }
 
-# Perform GOF tests
-gof_results <- list()
-for(species in names(occupancy_results)) {
-  gof_result <- perform_gof_test(occupancy_results[[species]])
-  if(!is.null(gof_result)) {
-    gof_results[[species]] <- gof_result
-  }
-}
+# Perform GOF tests (parallel across species; parboot within each is single-threaded)
+gof_results_raw <- future_map(occupancy_results, perform_gof_test,
+                              .options = furrr_options(seed = TRUE))
+gof_results <- Filter(Negate(is.null), gof_results_raw)
 
 # ================================================================================
 # 5. EXTRACT AND VISUALIZE RESULTS
@@ -316,8 +311,9 @@ extract_results <- function(model_result) {
   ))
 }
 
-# Extract results for all species
-species_results <- lapply(occupancy_results, extract_results)
+# Extract results for all species (parallel)
+species_results <- future_map(occupancy_results, extract_results,
+                              .options = furrr_options(seed = TRUE))
 
 # Create summary table
 results_summary <- data.frame(
@@ -369,8 +365,9 @@ plot_model_selection <- function(model_result) {
     theme_minimal()
 }
 
-# Create model selection plots
-model_plots <- lapply(occupancy_results, plot_model_selection)
+# Create model selection plots (parallel)
+model_plots <- future_map(occupancy_results, plot_model_selection,
+                          .options = furrr_options(seed = TRUE))
 
 # Save model selection plots
 for(i in seq_along(model_plots)) {
@@ -478,8 +475,9 @@ create_prediction_plots <- function(model_result) {
   return(NULL)
 }
 
-# Create prediction plots for all species
-prediction_plots <- lapply(occupancy_results, create_prediction_plots)
+# Create prediction plots for all species (parallel)
+prediction_plots <- future_map(occupancy_results, create_prediction_plots,
+                               .options = furrr_options(seed = TRUE))
 
 # Save prediction plots
 for(species in names(prediction_plots)) {
@@ -508,3 +506,5 @@ cat("- Species with highest occupancy:", results_summary$Species[which.max(resul
 cat("- Species with highest detectability:", results_summary$Species[which.max(results_summary$Detection_Probability)], "\n")
 
 cat("\n📊 READY FOR STEP 6: ACTIVITY & TEMPORAL MODELS 📊\n")
+
+plan(sequential)  # release parallel workers

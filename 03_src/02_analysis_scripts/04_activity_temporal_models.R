@@ -19,8 +19,10 @@ library(mgcv)
 library(gridExtra)
 library(ggridges)
 library(plotly)
+library(furrr)
 
 set.seed(42)  # reproducibility: fitact bootstrap resampling
+plan(multisession, workers = 4)
 
 cat("=== PHASE 3: ACTIVITY & TEMPORAL MODELS ===\n")
 
@@ -129,8 +131,9 @@ calculate_circular_stats <- function(species_name) {
   ))
 }
 
-# Calculate circular statistics for all target species
-circular_results <- lapply(activity_species, calculate_circular_stats)
+# Calculate circular statistics for all target species (parallel)
+circular_results <- future_map(activity_species, calculate_circular_stats,
+                               .options = furrr_options(seed = TRUE))
 names(circular_results) <- activity_species
 
 # Create summary table
@@ -219,8 +222,9 @@ estimate_activity_pattern <- function(species_name, bootstrap = TRUE, n_bootstra
   })
 }
 
-# Estimate activity patterns for all species
-activity_patterns <- lapply(activity_species, estimate_activity_pattern)
+# Estimate activity patterns for all species (parallel — fitact 1000-rep bootstrap per species)
+activity_patterns <- future_map(activity_species, estimate_activity_pattern,
+                                .options = furrr_options(seed = TRUE))
 names(activity_patterns) <- activity_species
 
 # Create activity pattern summary
@@ -394,14 +398,11 @@ model_seasonal_activity <- function(species_name) {
   })
 }
 
-# Fit seasonal models for all species
-seasonal_models <- list()
-for(species in activity_species) {
-  model_result <- model_seasonal_activity(species)
-  if(!is.null(model_result)) {
-    seasonal_models[[species]] <- model_result
-  }
-}
+# Fit seasonal models for all species (parallel)
+seasonal_models_raw <- future_map(activity_species, model_seasonal_activity,
+                                  .options = furrr_options(seed = TRUE))
+names(seasonal_models_raw) <- activity_species
+seasonal_models <- Filter(Negate(is.null), seasonal_models_raw)
 
 # Create seasonal model summary
 if(length(seasonal_models) > 0) {
@@ -462,24 +463,29 @@ calculate_temporal_overlap <- function(species1, species2) {
   })
 }
 
-# Calculate pairwise overlaps
+# Calculate pairwise overlaps (parallel over all unique pairs — 500-rep bootstrap each)
 cat("Calculating pairwise temporal overlaps...\n")
 overlap_matrix <- matrix(NA, length(activity_species), length(activity_species))
 rownames(overlap_matrix) <- colnames(overlap_matrix) <- activity_species
+diag(overlap_matrix) <- 1.0
+
+# Build index pairs for upper triangle only
+pair_indices <- combn(seq_along(activity_species), 2, simplify = FALSE)
+
+pair_results <- future_map(pair_indices, function(idx) {
+  i <- idx[1]; j <- idx[2]
+  list(
+    i   = i,
+    j   = j,
+    key = paste(activity_species[i], activity_species[j], sep = "_vs_"),
+    res = calculate_temporal_overlap(activity_species[i], activity_species[j])
+  )
+}, .options = furrr_options(seed = TRUE))
 
 overlap_results <- list()
-
-for(i in 1:length(activity_species)) {
-  for(j in i:length(activity_species)) {
-    if(i == j) {
-      overlap_matrix[i, j] <- 1.0
-    } else {
-      result <- calculate_temporal_overlap(activity_species[i], activity_species[j])
-      overlap_matrix[i, j] <- overlap_matrix[j, i] <- result$overlap
-      
-      overlap_results[[paste(activity_species[i], activity_species[j], sep = "_vs_")]] <- result
-    }
-  }
+for(pr in pair_results) {
+  overlap_matrix[pr$i, pr$j] <- overlap_matrix[pr$j, pr$i] <- pr$res$overlap
+  overlap_results[[pr$key]] <- pr$res
 }
 
 # Convert overlap matrix to data frame for plotting
@@ -572,3 +578,5 @@ cat("- temporal_overlap_heatmap.png\n")
 
 cat("\n📊 PHASE 3 SINGLE-SPECIES MODELING COMPLETED! 📊\n")
 cat("Ready to proceed to Phase 4: Multi-Species Community Models\n")
+
+plan(sequential)  # release parallel workers

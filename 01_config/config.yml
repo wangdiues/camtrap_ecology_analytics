@@ -15,6 +15,7 @@ runtime:
   stop_on_error: true
   verbose: true
   collect_artifacts: true
+  parallel_workers: 4        # used by crew (targets) and furrr (phase3 scripts)
 
 stages:
   clean_validate:
