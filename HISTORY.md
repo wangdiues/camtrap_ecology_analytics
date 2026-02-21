@@ -149,3 +149,53 @@ Project session log. Add one entry per working session so future visits have con
   - Run `Rscript 05_tools/03_fix_raw_records.R` to fix raw data, then run `Rscript run_all.R`.
   - Set up Git LFS for large shapefiles and push to GitHub.
   - Optionally supply `02_data/04_raw/station_metadata/species_traits.csv` to enable phase6 trait analysis.
+
+---
+
+### 2026-02-21 (Raw Data Fix + Parallel Processing + Error Hardening)
+- Session goal: Fix raw data, add parallel execution, and harden error handling across the pipeline.
+- What changed:
+  - **Raw data fixed** (`05_tools/03_fix_raw_records.R`):
+    - Corrected stale path in script (`data/raw/` → `02_data/04_raw/`).
+    - Removed 4 RMNP_041_Chapgontop records where station ID appeared in Species field (18,350 → 18,346 rows).
+    - Normalised 214 messy species string variants to 95 canonical names.
+    - Backup written to `02_data/04_raw/station_metadata/combined_station_records_backup_20260221.csv`.
+    - Script executed using Windows R (`/mnt/c/Program Files/R/R-4.4.0/bin/Rscript.exe`) with base-R only (renv not yet restored).
+  - **Parallel processing added**:
+    - `03_src/03_pipelines/_targets.R`: added `library(crew)` and `crew_controller_local(workers=4)` to `tar_option_set()` — fan-out stages (phase2, phase3, covariates, behaviormap, tiger_prey, tiger_human) now run concurrently under `targets`.
+    - `03_src/02_analysis_scripts/03_occupancy_models.R`: added `furrr`, `plan(multisession, workers=4)`; replaced `lapply`/`for` loops with `future_map` for detection history creation, model fitting, GOF tests (parboot), result extraction, and prediction plots.
+    - `03_src/02_analysis_scripts/04_activity_temporal_models.R`: added `furrr`, `plan(multisession, workers=4)`; replaced loops with `future_map` for circular stats, `fitact` 1000-rep bootstrap (8 species in parallel), seasonal GAMs, and pairwise overlap bootstrap (28 pairs × 500 reps via `combn` + `future_map`).
+    - `01_config/config.yml`: added `runtime.parallel_workers: 4` as single config knob.
+  - **Error handling hardened**:
+    - `pipeline_runtime.R`: `run_script` wraps `source()` in `tryCatch` — surfaces script path in error; logs warnings via `message()`. `run_stage` wraps execution loop — on failure logs `status=error` + error message to `stage_execution_log.csv` before re-throwing. `log_stage_result` gains `status` and `error` columns.
+    - `clean_validate.R`: `run_clean_validate_module` now stops with informative message when any validation check fails (previously `all_pass=FALSE` was silently ignored). `ct_clean_records` classifies dropped rows by reason before filtering and writes `results/clean_validate/drop_log.csv`.
+  - **Stale paths fixed in tests**:
+    - `test-01-architecture.R`: `src/R/stage_registry.R` → `03_src/01_R/stage_registry.R`; `src/pipelines/_targets.R` → `03_src/03_pipelines/_targets.R`.
+    - `test-02-data-contracts.R` + `test-03-cleaning-rules.R`: `config/config.yml` → `01_config/config.yml`.
+  - **Automation gates updated**:
+    - `05_tools/02_check_lockfile.R`: added `crew` and `furrr` to required package list.
+    - `.github/workflows/ci.yml`: added `crew` and `furrr` to fallback install list.
+    - `.gitignore`: added pattern to ignore `*_backup_*.csv` files under raw station metadata.
+- Decisions made:
+  - `furrr_options(seed = TRUE)` used on all `future_map` calls for reproducible parallel RNG (L'Ecuyer-CMRG).
+  - `plan(sequential)` called at end of each phase3 script to release workers cleanly.
+  - Raw data fix executed in base R (no renv restore) to unblock data correction without full environment setup.
+  - Backup CSV excluded from git via `.gitignore` — derived artefact, not source.
+- Commands run:
+  - `"/mnt/c/Program Files/R/R-4.4.0/bin/Rscript.exe" --vanilla 05_tools/03_fix_raw_records.R` (inline base-R version)
+  - `git commit ef4aad1` — raw data fix + parallel processing
+  - `git commit 336adb6` — error hardening + stale path fixes
+- Outputs produced:
+  - `02_data/04_raw/station_metadata/combined_station_records.csv` — corrected (18,346 rows, 95 canonical species)
+  - `02_data/04_raw/station_metadata/combined_station_records_backup_20260221.csv` — pre-fix backup
+- Open issues / blockers:
+  - `renv` not restored — `crew` and `furrr` not yet in `renv.lock`; run `renv::restore()` then `Rscript finalize_lockfile.R` after first successful pipeline run.
+  - `Rscript` still not on WSL PATH — must invoke via full Windows path or add to PATH.
+  - Pipeline (`run_all.R`) still not executed end-to-end.
+  - GitHub push still blocked by large shapefiles (road_network.shp 105 MB, cadastral shapefiles). Need Git LFS.
+- Next actions:
+  - Add `Rscript.exe` Windows path to WSL `$PATH` (or symlink) to unblock `Rscript run_all.R`.
+  - Run full pipeline: `Rscript run_all.R`.
+  - After pipeline runs: `renv::restore()` then `Rscript finalize_lockfile.R` to pin `crew`/`furrr` in lockfile.
+  - Set up Git LFS for large shapefiles and push to GitHub.
+  - Optionally supply `02_data/04_raw/station_metadata/species_traits.csv` to enable phase6 trait analysis.
