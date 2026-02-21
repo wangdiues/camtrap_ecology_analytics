@@ -117,7 +117,16 @@ run_script <- function(script_name, cfg) {
   if (isTRUE(cfg$runtime$verbose)) {
     message(sprintf("[run] %s", script_path))
   }
-  source(script_path, chdir = FALSE, local = new.env(parent = globalenv()))
+  tryCatch(
+    source(script_path, chdir = FALSE, local = new.env(parent = globalenv())),
+    error = function(e) {
+      stop(sprintf("Script failed [%s]: %s", script_path, conditionMessage(e)), call. = FALSE)
+    },
+    warning = function(w) {
+      message(sprintf("[warn] %s: %s", script_path, conditionMessage(w)))
+      invokeRestart("muffleWarning")
+    }
+  )
   invisible(script_path)
 }
 
@@ -127,11 +136,13 @@ log_stage_result <- function(result, cfg) {
   log_path <- file.path(log_dir, "stage_execution_log.csv")
 
   row <- data.frame(
-    stage = as.character(result$stage),
-    started_at = format(result$started_at, tz = "UTC", usetz = TRUE),
-    finished_at = format(result$finished_at, tz = "UTC", usetz = TRUE),
+    stage        = as.character(result$stage),
+    status       = if (!is.null(result$status)) result$status else "success",
+    started_at   = format(result$started_at, tz = "UTC", usetz = TRUE),
+    finished_at  = format(result$finished_at, tz = "UTC", usetz = TRUE),
     duration_sec = as.numeric(difftime(result$finished_at, result$started_at, units = "secs")),
-    scripts = paste(result$scripts, collapse = "|"),
+    scripts      = paste(result$scripts, collapse = "|"),
+    error        = if (!is.null(result$error)) as.character(result$error) else NA_character_,
     stringsAsFactors = FALSE
   )
 
@@ -152,24 +163,41 @@ run_stage <- function(stage_name, cfg) {
 
   prepare_stage_inputs(stage_name, cfg)
   before_sig <- snapshot_artifacts()
-
   started_at <- Sys.time()
-  scripts_run <- vapply(
-    stage_cfg$scripts,
-    FUN = function(s) {
-      run_script(s, cfg)
-      s
-    },
-    FUN.VALUE = character(1)
-  )
-  relocate_stage_artifacts(stage_name, before_sig, cfg)
+  scripts_run <- character(0)
 
-  result <- list(
-    stage = stage_name,
-    started_at = started_at,
-    finished_at = Sys.time(),
-    scripts = unname(scripts_run)
-  )
-  log_stage_result(result, cfg)
-  result
+  tryCatch({
+    scripts_run <- vapply(
+      stage_cfg$scripts,
+      FUN = function(s) {
+        run_script(s, cfg)
+        s
+      },
+      FUN.VALUE = character(1)
+    )
+    relocate_stage_artifacts(stage_name, before_sig, cfg)
+
+    result <- list(
+      stage      = stage_name,
+      status     = "success",
+      started_at = started_at,
+      finished_at = Sys.time(),
+      scripts    = unname(scripts_run),
+      error      = NA_character_
+    )
+    log_stage_result(result, cfg)
+    result
+
+  }, error = function(e) {
+    result <- list(
+      stage      = stage_name,
+      status     = "error",
+      started_at = started_at,
+      finished_at = Sys.time(),
+      scripts    = unname(scripts_run),
+      error      = conditionMessage(e)
+    )
+    log_stage_result(result, cfg)
+    stop(sprintf("Stage '%s' failed: %s", stage_name, conditionMessage(e)), call. = FALSE)
+  })
 }

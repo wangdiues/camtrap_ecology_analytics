@@ -4,7 +4,7 @@ suppressPackageStartupMessages({
 })
 
 resolve_cleaned_path <- function() {
-  cfg_path <- file.path("config", "config.yml")
+  cfg_path <- file.path("01_config", "config.yml")
   if (file.exists(cfg_path) && requireNamespace("yaml", quietly = TRUE)) {
     cfg <- yaml::read_yaml(cfg_path)
     p <- cfg$paths$cleaned_data_file

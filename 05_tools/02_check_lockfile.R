@@ -15,7 +15,7 @@ if (grepl('"Packages"\\s*:\\s*\\{\\s*\\}', txt, perl = TRUE)) {
   fail("renv.lock has an empty Packages block")
 }
 
-required <- c("renv", "yaml", "testthat", "targets")
+required <- c("renv", "yaml", "testthat", "targets", "crew", "furrr")
 for (pkg in required) {
   pattern <- sprintf('"%s"\\s*:', pkg)
   if (!grepl(pattern, txt, perl = TRUE)) {

@@ -29,6 +29,7 @@ venv/
 
 # Data artifacts and bulky media
 data/raw/images/
+02_data/04_raw/station_metadata/*_backup_*.csv
 data/interim/
 results/
 outputs_*/

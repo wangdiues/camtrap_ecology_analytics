@@ -88,18 +88,18 @@ ct_clean_records <- function(cfg) {
     ) %>%
     select(-datetime_parsed)
 
-  data_final <- data_cleaned %>%
+  data_with_deltas <- data_cleaned %>%
     arrange(station, Species, DateTimeOriginal_Fixed) %>%
     group_by(station, Species) %>%
     mutate(
-      delta.time.secs = as.numeric(difftime(DateTimeOriginal_Fixed, lag(DateTimeOriginal_Fixed), units = "secs")),
-      delta.time.mins = delta.time.secs / 60,
+      delta.time.secs  = as.numeric(difftime(DateTimeOriginal_Fixed, lag(DateTimeOriginal_Fixed), units = "secs")),
+      delta.time.mins  = delta.time.secs / 60,
       delta.time.hours = delta.time.secs / 3600,
-      delta.time.days = delta.time.secs / 86400,
-      delta.time.secs = ifelse(is.na(delta.time.secs), 0, delta.time.secs),
-      delta.time.mins = ifelse(is.na(delta.time.mins), 0, delta.time.mins),
+      delta.time.days  = delta.time.secs / 86400,
+      delta.time.secs  = ifelse(is.na(delta.time.secs),  0, delta.time.secs),
+      delta.time.mins  = ifelse(is.na(delta.time.mins),  0, delta.time.mins),
       delta.time.hours = ifelse(is.na(delta.time.hours), 0, delta.time.hours),
-      delta.time.days = ifelse(is.na(delta.time.days), 0, delta.time.days)
+      delta.time.days  = ifelse(is.na(delta.time.days),  0, delta.time.days)
     ) %>%
     ungroup() %>%
     transmute(
@@ -121,7 +121,25 @@ ct_clean_records <- function(cfg) {
       retrieval_date,
       Species_Original,
       DateTimeOriginal_Raw
-    ) %>%
+    )
+
+  # Log dropped rows with drop reason before filtering
+  drop_log <- bind_rows(
+    data_with_deltas %>% filter(is.na(latitude))        %>% mutate(drop_reason = "missing_latitude"),
+    data_with_deltas %>% filter(is.na(longitude))       %>% mutate(drop_reason = "missing_longitude"),
+    data_with_deltas %>% filter(is.na(DateTimeOriginal))%>% mutate(drop_reason = "missing_datetime"),
+    data_with_deltas %>% filter(is.na(Species))         %>% mutate(drop_reason = "missing_species"),
+    data_with_deltas %>% filter(is.na(station))         %>% mutate(drop_reason = "missing_station")
+  ) %>% distinct()
+
+  if (nrow(drop_log) > 0) {
+    message(sprintf("[clean_validate] Dropping %d rows. See drop_log.csv for details.", nrow(drop_log)))
+    drop_log_path <- file.path(cfg$paths$results_dir, "clean_validate", "drop_log.csv")
+    dir.create(dirname(drop_log_path), recursive = TRUE, showWarnings = FALSE)
+    write_csv(drop_log, drop_log_path)
+  }
+
+  data_final <- data_with_deltas %>%
     filter(
       !is.na(latitude),
       !is.na(longitude),
@@ -186,6 +204,17 @@ ct_validate_cleaned <- function(cfg, cleaned_path) {
 
 run_clean_validate_module <- function(cfg) {
   clean_res <- ct_clean_records(cfg)
-  val_res <- ct_validate_cleaned(cfg, clean_res$cleaned_path)
+  val_res   <- ct_validate_cleaned(cfg, clean_res$cleaned_path)
+
+  if (!isTRUE(val_res$all_pass)) {
+    stop(
+      sprintf(
+        "clean_validate: data validation FAILED. Review %s for failing checks.",
+        val_res$validation_path
+      ),
+      call. = FALSE
+    )
+  }
+
   list(clean = clean_res, validation = val_res)
 }

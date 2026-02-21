@@ -28,7 +28,7 @@ jobs:
 
       - name: Dependency fallback for CI runner
         run: |
-          Rscript -e "pkgs <- c('yaml','testthat','readr','dplyr','lubridate','tidyr','broom','targets','jsonlite'); miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly=TRUE)]; if (length(miss)>0) install.packages(miss, repos='https://cloud.r-project.org')"
+          Rscript -e "pkgs <- c('yaml','testthat','readr','dplyr','lubridate','tidyr','broom','targets','jsonlite','crew','furrr'); miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly=TRUE)]; if (length(miss)>0) install.packages(miss, repos='https://cloud.r-project.org')"
 
       - name: Repository validation
         run: |
