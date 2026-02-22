@@ -12,10 +12,11 @@ suppressPackageStartupMessages({
   library(tidyr)
 })
 
-output_dir <- file.path("results", "operational")
+output_dir <- file.path(cfg$paths$results_dir, "operational")
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
 input_candidates <- c(
+  cfg$paths$cleaned_data_file,
   file.path("data", "raw", "station_metadata", "camera_trap_data_cleaned.csv"),
   "camera_trap_data_cleaned.csv"
 )
@@ -156,9 +157,9 @@ if (requireNamespace("igraph", quietly = TRUE)) {
 # 4) Uncertainty rollup from existing outputs (if available)
 # ------------------------------------------------------------------------------
 uncertainty_files <- c(
-  file.path("results", "extended", "human_gradient_models.csv"),
-  file.path("results", "bayesian", "beta_binomial_occupancy_posteriors.csv"),
-  file.path("results", "bayesian", "gamma_poisson_event_rates.csv")
+  file.path(cfg$paths$results_dir, "extended", "human_gradient_models.csv"),
+  file.path(cfg$paths$results_dir, "bayesian", "beta_binomial_occupancy_posteriors.csv"),
+  file.path(cfg$paths$results_dir, "bayesian", "gamma_poisson_event_rates.csv")
 )
 
 uncertainty_rows <- list()

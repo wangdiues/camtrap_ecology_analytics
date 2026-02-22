@@ -535,7 +535,7 @@ metrics_station <- metrics_station %>%
 # ==========================================================
 
 # 12.1 Save metrics table
-write.csv(metrics_station, file.path(cfg$paths$results_dir, "behaviormap", "BehaviorMap_station_metrics.csv"), row.names = FALSE)
+write.csv(metrics_station, file.path(cfg$paths$results_dir, "behaviormap", "behaviormap_station_metrics.csv"), row.names = FALSE)
 
 # 12.2 Simple BEWS map (quick ggplot using sf)
 metrics_sf <- stations_sf %>%

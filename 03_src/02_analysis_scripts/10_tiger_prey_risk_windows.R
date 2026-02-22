@@ -125,7 +125,7 @@ tiger_to_prey <- dat_seq %>%
 
 # Save raw sequence data
 write.csv(tiger_to_prey,
-          file.path(output_dir, "tiger_to_prey_sequences_raw.csv"),
+          file.path(output_dir, "tiger_prey_sequences_raw.csv"),
           row.names = FALSE)
 
 ################################################################################
@@ -172,7 +172,7 @@ p_risk <- ggplot(risk_summary,
   theme_bw() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
-ggsave(file.path(output_dir, "fig_risk_windows.png"),
+ggsave(file.path(output_dir, "risk_windows.png"),
        p_risk, width = 9, height = 6, dpi = 300)
 
 ################################################################################

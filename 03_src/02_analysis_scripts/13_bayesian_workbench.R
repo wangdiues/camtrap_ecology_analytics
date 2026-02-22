@@ -11,10 +11,11 @@ suppressPackageStartupMessages({
   library(lubridate)
 })
 
-output_dir <- file.path("results", "bayesian")
+output_dir <- file.path(cfg$paths$results_dir, "bayesian")
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
 input_candidates <- c(
+  cfg$paths$cleaned_data_file,
   file.path("data", "raw", "station_metadata", "camera_trap_data_cleaned.csv"),
   "camera_trap_data_cleaned.csv"
 )

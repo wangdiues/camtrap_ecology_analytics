@@ -2,6 +2,10 @@
 .DS_Store
 Thumbs.db
 
+# R stray artifacts
+Rplots.pdf
+03_src/02_analysis_scripts/.Rhistory
+
 # R
 .Rhistory
 .RData

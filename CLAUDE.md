@@ -19,7 +19,7 @@ RSCRIPT="/mnt/c/Program Files/R/R-4.4.0/bin/Rscript.exe"
 "$RSCRIPT" run_all.R                          # full pipeline
 "$RSCRIPT" run_stage.R <stage>               # single stage
 "$RSCRIPT" 04_tests/testthat.R               # all tests
-"$RSCRIPT" 05_tools/01_validate_repo.R       # repo integrity
+"$RSCRIPT" 05_tools/00_permanent/01_validate_repo.R   # repo integrity
 "$RSCRIPT" -e "targets::tar_destroy(ask=FALSE)"   # clear targets cache
 "$RSCRIPT" -e "targets::tar_manifest(script='03_src/03_pipelines/_targets.R')"
 ```
@@ -36,6 +36,11 @@ Stages: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`,
 | `01_config/config.yml` | Stage scripts, paths, options, `parallel_workers` |
 | `03_src/01_R/pipeline_runtime.R` | Config loading, execution, artifact management |
 | `08_results/pipeline/stage_execution_log.csv` | Per-stage status/error log (check after runs) |
+| `05_tools/00_permanent/` | Core repo tools (validate, fix, build data) |
+| `05_tools/01_bootstrap/` | One-time setup: `install_*.R`, `check_*.R`, `snapshot_renv.R` |
+| `05_tools/02_diagnostic/` | Debugging: `check_bad_dates.R`, `fast_eda.R`, etc. |
+| `05_tools/03_workarounds/` | Temporary pipeline bypasses: `run_phase*.R` |
+| `05_tools/04_inspection/` | Interactive result viewers: `show_*.R` |
 
 ## Pipeline Status (as of 2026-02-22, end of session 3)
 
@@ -82,7 +87,7 @@ tail -20 08_results/pipeline/stage_execution_log.csv
 git add renv.lock && git commit -m "Update renv.lock"
 
 # Validate before any pipeline commit:
-"$RSCRIPT" 05_tools/01_validate_repo.R
+"$RSCRIPT" 05_tools/00_permanent/01_validate_repo.R
 ```
 
 ### Shell path note
@@ -94,7 +99,7 @@ git add renv.lock && git commit -m "Update renv.lock"
 - **Never edit** files under `02_data/04_raw/`, `renv.lock`, or JSON schemas in `01_config/01_schemas/`
 - **Never hard-code** absolute paths — use `cfg$paths$*`
 - **Always add `set.seed(42)`** at top of any new stochastic analysis script
-- **Always run** `"$RSCRIPT" 05_tools/01_validate_repo.R` before committing pipeline changes
+- **Always run** `"$RSCRIPT" 05_tools/00_permanent/01_validate_repo.R` before committing pipeline changes
 - After adding R packages: `"$RSCRIPT" -e "renv::snapshot()"` then commit `renv.lock`
 - Do NOT use `plan(multisession)` inside analysis scripts — crew already provides stage-level parallelism; nested workers hang on Windows
 - Python covariate extraction: pin dependencies in `requirements.txt`

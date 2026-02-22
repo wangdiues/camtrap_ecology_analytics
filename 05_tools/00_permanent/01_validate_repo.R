@@ -21,7 +21,7 @@ critical <- c(
   "06_docs/runbook.md",
   "06_docs/model_registry.md",
   "HISTORY.md",
-  "05_tools/02_check_lockfile.R"
+  "05_tools/00_permanent/02_check_lockfile.R"
 )
 invisible(lapply(critical, assert_non_empty))
 
