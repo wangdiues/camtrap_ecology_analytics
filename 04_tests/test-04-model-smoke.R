@@ -24,3 +24,31 @@ test_that("configured stage scripts exist", {
   }
   expect_equal(length(missing), 0, info = paste(missing, collapse = ", "))
 })
+
+test_that("clean_validate output directory exists and is non-empty", {
+  cv_dir <- "08_results/clean_validate"
+  skip_if_not(dir.exists(cv_dir), "clean_validate has not been run yet.")
+  files <- list.files(cv_dir, recursive = TRUE)
+  expect_gt(length(files), 0,
+    label = sprintf("08_results/clean_validate/ has %d file(s)", length(files)))
+})
+
+test_that("stage execution log exists", {
+  log_path <- "08_results/pipeline/stage_execution_log.csv"
+  skip_if_not(file.exists(log_path), "Pipeline has not been run yet (no execution log).")
+  expect_true(file.exists(log_path))
+})
+
+test_that("stage execution log contains no error-status rows", {
+  log_path <- "08_results/pipeline/stage_execution_log.csv"
+  skip_if_not(file.exists(log_path), "Pipeline has not been run yet (no execution log).")
+  skip_if_not(requireNamespace("utils", quietly = TRUE))
+  log <- read.csv(log_path, stringsAsFactors = FALSE)
+  error_rows <- log[!is.na(log$status) & log$status == "error", ]
+  expect_equal(
+    nrow(error_rows), 0,
+    info = if (nrow(error_rows) > 0)
+      paste("Stages with errors:", paste(error_rows$stage, collapse = ", "))
+    else ""
+  )
+})

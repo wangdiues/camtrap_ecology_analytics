@@ -1,9 +1,25 @@
 cff-version: 1.2.0
 message: "If you use this repository, please cite it as below."
 title: "camtrap_ecology_analytics"
+abstract: >
+  A reproducible camera-trap ecological analytics pipeline for South-Central Bhutan.
+  Processes 18,346 detection records from 149 stations across 74 canonical species
+  through phased occupancy modelling, activity-overlap analysis, community network
+  analysis, BehaviorMap early-warning indicators, and tiger-prey/tiger-human
+  spatiotemporal overlap studies.
 version: "0.1.0"
 date-released: 2026-02-19
+license: "Proprietary"
+repository-code: "https://github.com/wangdiues/camtrap_ecology_analytics"
+keywords:
+  - camera-trap
+  - wildlife ecology
+  - occupancy modelling
+  - Bhutan
+  - tiger
+  - biodiversity
+  - R
+  - reproducible research
 authors:
   - family-names: "Wangdi"
     given-names: ""
-license: "Proprietary"

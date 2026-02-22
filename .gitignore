@@ -23,7 +23,6 @@ renv/library/
 venv/
 
 # Build artifacts
-*.log
 *.tmp
 *.aux
 *.out
@@ -41,5 +40,8 @@ outputs_*/
 *.png
 *.jpg
 *.jpeg
+
+# Logs — keep directory structure, ignore log content
+logs/*.log
 
 # Keep documentation assets tracked explicitly if needed by removing patterns above.

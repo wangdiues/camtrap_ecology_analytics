@@ -34,3 +34,34 @@ test_that("key columns are not missing", {
   expect_equal(sum(is.na(dat$Species) | dat$Species == ""), 0)
   expect_equal(sum(is.na(dat$DateTimeOriginal) | dat$DateTimeOriginal == ""), 0)
 })
+
+test_that("station coordinates fall within Bhutan bounding box", {
+  p <- resolve_cleaned_path()
+  skip_if(is.na(p), "No cleaned data file available.")
+  dat <- read_csv(p, show_col_types = FALSE)
+  skip_if(!all(c("latitude", "longitude") %in% names(dat)), "lat/lon columns absent.")
+  lats <- dat$latitude[!is.na(dat$latitude)]
+  lons <- dat$longitude[!is.na(dat$longitude)]
+  skip_if(length(lats) == 0, "No non-NA latitude values.")
+  # Bhutan bounding box with generous buffer: lat 25-29, lon 88-93
+  expect_true(all(lats >= 25 & lats <= 29),
+    info = sprintf("Latitude(s) outside [25, 29]: %s",
+                   paste(unique(round(lats[lats < 25 | lats > 29], 4)), collapse = ", ")))
+  expect_true(all(lons >= 88 & lons <= 93),
+    info = sprintf("Longitude(s) outside [88, 93]: %s",
+                   paste(unique(round(lons[lons < 88 | lons > 93], 4)), collapse = ", ")))
+})
+
+test_that("station coordinates show spatial spread across study area", {
+  p <- resolve_cleaned_path()
+  skip_if(is.na(p), "No cleaned data file available.")
+  dat <- read_csv(p, show_col_types = FALSE)
+  skip_if(!all(c("latitude", "longitude") %in% names(dat)), "lat/lon columns absent.")
+  # Deduplicate to station level
+  stations <- unique(dat[, c("station", "latitude", "longitude")])
+  stations <- stations[!is.na(stations$latitude) & !is.na(stations$longitude), ]
+  skip_if(nrow(stations) < 2, "Fewer than 2 stations with coordinates.")
+  # SD of lat > 0.001 deg confirms stations are spread across the study area
+  expect_gt(sd(stations$latitude),  0.001)
+  expect_gt(sd(stations$longitude), 0.001)
+})

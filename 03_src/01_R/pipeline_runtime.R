@@ -1,3 +1,75 @@
+# ---------------------------------------------------------------------------
+# Logging helpers
+# ---------------------------------------------------------------------------
+
+init_pipeline_logging <- function(cfg) {
+  log_cfg_path <- "01_config/logging.yml"
+  if (!file.exists(log_cfg_path) || !requireNamespace("yaml", quietly = TRUE)) {
+    return(invisible(NULL))
+  }
+  log_cfg <- yaml::read_yaml(log_cfg_path)$logging
+  if (!isTRUE(log_cfg$write_to_file)) return(invisible(NULL))
+
+  log_path <- log_cfg$file_path %||% "logs/pipeline.log"
+  dir.create(dirname(log_path), recursive = TRUE, showWarnings = FALSE)
+
+  # Append-mode sink: messages go to file AND console.
+  con <- file(log_path, open = "at", encoding = "UTF-8")
+  sink(con, append = TRUE, type = "message", split = TRUE)
+
+  if (isTRUE(log_cfg$include_timestamp)) {
+    message(sprintf("[pipeline] logging initialised at %s", format(Sys.time(), tz = "UTC", usetz = TRUE)))
+  }
+
+  invisible(log_path)
+}
+
+capture_session_info <- function(stage_name, cfg) {
+  log_cfg_path <- "01_config/logging.yml"
+  if (!file.exists(log_cfg_path) || !requireNamespace("yaml", quietly = TRUE)) {
+    return(invisible(NULL))
+  }
+  log_cfg <- yaml::read_yaml(log_cfg_path)$logging
+  si_dir <- log_cfg$session_info_dir %||% "07_reports/pipeline"
+  dir.create(si_dir, recursive = TRUE, showWarnings = FALSE)
+
+  ts <- format(Sys.time(), "%Y%m%d_%H%M%S", tz = "UTC")
+  si_path <- file.path(si_dir, sprintf("session_info_%s_%s.txt", stage_name, ts))
+
+  tryCatch({
+    si <- utils::sessionInfo()
+    writeLines(capture.output(print(si)), con = si_path)
+  }, error = function(e) {
+    message(sprintf("[warn] capture_session_info failed for stage '%s': %s", stage_name, conditionMessage(e)))
+  })
+  invisible(si_path)
+}
+
+write_error_log <- function(stage_name, error_msg, cfg) {
+  log_cfg_path <- "01_config/logging.yml"
+  si_dir <- "07_reports/pipeline"
+  if (file.exists(log_cfg_path) && requireNamespace("yaml", quietly = TRUE)) {
+    log_cfg <- yaml::read_yaml(log_cfg_path)$logging
+    si_dir <- log_cfg$session_info_dir %||% si_dir
+  }
+  dir.create(si_dir, recursive = TRUE, showWarnings = FALSE)
+
+  date_str <- format(Sys.Date(), "%Y-%m-%d")
+  err_path <- file.path(si_dir, sprintf("error_log_%s.txt", date_str))
+
+  ts <- format(Sys.time(), tz = "UTC", usetz = TRUE)
+  line <- sprintf("[%s] stage=%s ERROR: %s\n", ts, stage_name, error_msg)
+  cat(line, file = err_path, append = TRUE)
+  invisible(err_path)
+}
+
+# Minimal infix for NULL coalescing (avoids rlang dependency)
+`%||%` <- function(x, y) if (!is.null(x)) x else y
+
+# ---------------------------------------------------------------------------
+# Config loading
+# ---------------------------------------------------------------------------
+
 load_project_config <- function(path = "01_config/config.yml") {
   if (!requireNamespace("yaml", quietly = TRUE)) {
     stop("Package 'yaml' is required. Install with install.packages('yaml').", call. = FALSE)
@@ -168,6 +240,7 @@ run_stage <- function(stage_name, cfg) {
     stop(sprintf("Stage '%s' not configured in 01_config/config.yml", stage_name), call. = FALSE)
   }
 
+  capture_session_info(stage_name, cfg)
   prepare_stage_inputs(stage_name, cfg)
   before_sig <- snapshot_artifacts()
   started_at <- Sys.time()
@@ -205,6 +278,7 @@ run_stage <- function(stage_name, cfg) {
       error      = conditionMessage(e)
     )
     log_stage_result(result, cfg)
+    write_error_log(stage_name, conditionMessage(e), cfg)
     stop(sprintf("Stage '%s' failed: %s", stage_name, conditionMessage(e)), call. = FALSE)
   })
 }

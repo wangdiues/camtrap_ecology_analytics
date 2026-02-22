@@ -1,0 +1,26 @@
+# Large binary data — not needed inside the container
+02_data/04_raw/images/
+
+# Generated outputs — rebuilt by the pipeline
+08_results/
+
+# Git history
+.git/
+.github/
+
+# R package cache (restored from renv.lock inside container)
+renv/library/
+
+# targets cache (rebuilt inside container)
+_targets/
+.targets/
+
+# Python virtual envs
+.venv/
+venv/
+
+# Editor / OS artefacts
+.DS_Store
+Thumbs.db
+*.Rhistory
+.Rproj.user/

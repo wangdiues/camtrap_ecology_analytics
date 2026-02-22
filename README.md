@@ -1,5 +1,7 @@
 # camtrap_ecology_analytics
 
+[![CI](https://github.com/wangdiues/camtrap_ecology_analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/wangdiues/camtrap_ecology_analytics/actions/workflows/ci.yml)
+
 Camera-trap ecology analytics workflow for South-Central Bhutan.
 
 This repository processes camera-trap detections into cleaned datasets, runs phased ecological analyses, and generates outputs for BehaviorMap and tiger-focused studies.
@@ -29,6 +31,11 @@ The canonical pipeline is orchestrated with `targets`:
   - `03_pipelines/`: `targets` pipeline entrypoint
 - `04_tests/`: validation and smoke tests
 - `05_tools/`: utility scripts
+  - `00_permanent/`: core tools (validate, fix, build data)
+  - `01_bootstrap/`: one-time setup scripts
+  - `02_diagnostic/`: debugging scripts
+  - `03_workarounds/`: temporary pipeline bypasses
+  - `04_inspection/`: interactive result viewers
 - `06_docs/`: architecture and runbook
 - `07_reports/`: generated reports
 - `08_results/`: generated outputs
@@ -77,10 +84,36 @@ python 03_src/02_analysis_scripts/16_extract_gee_covariates.py ^
 6. Finalize lockfile after dependency resolution:
 
 ```powershell
-Rscript finalize_lockfile.R
+Rscript 05_tools/00_permanent/finalize_lockfile.R
+```
+
+7. Verify deterministic rebuild (optional; requires ~2× pipeline runtime):
+
+```powershell
+Rscript scripts/verify_determinism.R
 ```
 
 Supported stage names: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`, `behaviormap`, `tiger_prey`, `tiger_human`, `extensions`, `bayesian`, `operational`.
+
+## Expected Outputs
+
+| Stage | Figures | Tables | Models | Key output |
+|---|---|---|---|---|
+| `clean_validate` | — | 2 CSVs | — | `drop_log.csv`, detection histories |
+| `phase2` | 22 PNGs | 8 CSVs | — | Species summaries, accumulation curves |
+| `phase3` | 84 PNGs | 24 CSVs | — | Occupancy estimates, activity overlaps |
+| `phase4` | 6 PNGs | 9 CSVs | 1 RDS | Community networks, priority scores |
+| `phase5` | 8 PNGs | 9 CSVs | 1 RDS | Spatial models, vulnerability index |
+| `behaviormap` | — | 1 CSV | — | `behaviormap_station_metrics.csv` |
+| `tiger_prey` | 1 PNG | 6 CSVs | — | Risk windows, prey sequences |
+| `tiger_human` | 2 PNGs | 2 CSVs | — | Tiger-human overlap, nocturnality |
+| `extensions` | — | 10 CSVs | — | Priority ranking, extended analytics |
+
+Run `Rscript 05_tools/00_permanent/08_build_output_inventory.R` to regenerate a full inventory at `07_reports/output_inventory.md`.
+
+## Raw Data Naming Conventions
+
+Raw image directory names in `02_data/04_raw/images/` reflect original field naming and are treated as immutable per data governance policy. A naming governance script (`05_tools/00_permanent/06_rename_raw_dirs.ps1`) is available for user-initiated cleanup. It is idempotent and logs all renames to `07_reports/audit/`.
 
 ## Notes
 
@@ -89,3 +122,4 @@ Supported stage names: `clean_validate`, `covariates`, `phase2`, `phase3`, `phas
 - Bayesian course integration docs: `06_docs/bayesian_modeling_ecology_course.md`.
 - Project guideline integration docs: `06_docs/camera_trap_project_guideline.md`.
 - Local dependency install policy: use `renv` with `use.cache(FALSE)` so packages stay inside this repo.
+- Do **not** use `plan(multisession)` inside analysis scripts — `crew` already provides stage-level parallelism; nested workers hang on Windows.

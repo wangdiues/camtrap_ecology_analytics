@@ -9,16 +9,17 @@ on:
 jobs:
   r-checks:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
       - uses: r-lib/actions/setup-r@v2
         with:
-          r-version: 'release'
+          r-version: '4.4'
 
       - name: Lockfile sanity check
         run: |
-          Rscript 05_tools/02_check_lockfile.R
+          Rscript 05_tools/00_permanent/02_check_lockfile.R
 
       - uses: r-lib/actions/setup-renv@v2
 
@@ -28,11 +29,11 @@ jobs:
 
       - name: Dependency fallback for CI runner
         run: |
-          Rscript -e "pkgs <- c('yaml','testthat','readr','dplyr','lubridate','tidyr','broom','targets','jsonlite','crew','furrr'); miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly=TRUE)]; if (length(miss)>0) install.packages(miss, repos='https://cloud.r-project.org')"
+          Rscript -e "pkgs <- c('yaml','testthat','readr','dplyr','lubridate','tidyr','broom','targets','jsonlite','crew','furrr','lintr'); miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly=TRUE)]; if (length(miss)>0) install.packages(miss, repos='https://cloud.r-project.org')"
 
       - name: Repository validation
         run: |
-          Rscript 05_tools/01_validate_repo.R
+          Rscript 05_tools/00_permanent/01_validate_repo.R
 
       - name: Run tests
         run: |
@@ -41,3 +42,35 @@ jobs:
       - name: Pipeline manifest smoke check
         run: |
           Rscript -e "targets::tar_manifest(script='03_src/03_pipelines/_targets.R')"
+
+      - name: Capture sessionInfo
+        run: |
+          Rscript -e "utils::sessionInfo()" 2>&1 | tee 07_reports/pipeline/ci_session_info.txt || true
+
+      - name: Lint source files
+        run: |
+          Rscript -e "
+            if (requireNamespace('lintr', quietly=TRUE)) {
+              lints <- lintr::lint_dir('03_src/01_R', linters=lintr::linters_with_defaults(
+                line_length_linter = lintr::line_length_linter(120)
+              ))
+              if (length(lints) > 0) {
+                print(lints)
+                warning(sprintf('%d lint(s) found — review output above.', length(lints)))
+              } else {
+                message('lintr: no issues found.')
+              }
+            } else {
+              message('lintr not available — skipping lint check.')
+            }"
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-failure-artifacts
+          path: |
+            logs/
+            08_results/pipeline/
+            07_reports/pipeline/
+          retention-days: 7

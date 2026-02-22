@@ -1,5 +1,6 @@
 logging:
   level: INFO
-  write_to_file: false
+  write_to_file: true
   file_path: logs/pipeline.log
   include_timestamp: true
+  session_info_dir: 07_reports/pipeline
