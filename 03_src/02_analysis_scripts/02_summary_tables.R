@@ -12,20 +12,23 @@ library(lubridate)
 
 cat("=== GENERATING PHASE 2 SUMMARY TABLES ===\n")
 
-# Load data (assuming Phase 2 script has been run)
-if(!exists("data")) {
-  data <- read_csv(cfg$paths$cleaned_data_file) %>%
-    mutate(
-      month = month(DateTimeOriginal, label = TRUE),
-      hour = hour(DateTimeOriginal),
-      season = case_when(
-        month %in% c("Dec", "Jan", "Feb") ~ "Winter",
-        month %in% c("Mar", "Apr", "May") ~ "Spring", 
-        month %in% c("Jun", "Jul", "Aug") ~ "Summer",
-        month %in% c("Sep", "Oct", "Nov") ~ "Autumn"
-      )
+# ── Output directory ───────────────────────────────────────────────────────────
+tbl_dir <- file.path(cfg$paths$results_dir, "phase2", "tables")
+dir.create(tbl_dir, recursive = TRUE, showWarnings = FALSE)
+
+# Each script runs in its own local environment; always load data fresh.
+# The `if(!exists("data"))` guard finds base R's data() function and skips loading.
+data <- read_csv(cfg$paths$cleaned_data_file) %>%
+  mutate(
+    month = month(DateTimeOriginal, label = TRUE),
+    hour = hour(DateTimeOriginal),
+    season = case_when(
+      month %in% c("Dec", "Jan", "Feb") ~ "Winter",
+      month %in% c("Mar", "Apr", "May") ~ "Spring",
+      month %in% c("Jun", "Jul", "Aug") ~ "Summer",
+      month %in% c("Sep", "Oct", "Nov") ~ "Autumn"
     )
-}
+  )
 
 # ================================================================================
 # 1. STATION SUMMARY TABLE
@@ -48,7 +51,7 @@ station_summary_table <- data %>%
   arrange(desc(total_detections))
 
 # Export top 20 stations
-write_csv(head(station_summary_table, 20), "top_20_stations_summary.csv")
+write_csv(head(station_summary_table, 20), file.path(tbl_dir, "top_20_stations_summary.csv"))
 
 cat("Top 10 Most Productive Stations:\n")
 print(kable(head(station_summary_table, 10), digits = 2))
@@ -76,7 +79,7 @@ species_summary_table <- data %>%
   arrange(desc(total_detections))
 
 # Export all species data
-write_csv(species_summary_table, "species_summary_table.csv")
+write_csv(species_summary_table, file.path(tbl_dir, "species_summary_table.csv"))
 
 cat("Top 15 Species Summary:\n")
 print(kable(head(species_summary_table, 15), digits = 1))
@@ -94,7 +97,7 @@ monthly_summary <- data %>%
     percentage = round(n / sum(n) * 100, 1),
     season = case_when(
       month %in% c("Dec", "Jan", "Feb") ~ "Winter",
-      month %in% c("Mar", "Apr", "May") ~ "Spring", 
+      month %in% c("Mar", "Apr", "May") ~ "Spring",
       month %in% c("Jun", "Jul", "Aug") ~ "Summer",
       month %in% c("Sep", "Oct", "Nov") ~ "Autumn"
     )
@@ -111,7 +114,7 @@ hourly_summary <- data %>%
     percentage = round(n / sum(n) * 100, 1),
     time_period = case_when(
       hour >= 6 & hour < 12 ~ "Morning",
-      hour >= 12 & hour < 18 ~ "Afternoon", 
+      hour >= 12 & hour < 18 ~ "Afternoon",
       hour >= 18 & hour < 24 ~ "Evening",
       hour >= 0 & hour < 6 ~ "Night"
     )
@@ -142,7 +145,7 @@ species_modeling_classification <- species_summary_table %>%
   mutate(
     modeling_suitability = case_when(
       total_detections >= 500 & stations_present >= 20 ~ "Excellent for all models",
-      total_detections >= 200 & stations_present >= 15 ~ "Good for occupancy models", 
+      total_detections >= 200 & stations_present >= 15 ~ "Good for occupancy models",
       total_detections >= 100 & stations_present >= 10 ~ "Suitable for single-site models",
       total_detections >= 50 & stations_present >= 5 ~ "Marginal for modeling",
       TRUE ~ "Insufficient data"
@@ -150,7 +153,7 @@ species_modeling_classification <- species_summary_table %>%
     priority_level = case_when(
       Species %in% c("Tiger", "Elephant", "Snow leopard", "Clouded leopard") ~ "Conservation Priority",
       total_detections >= 1000 ~ "High Priority",
-      total_detections >= 500 ~ "Medium Priority", 
+      total_detections >= 500 ~ "Medium Priority",
       TRUE ~ "Low Priority"
     )
   )
@@ -179,7 +182,7 @@ cat("\nConservation priority species:\n")
 cat(paste(conservation_priority, collapse = ", "), "\n")
 
 # Export modeling recommendations
-write_csv(species_modeling_classification, "species_modeling_recommendations.csv")
+write_csv(species_modeling_classification, file.path(tbl_dir, "species_modeling_recommendations.csv"))
 
 # ================================================================================
 # 5. SPATIAL PATTERNS SUMMARY
@@ -212,7 +215,7 @@ cat("Biodiversity Hotspots (top stations for richness and detections):\n")
 print(kable(hotspots, digits = 4))
 
 # Export spatial data
-write_csv(spatial_summary, "spatial_patterns_summary.csv")
+write_csv(spatial_summary, file.path(tbl_dir, "spatial_patterns_summary.csv"))
 
 # ================================================================================
 # 6. DETECTION EFFICIENCY ANALYSIS
@@ -285,10 +288,10 @@ cat("   - Peak detection period:", monthly_summary$month[1], "\n")
 cat("   - Peak activity time:", time_period_summary$time_period[1], "\n")
 cat("   - Investigate seasonal migration patterns\n")
 
-cat("\n=== SUMMARY FILES CREATED ===\n")
+cat("\n=== SUMMARY FILES CREATED -> ", tbl_dir, " ===\n")
 cat("- top_20_stations_summary.csv\n")
 cat("- species_summary_table.csv\n")
-cat("- species_modeling_recommendations.csv\n") 
+cat("- species_modeling_recommendations.csv\n")
 cat("- spatial_patterns_summary.csv\n")
 
-cat("\n🎯 PHASE 2 SUMMARY COMPLETED - READY FOR PHASE 3! 🎯\n")
+cat("\n=== PHASE 2 SUMMARY COMPLETED - READY FOR PHASE 3 ===\n")

@@ -23,11 +23,29 @@ library(ggmap)
 library(scales)
 library(patchwork)
 
-# Set theme for all plots
-theme_set(theme_minimal() + 
-            theme(plot.title = element_text(size = 14, face = "bold"),
-                  axis.title = element_text(size = 12),
-                  legend.title = element_text(size = 11)))
+# ── Output directories ─────────────────────────────────────────────────────────
+fig_dir <- file.path(cfg$paths$results_dir, "phase2", "figures")
+tbl_dir <- file.path(cfg$paths$results_dir, "phase2", "tables")
+dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
+dir.create(tbl_dir, recursive = TRUE, showWarnings = FALSE)
+
+# ── Publication-quality theme ──────────────────────────────────────────────────
+theme_set(
+  theme_bw(base_size = 12) +
+    theme(
+      plot.title       = element_text(size = 14, face = "bold"),
+      plot.subtitle    = element_text(size = 11, color = "grey40"),
+      axis.title       = element_text(size = 12, face = "bold"),
+      axis.text        = element_text(size = 10, color = "black"),
+      legend.title     = element_text(size = 11, face = "bold"),
+      legend.text      = element_text(size = 10),
+      panel.grid.minor = element_blank(),
+      panel.grid.major = element_line(color = "grey85", linewidth = 0.4),
+      strip.background = element_rect(fill = "grey95", color = "grey70"),
+      strip.text       = element_text(size = 10, face = "bold"),
+      plot.margin      = margin(8, 8, 8, 8)
+    )
+)
 
 # ================================================================================
 # 1. LOAD AND PREPARE DATA
@@ -50,19 +68,19 @@ data <- data %>%
     week = week(DateTimeOriginal),
     day_of_year = yday(DateTimeOriginal),
     hour = hour(DateTimeOriginal),
-    
+
     # Season classification
     season = case_when(
       month %in% c("Dec", "Jan", "Feb") ~ "Winter",
-      month %in% c("Mar", "Apr", "May") ~ "Spring", 
+      month %in% c("Mar", "Apr", "May") ~ "Spring",
       month %in% c("Jun", "Jul", "Aug") ~ "Summer",
       month %in% c("Sep", "Oct", "Nov") ~ "Autumn"
     ),
-    
+
     # Time of day classification
     time_period = case_when(
       hour >= 6 & hour < 12 ~ "Morning",
-      hour >= 12 & hour < 18 ~ "Afternoon", 
+      hour >= 12 & hour < 18 ~ "Afternoon",
       hour >= 18 & hour < 24 ~ "Evening",
       hour >= 0 & hour < 6 ~ "Night"
     )
@@ -104,7 +122,7 @@ accumulation_data <- data %>%
 
 # Plot species accumulation curves
 p1 <- ggplot(accumulation_data, aes(x = detection_order, y = cumulative_species, color = station)) +
-  geom_line(size = 1) +
+  geom_line(linewidth = 1) +
   labs(title = "Species Accumulation Curves by Station",
        subtitle = "Top 10 Most Productive Stations",
        x = "Detection Number",
@@ -113,8 +131,8 @@ p1 <- ggplot(accumulation_data, aes(x = detection_order, y = cumulative_species,
   scale_color_viridis_d() +
   theme(legend.position = "right")
 
-ggsave("species_accumulation_curves.png", p1, width = 12, height = 8, dpi = 300)
-cat("✓ Species accumulation curves saved as species_accumulation_curves.png\n")
+ggsave(file.path(fig_dir, "species_accumulation_curves.png"), p1, width = 12, height = 8, dpi = 300)
+cat("Species accumulation curves saved\n")
 
 # Summary statistics for accumulation curves
 accumulation_summary <- accumulation_data %>%
@@ -152,17 +170,17 @@ daily_activity_top <- hourly_activity %>%
   filter(Species %in% top_species)
 
 p2 <- ggplot(daily_activity_top, aes(x = hour, y = proportion, fill = Species)) +
-  geom_col(alpha = 0.7) +
+  geom_col(alpha = 0.75) +
   facet_wrap(~ Species, scales = "free_y") +
   labs(title = "Daily Activity Patterns",
-       subtitle = "Top 8 Species - 24-hour Activity Cycles",
+       subtitle = "Top 8 Species — 24-hour Activity Cycles",
        x = "Hour of Day",
        y = "Proportion of Detections") +
   scale_x_continuous(breaks = seq(0, 23, 4)) +
   scale_fill_viridis_d() +
   theme(legend.position = "none")
 
-ggsave("daily_activity_patterns.png", p2, width = 14, height = 10, dpi = 300)
+ggsave(file.path(fig_dir, "daily_activity_patterns.png"), p2, width = 14, height = 10, dpi = 300)
 
 # Seasonal activity patterns
 seasonal_activity <- data %>%
@@ -176,15 +194,15 @@ p3 <- ggplot(seasonal_activity, aes(x = season, y = proportion, fill = season)) 
   geom_col() +
   facet_wrap(~ Species, scales = "free_y") +
   labs(title = "Seasonal Activity Patterns",
-       subtitle = "Top 8 Species - Activity by Season",
+       subtitle = "Top 8 Species — Activity by Season",
        x = "Season",
        y = "Proportion of Detections") +
   scale_fill_viridis_d() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1),
         legend.position = "none")
 
-ggsave("seasonal_activity_patterns.png", p3, width = 12, height = 10, dpi = 300)
-cat("✓ Activity patterns saved as daily_activity_patterns.png and seasonal_activity_patterns.png\n")
+ggsave(file.path(fig_dir, "seasonal_activity_patterns.png"), p3, width = 12, height = 10, dpi = 300)
+cat("Activity patterns saved\n")
 
 # ================================================================================
 # 3.3 DETECTION RATE CALCULATIONS
@@ -227,15 +245,15 @@ species_detection_rates <- data %>%
 
 # Plot detection rates by station
 p4 <- ggplot(station_effort, aes(x = reorder(station, detection_rate), y = detection_rate)) +
-  geom_col(fill = "steelblue", alpha = 0.7) +
+  geom_col(fill = "steelblue", alpha = 0.85) +
   coord_flip() +
   labs(title = "Detection Rates by Station",
-       subtitle = "Total detections per day",
+       subtitle = "Total detections per camera-day",
        x = "Station",
        y = "Detections per Day") +
   theme(axis.text.y = element_text(size = 8))
 
-ggsave("detection_rates_by_station.png", p4, width = 12, height = 15, dpi = 300)
+ggsave(file.path(fig_dir, "detection_rates_by_station.png"), p4, width = 12, height = 15, dpi = 300)
 
 print("Top 10 species by detection rate:")
 print(head(species_detection_rates, 10))
@@ -269,7 +287,7 @@ print(inter_detection_summary)
 
 # Plot inter-detection time distributions
 p5 <- ggplot(inter_detection_data, aes(x = delta.time.days, fill = Species)) +
-  geom_histogram(bins = 30, alpha = 0.7) +
+  geom_histogram(bins = 30, alpha = 0.75) +
   facet_wrap(~ Species, scales = "free") +
   scale_x_log10() +
   labs(title = "Inter-detection Time Distributions",
@@ -279,8 +297,8 @@ p5 <- ggplot(inter_detection_data, aes(x = delta.time.days, fill = Species)) +
   scale_fill_viridis_d() +
   theme(legend.position = "none")
 
-ggsave("inter_detection_distributions.png", p5, width = 14, height = 10, dpi = 300)
-cat("✓ Inter-detection time analysis saved as inter_detection_distributions.png\n")
+ggsave(file.path(fig_dir, "inter_detection_distributions.png"), p5, width = 14, height = 10, dpi = 300)
+cat("Inter-detection time analysis saved\n")
 
 # ================================================================================
 # 3.5 SPATIAL DISTRIBUTION MAPPING
@@ -300,7 +318,7 @@ station_spatial <- data %>%
 
 # Basic spatial distribution plot
 p6 <- ggplot(station_spatial, aes(x = longitude, y = latitude)) +
-  geom_point(aes(size = total_detections, color = species_richness), alpha = 0.7) +
+  geom_point(aes(size = total_detections, color = species_richness), alpha = 0.75) +
   scale_size_continuous(range = c(2, 8), name = "Total\nDetections") +
   scale_color_viridis_c(name = "Species\nRichness") +
   labs(title = "Spatial Distribution of Camera Trap Stations",
@@ -309,7 +327,7 @@ p6 <- ggplot(station_spatial, aes(x = longitude, y = latitude)) +
        y = "Latitude") +
   coord_fixed(ratio = 1)
 
-ggsave("spatial_distribution_stations.png", p6, width = 12, height = 8, dpi = 300)
+ggsave(file.path(fig_dir, "spatial_distribution_stations.png"), p6, width = 12, height = 8, dpi = 300)
 
 # Species-specific spatial distributions for top species
 species_spatial <- data %>%
@@ -318,7 +336,7 @@ species_spatial <- data %>%
   summarise(detections = n(), .groups = 'drop')
 
 p7 <- ggplot(species_spatial, aes(x = longitude, y = latitude)) +
-  geom_point(aes(size = detections), alpha = 0.6, color = "red") +
+  geom_point(aes(size = detections), alpha = 0.65, color = "#c0392b") +
   facet_wrap(~ Species) +
   scale_size_continuous(range = c(1, 5), name = "Detections") +
   labs(title = "Species-Specific Spatial Distributions",
@@ -327,8 +345,8 @@ p7 <- ggplot(species_spatial, aes(x = longitude, y = latitude)) +
        y = "Latitude") +
   coord_fixed(ratio = 1)
 
-ggsave("species_spatial_distributions.png", p7, width = 14, height = 10, dpi = 300)
-cat("✓ Spatial distribution maps saved\n")
+ggsave(file.path(fig_dir, "species_spatial_distributions.png"), p7, width = 14, height = 10, dpi = 300)
+cat("Spatial distribution maps saved\n")
 
 # ================================================================================
 # STEP 4: BASIC ECOLOGICAL PATTERNS
@@ -347,18 +365,19 @@ effort_richness_cor <- cor(station_effort$survey_days, station_effort$species_ri
 cat("Correlation between survey effort and species richness:", round(effort_richness_cor, 3), "\n")
 
 p8 <- ggplot(station_effort, aes(x = survey_days, y = species_richness)) +
-  geom_point(aes(size = total_detections), alpha = 0.6, color = "darkblue") +
-  geom_smooth(method = "lm", se = TRUE, color = "red") +
+  geom_point(aes(size = total_detections), alpha = 0.65, color = "darkblue") +
+  geom_smooth(method = "lm", se = TRUE, color = "#c0392b", fill = "#c0392b", alpha = 0.15) +
   scale_size_continuous(range = c(2, 8), name = "Total\nDetections") +
   labs(title = "Species Richness vs. Survey Effort",
-       subtitle = paste("Correlation coefficient:", round(effort_richness_cor, 3)),
+       subtitle = paste("Pearson r =", round(effort_richness_cor, 3)),
        x = "Survey Days",
        y = "Species Richness") +
-  annotate("text", x = max(station_effort$survey_days) * 0.7, 
+  annotate("text", x = max(station_effort$survey_days) * 0.7,
            y = max(station_effort$species_richness) * 0.9,
-           label = paste("r =", round(effort_richness_cor, 3)))
+           label = paste("r =", round(effort_richness_cor, 3)),
+           size = 4)
 
-ggsave("richness_vs_effort.png", p8, width = 10, height = 8, dpi = 300)
+ggsave(file.path(fig_dir, "richness_vs_effort.png"), p8, width = 10, height = 8, dpi = 300)
 
 # ================================================================================
 # 4.2 TEMPORAL OVERLAP ANALYSIS BETWEEN SPECIES PAIRS
@@ -369,11 +388,11 @@ cat("\n4.2 Calculating temporal overlap between species pairs...\n")
 # Function to calculate temporal overlap coefficient
 calculate_overlap <- function(species1_data, species2_data) {
   if(nrow(species1_data) < 10 || nrow(species2_data) < 10) return(NA)
-  
+
   # Convert hours to radians for circular analysis
   times1 <- species1_data$hour * 2 * pi / 24
   times2 <- species2_data$hour * 2 * pi / 24
-  
+
   # Calculate overlap coefficient using overlap package
   tryCatch({
     overlap::overlapEst(times1, times2, type = "Dhat4")
@@ -391,7 +410,7 @@ for(i in 1:length(top_species)) {
     } else {
       sp1_data <- data %>% filter(Species == top_species[i])
       sp2_data <- data %>% filter(Species == top_species[j])
-      
+
       overlap_coef <- calculate_overlap(sp1_data, sp2_data)
       overlap_matrix[i, j] <- overlap_matrix[j, i] <- overlap_coef
     }
@@ -403,16 +422,17 @@ overlap_df <- expand.grid(Species1 = top_species, Species2 = top_species) %>%
   mutate(Overlap = as.vector(overlap_matrix))
 
 p9 <- ggplot(overlap_df, aes(x = Species1, y = Species2, fill = Overlap)) +
-  geom_tile() +
-  scale_fill_viridis_c(name = "Temporal\nOverlap", na.value = "grey90") +
+  geom_tile(color = "white", linewidth = 0.4) +
+  scale_fill_viridis_c(name = "Temporal\nOverlap", na.value = "grey90",
+                       limits = c(0, 1)) +
   labs(title = "Temporal Overlap Between Species Pairs",
-       subtitle = "Daily activity pattern similarity",
-       x = "Species 1",
-       y = "Species 2") +
+       subtitle = "Daily activity pattern similarity (Dhat4 coefficient)",
+       x = NULL,
+       y = NULL) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1),
         axis.text.y = element_text(angle = 45, hjust = 1))
 
-ggsave("temporal_overlap_matrix.png", p9, width = 12, height = 10, dpi = 300)
+ggsave(file.path(fig_dir, "temporal_overlap_matrix.png"), p9, width = 12, height = 10, dpi = 300)
 
 # ================================================================================
 # 4.3 CO-OCCURRENCE PATTERNS (NAIVE)
@@ -433,21 +453,21 @@ jaccard_matrix <- vegdist(t(species_only), method = "jaccard", binary = TRUE)
 jaccard_matrix <- 1 - as.matrix(jaccard_matrix)  # Convert to similarity
 
 # Convert to data frame for plotting
-jaccard_df <- expand.grid(Species1 = colnames(species_only), 
+jaccard_df <- expand.grid(Species1 = colnames(species_only),
                           Species2 = colnames(species_only)) %>%
   mutate(Jaccard = as.vector(jaccard_matrix))
 
 p10 <- ggplot(jaccard_df, aes(x = Species1, y = Species2, fill = Jaccard)) +
-  geom_tile() +
-  scale_fill_viridis_c(name = "Jaccard\nSimilarity") +
+  geom_tile(color = "white", linewidth = 0.4) +
+  scale_fill_viridis_c(name = "Jaccard\nSimilarity", limits = c(0, 1)) +
   labs(title = "Co-occurrence Patterns (Jaccard Similarity)",
        subtitle = "Naive co-occurrence based on shared stations",
-       x = "Species 1",
-       y = "Species 2") +
+       x = NULL,
+       y = NULL) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1),
         axis.text.y = element_text(angle = 45, hjust = 1))
 
-ggsave("cooccurrence_patterns.png", p10, width = 12, height = 10, dpi = 300)
+ggsave(file.path(fig_dir, "cooccurrence_patterns.png"), p10, width = 12, height = 10, dpi = 300)
 
 # ================================================================================
 # 4.4 IDENTIFY RARE VS. COMMON SPECIES THRESHOLDS
@@ -479,20 +499,20 @@ species_classification <- species_abundance %>%
 
 # Plot species abundance distribution
 p11 <- ggplot(species_abundance, aes(x = rank, y = n)) +
-  geom_point(alpha = 0.6) +
-  geom_hline(yintercept = common_threshold, color = "green", linetype = "dashed", size = 1) +
-  geom_hline(yintercept = rare_threshold, color = "red", linetype = "dashed", size = 1) +
+  geom_point(alpha = 0.7, size = 2) +
+  geom_hline(yintercept = common_threshold, color = "#27ae60", linetype = "dashed", linewidth = 0.8) +
+  geom_hline(yintercept = rare_threshold, color = "#c0392b", linetype = "dashed", linewidth = 0.8) +
   scale_y_log10() +
   labs(title = "Species Abundance Distribution",
        subtitle = paste("Common threshold:", common_threshold, "| Rare threshold:", rare_threshold),
        x = "Species Rank",
        y = "Number of Detections (log scale)") +
-  annotate("text", x = max(species_abundance$rank) * 0.8, y = common_threshold * 2, 
-           label = "Common", color = "green") +
-  annotate("text", x = max(species_abundance$rank) * 0.8, y = rare_threshold / 2, 
-           label = "Rare", color = "red")
+  annotate("text", x = max(species_abundance$rank) * 0.8, y = common_threshold * 2,
+           label = "Common", color = "#27ae60", size = 4) +
+  annotate("text", x = max(species_abundance$rank) * 0.8, y = rare_threshold / 2,
+           label = "Rare", color = "#c0392b", size = 4)
 
-ggsave("species_abundance_distribution.png", p11, width = 10, height = 8, dpi = 300)
+ggsave(file.path(fig_dir, "species_abundance_distribution.png"), p11, width = 10, height = 8, dpi = 300)
 
 # Summary of species classifications
 classification_summary <- species_classification %>%
@@ -528,7 +548,7 @@ summary_stats <- list(
 
 cat("SUMMARY STATISTICS:\n")
 cat("- Total records:", summary_stats$total_records, "\n")
-cat("- Total stations:", summary_stats$total_stations, "\n") 
+cat("- Total stations:", summary_stats$total_stations, "\n")
 cat("- Total species:", summary_stats$total_species, "\n")
 cat("- Survey period:", summary_stats$survey_period_days, "days\n")
 cat("- Common species:", summary_stats$common_species, "\n")
@@ -536,9 +556,9 @@ cat("- Rare species:", summary_stats$rare_species, "\n")
 cat("- Mean detection rate:", summary_stats$mean_detection_rate, "detections/day\n")
 cat("- Mean species richness per station:", summary_stats$mean_species_richness, "\n")
 
-cat("\nFILES CREATED:\n")
+cat("\nFIGURES -> ", fig_dir, "\n")
 cat("- species_accumulation_curves.png\n")
-cat("- daily_activity_patterns.png\n") 
+cat("- daily_activity_patterns.png\n")
 cat("- seasonal_activity_patterns.png\n")
 cat("- detection_rates_by_station.png\n")
 cat("- inter_detection_distributions.png\n")
@@ -549,5 +569,5 @@ cat("- temporal_overlap_matrix.png\n")
 cat("- cooccurrence_patterns.png\n")
 cat("- species_abundance_distribution.png\n")
 
-cat("\n🎉 PHASE 2 EXPLORATORY ANALYSIS COMPLETED SUCCESSFULLY! 🎉\n")
+cat("\n=== PHASE 2 EXPLORATORY ANALYSIS COMPLETED SUCCESSFULLY ===\n")
 cat("Ready to proceed to Phase 3: Single-Species Models\n")
