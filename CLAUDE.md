@@ -37,26 +37,43 @@ Stages: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`,
 | `03_src/01_R/pipeline_runtime.R` | Config loading, execution, artifact management |
 | `08_results/pipeline/stage_execution_log.csv` | Per-stage status/error log (check after runs) |
 
-## Pipeline Status (as of 2026-02-21, end of day)
+## Pipeline Status (as of 2026-02-22, end of day)
 
-### What's fixed
+### What's fixed (2026-02-22 additions)
+- `camtrapr_stage1.R` bug: `detectionHistory()` failed for species detected at excluded stations; fixed by filtering `rc_table` to `rownames(cam_op)` before DH loop
+- Detection histories rebuilt: 214/216 raw species; all major species now complete (Tiger, Gaur, Sambar, Elephant)
+- `02_data/02_interim/species_lookup.csv` (234 entries): maps 219 raw species → 74 canonical names
+- `02_data/02_interim/camera_trap_data_canonical.csv`: 18,344 records with canonical species + functional_group
+- `01_config/config.yml` `cleaned_data_file`: now points to canonical interim file
+- `02_data/03_processed/camtrap_records/canonical_detection_history/`: 74 canonical DH matrices
+- Phase2 packages installed via `renv::install()` (viridis, vegan, overlap, patchwork, etc.)
+- `08_results/eda/`: 13 EDA CSV outputs from `05_tools/fast_eda.R`
+- `_targets.R` `tar_make(names="stage_phase2")` shows "empty pipeline" — workaround: use `05_tools/run_phase2_direct.R`
+
+### Previously fixed
 - `workers = 1` in `_targets.R` and `config.yml` (was 2; two concurrent workers OOM'd)
-- `pipeline_runtime.R` `run_script()`: now exposes `cfg` to sourced scripts via `local_env$cfg <- cfg`; replaced broken `tryCatch` warning handler with `withCallingHandlers`
+- `pipeline_runtime.R` `run_script()`: now exposes `cfg` to sourced scripts; `withCallingHandlers` warning handler
 - All 12 analysis scripts: `read_csv("camera_trap_data_cleaned.csv")` → `read_csv(cfg$paths$cleaned_data_file)`
-- Scripts 09, 10, 11, 12: output dirs now use `cfg$paths$results_dir` instead of bare `"results/"`
+- Scripts 09, 10, 11, 12: output dirs now use `cfg$paths$results_dir`
 
-### Current state
-- `cfg`, `stage_build_records`, `stage_clean_validate` — **passing**
-- `stage_tiger_prey` — dispatched as first analysis stage with workers=1; ran 65+ min without OOM crash (good), but did not complete before session ended
-- Root constraint: Windows AV scans every DLL on first load → package loading takes 30–40 min per fresh worker; bootstrap adds more time
+### Current state (2026-02-22)
+- `stage_clean_validate` — **passing** (last run 2026-02-21)
+- Phase2 (`run_phase2_direct.R`) — **in progress** (background, loading packages, ~40 min AV delay)
+- 35 canonical species ready for occupancy models (script 03)
+- Key EDA results: Tiger 61.7% nocturnal, Dhole strongly diurnal, all 5 large carnivores present across all 3 management units
 
-### Next action (tomorrow)
+### Next actions
 ```bash
-# 1. Clear cache (session was killed mid-run)
-"$RSCRIPT" -e "targets::tar_destroy(ask=FALSE)"
+# Phase2 pipeline (run_phase2_direct.R) — check if complete:
+tail -20 /path/to/b4e206d.output
 
-# 2. Re-run pipeline — expect it to run for several hours
-"$RSCRIPT" run_all.R
+# Start occupancy models directly:
+"$RSCRIPT" 05_tools/run_phase2_direct.R  # if not done
+
+# Then run phase3 (occupancy models):
+RSCRIPT="/c/Program Files/R/R-4.4.0/bin/Rscript.exe"
+"$RSCRIPT" 05_tools/run_phase2_direct.R
+# After phase2 succeeds, create run_phase3_direct.R similarly
 
 # 3. If a stage errors (check stage_execution_log.csv), address it before continuing
 tail -20 08_results/pipeline/stage_execution_log.csv

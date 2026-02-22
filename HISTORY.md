@@ -15,6 +15,47 @@ Project session log. Add one entry per working session so future visits have con
 
 ---
 
+## 2026-02-22 (Session 2, continued)
+- Session goal: Commit prior work and analyse data.
+- What changed:
+  - Two git commits: camtrapR stage-1 outputs (372 files) + species lookup + EDA
+  - Built `02_data/02_interim/species_lookup.csv` (234 entries mapping 219 raw → 74 canonical)
+  - Built `02_data/02_interim/camera_trap_data_canonical.csv` (18,344 rows, 74 canonical species)
+  - Updated `01_config/config.yml` → cleaned_data_file now points to canonical interim file
+  - **Bug fix**: camtrapR `detectionHistory()` failed for species detected at stations excluded from cam_op. Fix: filter `rc_table` to `rownames(cam_op)` before DH loop. Added to `camtrapr_stage1.R` and `rebuild_detection_histories.R`.
+  - Rebuilt detection histories: 214/216 raw species success (was 175/219). Gaur (94 st), Tiger (47 st), Sambar (107 st), Barking Deer (140 st) all now complete.
+  - Built canonical detection histories: 74 canonical, 35 model-ready (psi 0.05–0.95, ≥10 station-detections).
+  - Installed missing phase2 packages via `renv::install()`: viridis, vegan, overlap, patchwork, rnaturalearth, rnaturalearthdata, gridExtra, circular, ggmap.
+  - Fast EDA run (`05_tools/fast_eda.R`): 10 CSV outputs in `08_results/eda/`.
+- Key EDA findings:
+  - 18,344 records, 149 stations, 74 canonical species, survey 2022-01-15 to 2022-12-30
+  - Top 5: Barking Deer (17.3%), Sambar (16.2%), Gaur (14.1%), Asian Elephant (8.7%), Human (7.4%)
+  - Tiger: 183 records at 51 stations; 61.7% nocturnal (18h–6h); peak at RMNP_021_Badamkhola (11)
+  - Carnivores peak 2–3h, ungulates peak 18–19h, primates peak 8–13h, birds peak 6–8h
+  - Dhole strongly diurnal (38% morning, 37% afternoon); Clouded Leopard strongly nocturnal (35% night)
+  - Human at 149/149 stations; Spearman ρ = +0.255 with carnivore frequency (shared habitat use)
+  - PWS management unit has highest records/station (147) and species richness (58 sp)
+  - Seasonal data heavily biased to Spring (March–June 2022 = ~16k records); Summer/Winter minimal
+  - Predator-prey station overlap: Tiger shared with Gaur (50 stations), Barking Deer (50), Elephant (49)
+- Model-ready species (35 canonical, psi 0.05–0.95, ≥10 station-det):
+  Sambar (107 st, ψ=0.74), Wild Boar (103), Gaur (102), Asian Elephant (86), Leopard Cat (71),
+  Common Leopard (64), Dhole (56), Yellow-throated Marten (54), Tiger (47), Clouded Leopard (26), etc.
+- Outputs:
+  - `08_results/eda/` — 13 CSV files (species summary, station productivity, temporal, tiger, predator-prey, units, seasonal, human-carnivore, occupancy readiness, canonical summary)
+  - `02_data/03_processed/camtrap_records/canonical_detection_history/` — 74 canonical DH CSVs + RDS
+- Open issues:
+  - Phase 2 pipeline (ggplot figures) has not been run successfully yet (packages loaded, but session timed out)
+  - `_targets.R` `tar_make(names="stage_phase2")` shows "empty pipeline" — needs investigation
+  - Seasonal data is survey-design artifact (cameras deployed mainly March–June 2022), not true ecology
+  - `Barking Deer` and `Barking deer` still slightly separate due to lookup gap (now fixed)
+- Next actions:
+  1. Run `run_phase2_direct.R` to generate ggplot figures (now that packages are installed)
+  2. Fix `_targets.R` `names` filter issue for `run_stage.R` workflow
+  3. Start occupancy models (script 03) using canonical detection histories
+  4. Investigate CRS mismatch in spatial layers before running script 07
+
+---
+
 ## 2026-02-20
 - Session goal: Establish baseline project tracking and continuity.
 - What changed:
