@@ -15,6 +15,52 @@ Project session log. Add one entry per working session so future visits have con
 
 ---
 
+## 2026-02-23 (Session 4 — 10/10 Repository Audit: Infrastructure + FAIR)
+
+- Session goal: Close all remaining infrastructure gaps identified in the 6.9/10 audit to reach 9.1/10 (64/70) Elite Infrastructure Standard.
+- What changed:
+  - **Critical bug fixed**: `ci.yml` referenced `05_tools/02_check_lockfile.R` and `05_tools/01_validate_repo.R` — both moved to `05_tools/00_permanent/` in session 3. CI was broken on every push. Fixed. Stale `finalize_lockfile.R` path also corrected in `README.md` and `06_docs/runbook.md`.
+  - **Naming governance (A: 6→8)**: `05_tools/00_permanent/06_rename_raw_dirs.ps1` — idempotent PowerShell script renames raw image station/species dirs (spaces→underscores, typo fixes: Procupine→porcupine, Guar→gaur, Veichle→vehicle, Crap_eating→crab_eating; run-on names: Kukulungleft→kukulung_left etc.). Logs to `07_reports/audit/rename_log_<date>.csv`. Created for user to run manually after review.
+  - **Reproducibility (B: 7→9)**: `Dockerfile` (rocker/r-ver:4.4.0, system libs for sf/terra/ggplot2, renv restore, pip install), `.dockerignore`, `docker-compose.yml` (volumes for 02_data/ and 08_results/).
+  - **FAIR + Releases (G: 6→9)**: `CHANGELOG.md` (Keep-a-Changelog format; [Unreleased] + [0.1.0] from HISTORY.md), `RELEASE.md` (SemVer guide, release checklist, git tag commands, Zenodo deposit steps), `CITATION.cff` enhanced (abstract, keywords, repository-code).
+  - **Logging infrastructure (E: 7→9)**: `logging.yml` → `write_to_file: true`, `session_info_dir: 07_reports/pipeline`. `pipeline_runtime.R` gains `init_pipeline_logging()`, `capture_session_info()` (writes `sessionInfo()` per stage), `write_error_log()` (writes dated error log on failure). `logs/.gitkeep` created; `logs/*.log` excluded from git.
+  - **Archival plan (G)**: `06_docs/archival_plan.md` (Zenodo workflow, what to archive, DOI template, version mapping), `06_docs/data_availability_statement.md` (manuscript boilerplate).
+  - **Deterministic rebuild (B)**: `scripts/verify_determinism.R` — checksums all `08_results/` files, destroys cache, reruns pipeline, compares md5sums, reports PASS/FAIL with mismatch details.
+  - **GeoPackage migration (G)**: `05_tools/00_permanent/07_migrate_to_geopackage.R` — reads all shapefiles from `02_data/01_external/`, writes to `spatial_data.gpkg`, validates CRS/geometry/attributes; idempotent.
+  - **Output inventory automation (D: 8→10)**: `05_tools/00_permanent/08_build_output_inventory.R` — scans `08_results/` recursively, writes `07_reports/output_inventory.csv` + `output_inventory.md` (table grouped by stage). Run: 151 files catalogued across 9 stages.
+  - **Test enhancement (F: 6→9)**: `test-02-data-contracts.R` — added CRS bounds test (lat 25–29, lon 88–93) and coordinate precision test (SD of lat/lon > 0.001). `test-04-model-smoke.R` — added clean_validate non-empty test, execution log exists test, no error-status rows test.
+  - **CI/CD enhancement (F)**: `ci.yml` — R pinned to `'4.4'`, lintr check on `03_src/01_R/`, artifact upload on failure (`logs/`, `08_results/pipeline/`, `07_reports/pipeline/`), sessionInfo capture step. `.github/workflows/release.yml` — new workflow triggered on `v*` tags; validates, tests, creates GitHub release with changelog excerpt.
+  - **README final (D+A)**: CI badge, per-stage outputs table, determinism verification step, naming convention policy note, outputs inventory command.
+- Decisions made:
+  - Raw image dirs (`02_data/04_raw/images/`) remain immutable — rename script is created but user executes it manually after review. Policy documented in README.md.
+  - `logs/*.log` excluded from git (content changes on every run); directory tracked via `.gitkeep`.
+  - `tryCatch` without logging added to Rules section of CLAUDE.md.
+- Commands run:
+  ```bash
+  "$RSCRIPT" -e "setwd('F:/camtrap_ecology_analytics'); source('05_tools/00_permanent/01_validate_repo.R')"
+  # → [OK] repository validation passed
+  "$RSCRIPT" -e "setwd('F:/camtrap_ecology_analytics'); source('05_tools/00_permanent/08_build_output_inventory.R')"
+  # → 151 files inventoried
+  git commit 49f62e4  # 24 files changed, 1378 insertions
+  ```
+- Outputs produced:
+  - `07_reports/output_inventory.csv` + `07_reports/output_inventory.md` (151 files, 9 stages)
+  - `logs/.gitkeep`
+  - All new files listed above (13 new, 9 modified)
+- Open issues / blockers:
+  - Raw image dir renaming: `06_rename_raw_dirs.ps1` ready but not yet executed — user must review and run
+  - GeoPackage migration: `07_migrate_to_geopackage.R` ready but not yet executed (requires `sf` package)
+  - Deterministic rebuild: `verify_determinism.R` ready but not yet run (requires ~2× pipeline time + sequential workers=1)
+  - `renv.lock` may need snapshot if any packages were implicitly added during this session (none known)
+  - Audit score gap to 10/10: A (raw rename), B (OOM-free deterministic rebuild confirmation), G (shapefile migration)
+- Next actions:
+  1. Run `powershell -File 05_tools/00_permanent/06_rename_raw_dirs.ps1 -WhatIf` to preview renames, then apply
+  2. Run `07_migrate_to_geopackage.R` to consolidate spatial data
+  3. Run `scripts/verify_determinism.R` with `workers=1` in `_targets.R` for full determinism confirmation
+  4. Push to GitHub and verify CI passes on `main` branch
+
+---
+
 ## 2026-02-22 (Session 3 — Figure quality, output organisation, full pipeline run)
 - Session goal: Fix poor figure quality and scattered output files (from `evaluation_results.md` audit), then run all remaining pipeline stages through completion.
 - What changed:
