@@ -228,7 +228,21 @@ message("Camera operation matrix: ", nrow(cam_op), " stations x ", ncol(cam_op),
 # ---------------------- DETECTION HISTORY (per species) -----------------------
 message("\n[3/3] Building detection history for each species ...")
 
-species_list <- sort(unique(rc_table$Species))
+# camtrapR requires recordTable stations ⊆ camOp stations.
+# Filter out records from stations excluded (bad dates) from cam_op.
+camop_stations <- rownames(cam_op)
+rc_excluded    <- rc_table[!rc_table$Station %in% camop_stations, ]
+if (nrow(rc_excluded) > 0) {
+  message("Filtering ", nrow(rc_excluded), " records from stations excluded from cam_op: ",
+          paste(unique(rc_excluded$Station), collapse = ", "))
+  write.csv(rc_excluded,
+            file.path(out_dir, "excluded_records_no_camop.csv"), row.names = FALSE)
+}
+rc_table_dh <- rc_table[rc_table$Station %in% camop_stations, ]
+message("Records for detection history: ", nrow(rc_table_dh),
+        " (", nrow(rc_excluded), " excluded)")
+
+species_list <- sort(unique(rc_table_dh$Species))
 message("Species: ", paste(species_list, collapse = ", "))
 
 all_dh <- list()
@@ -239,7 +253,7 @@ for (sp in species_list) {
 
   dh <- tryCatch(
     detectionHistory(
-      recordTable          = rc_table,
+      recordTable          = rc_table_dh,
       camOp                = cam_op,
       stationCol           = "Station",
       speciesCol           = "Species",
