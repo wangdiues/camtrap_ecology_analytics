@@ -36,7 +36,7 @@ theme_set(theme_minimal() +
 cat("=== LOADING CLEANED CAMERA TRAP DATA ===\n")
 
 # Load the cleaned dataset
-data <- read_csv("camera_trap_data_cleaned.csv")
+data <- read_csv(cfg$paths$cleaned_data_file)
 
 cat("Dataset loaded:", nrow(data), "records from", length(unique(data$station)), "stations\n")
 cat("Survey period:", min(data$Date), "to", max(data$Date), "\n")

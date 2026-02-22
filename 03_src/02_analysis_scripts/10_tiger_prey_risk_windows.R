@@ -14,7 +14,7 @@ library(patchwork)
 
 set.seed(42)  # reproducibility: overlap bootstrap CI estimation
 
-output_dir <- file.path("results", "tiger_prey")
+output_dir <- file.path(cfg$paths$results_dir, "tiger_prey")
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
 ################################################################################
@@ -24,7 +24,7 @@ dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 # Set working directory to folder containing your CSV
 # setwd("F:/PATH/TO/YOUR/DATA")
 
-dat_raw <- read.csv("camera_trap_data_cleaned.csv",
+dat_raw <- read.csv(cfg$paths$cleaned_data_file,
                     stringsAsFactors = FALSE, na.strings = c("", "NA"))
 
 dat <- dat_raw %>%

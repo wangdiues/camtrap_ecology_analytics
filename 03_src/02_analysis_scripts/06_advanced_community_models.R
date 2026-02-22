@@ -37,7 +37,7 @@ cat("=== PHASE 4: ADVANCED COMMUNITY MODELS ===\n")
 # ================================================================================
 
 # Load data and previous results
-data <- read_csv("camera_trap_data_cleaned.csv")
+data <- read_csv(cfg$paths$cleaned_data_file)
 selected_species <- read_csv("selected_community_species.csv")$Species
 
 cat("Advanced modeling for", length(selected_species), "species\n")

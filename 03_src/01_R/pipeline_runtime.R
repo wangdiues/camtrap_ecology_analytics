@@ -28,8 +28,7 @@ validate_project_config <- function(cfg) {
   for (stage_name in names(cfg$stages)) {
     scripts <- cfg$stages[[stage_name]]$scripts
     if (is.null(scripts) || length(scripts) == 0) {
-      missing_scripts <- c(missing_scripts, sprintf("%s:<none>", stage_name))
-      next
+      next  # empty scripts list is valid for special-runner stages
     }
     for (script_name in scripts) {
       script_path <- file.path(cfg$paths$scripts_dir, script_name)
@@ -115,16 +114,22 @@ run_script <- function(script_name, cfg) {
     stop(sprintf("Script not found: %s", script_path), call. = FALSE)
   }
   if (isTRUE(cfg$runtime$verbose)) {
-    message(sprintf("[run] %s", script_path))
+    message(sprintf("[run] %s | cwd: %s", script_path, getwd()))
   }
+  # Build a local environment that inherits from globalenv() and exposes cfg.
+  local_env <- new.env(parent = globalenv())
+  local_env$cfg <- cfg
   tryCatch(
-    source(script_path, chdir = FALSE, local = new.env(parent = globalenv())),
+    # withCallingHandlers is correct for forwarding warnings without unwinding.
+    withCallingHandlers(
+      source(script_path, chdir = FALSE, local = local_env),
+      warning = function(w) {
+        message(sprintf("[warn] %s: %s", script_path, conditionMessage(w)))
+        invokeRestart("muffleWarning")
+      }
+    ),
     error = function(e) {
       stop(sprintf("Script failed [%s]: %s", script_path, conditionMessage(e)), call. = FALSE)
-    },
-    warning = function(w) {
-      message(sprintf("[warn] %s: %s", script_path, conditionMessage(w)))
-      invokeRestart("muffleWarning")
     }
   )
   invisible(script_path)

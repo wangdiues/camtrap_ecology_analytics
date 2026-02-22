@@ -1,0 +1,7 @@
+# Exclude large data and output directories from renv dependency scanning
+02_data/
+08_results/
+07_reports/
+_targets/
+renv/
+.git/

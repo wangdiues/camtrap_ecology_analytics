@@ -49,7 +49,7 @@ cat("Using", n_cores, "cores for parallel processing\n")
 # ================================================================================
 
 # Load previous results and data
-data <- read_csv("camera_trap_data_cleaned.csv")
+data <- read_csv(cfg$paths$cleaned_data_file)
 selected_species <- read_csv("selected_community_species.csv")$Species
 
 # Create spatial points from camera trap locations

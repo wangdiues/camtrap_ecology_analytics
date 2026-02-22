@@ -79,7 +79,7 @@ safe_load <- function(filename, description) {
 # Load all results from previous phases
 results <- list(
   # Basic data
-  data = safe_load("camera_trap_data_cleaned.csv", "Cleaned camera trap data"),
+  data = safe_load(cfg$paths$cleaned_data_file, "Cleaned camera trap data"),
   
   # Phase 2: Exploratory analysis
   station_summary = safe_load("top_20_stations_summary.csv", "Station summary"),

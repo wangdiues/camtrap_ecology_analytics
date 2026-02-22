@@ -22,7 +22,9 @@ library(plotly)
 library(furrr)
 
 set.seed(42)  # reproducibility: fitact bootstrap resampling
-plan(multisession, workers = 4)
+# Use sequential within crew workers to avoid nested parallelism on Windows.
+# Stage-level parallelism is already provided by crew in _targets.R.
+plan(sequential)
 
 cat("=== PHASE 3: ACTIVITY & TEMPORAL MODELS ===\n")
 
@@ -31,7 +33,7 @@ cat("=== PHASE 3: ACTIVITY & TEMPORAL MODELS ===\n")
 # ================================================================================
 
 # Load cleaned data
-data <- read_csv("camera_trap_data_cleaned.csv")
+data <- read_csv(cfg$paths$cleaned_data_file)
 
 # Prepare temporal variables
 data <- data %>%
@@ -579,4 +581,4 @@ cat("- temporal_overlap_heatmap.png\n")
 cat("\n📊 PHASE 3 SINGLE-SPECIES MODELING COMPLETED! 📊\n")
 cat("Ready to proceed to Phase 4: Multi-Species Community Models\n")
 
-plan(sequential)  # release parallel workers
+# plan(sequential) already set at top — no-op here

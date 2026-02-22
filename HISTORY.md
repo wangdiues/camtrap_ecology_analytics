@@ -199,3 +199,127 @@ Project session log. Add one entry per working session so future visits have con
   - After pipeline runs: `renv::restore()` then `Rscript finalize_lockfile.R` to pin `crew`/`furrr` in lockfile.
   - Set up Git LFS for large shapefiles and push to GitHub.
   - Optionally supply `02_data/04_raw/station_metadata/species_traits.csv` to enable phase6 trait analysis.
+
+### 2026-02-21 (Pipeline First Run — Debugging + Partial Success)
+- Session goal: Run the full pipeline end-to-end for the first time; fix all blockers encountered.
+- What changed (in sequence):
+  1. **`.renvignore` created** — renv was scanning 400k+ raw image files at startup (85–210 s delay). `.renvignore` now excludes `02_data/`, `08_results/`, `07_reports/`, `_targets/`, `renv/`, `.git/`. Startup time dropped to normal.
+  2. **`renv.lock` terra version fixed** — `terra 1.8-73` does not exist on CRAN; updated to `1.8-93`. `renv::restore()` then succeeded, installing 69 packages.
+  3. **`crew` and `furrr` installed** — not in original lockfile; installed via `renv::install(c('crew','furrr'), prompt=FALSE)`. `renv::snapshot()` deferred to post first-successful-run.
+  4. **`validate_project_config` fixed for empty scripts** — function was treating `scripts: []` (valid for `clean_validate` special-runner stage) as an error. Fixed: empty list now skips validation (`next`) instead of appending to `missing_scripts`.
+  5. **`tar_option_set` packages fixed** — crew workers launched with only `yaml` loaded; `read_csv`, `dplyr`, `lubridate` calls failed inside workers. Fixed by adding `"readr", "dplyr", "lubridate", "stringr"` to `packages=` in `tar_option_set()`.
+  6. **Nested parallelism anti-pattern fixed** — `plan(multisession, workers=4)` inside crew workers on Windows spawns 4×4=16 R processes that deadlock. Fixed: changed both phase3 scripts to `plan(sequential)`. Crew already provides stage-level parallelism; per-script worker pools are redundant and harmful on Windows.
+  7. **OOM crash diagnosis + workers reduced** — analysis stages ran for 27m (tiger_prey) and 2h49m (phase2/3/behaviormap simultaneously) before crashing together — classic Windows OOM kill pattern. Fixed: `crew_controller_local(workers=4)` → `workers=2` in `_targets.R`; `config.yml` `parallel_workers: 4` → `2`.
+  8. **`CLAUDE.md` fully updated** — added environment details (Windows R path, WSL constraints), current pipeline status, anti-pattern warning, updated rules.
+- Pipeline results:
+  - `cfg` ✔ completed (469 ms)
+  - `stage_build_records` ✔ completed (31 ms)
+  - `stage_clean_validate` ✔ completed (12–14 s) — all validation checks passed, 0 rows dropped
+  - `stage_phase2`, `stage_phase3`, `stage_behaviormap`, `stage_tiger_prey` — dispatched but killed by OOM before completion
+  - `stage_covariates`, `stage_phase4/5`, `stage_extensions`, `stage_bayesian`, `stage_operational`, `stage_tiger_human` — not yet attempted
+- Decisions made:
+  - **Never use `plan(multisession)` inside analysis scripts** — crew provides stage-level parallelism; nested futures deadlock on Windows.
+  - Workers capped at 2 for now — each heavy stage (parboot 100 sims × 5 spp; fitact 1000 reps × 8 spp; bootCI 500 reps × 28 pairs) consumes 4–8 GB RAM. With 2 workers only 2 stages run simultaneously, reducing peak RAM.
+  - `tar_destroy(ask=FALSE)` needed before each retry when targets cache is stale from an aborted run.
+- Commands run:
+  - `"/mnt/c/Program Files/R/R-4.4.0/bin/Rscript.exe" -e "renv::restore(prompt=FALSE)"`
+  - `"/mnt/c/Program Files/R/R-4.4.0/bin/Rscript.exe" -e "renv::install(c('crew','furrr'), prompt=FALSE)"`
+  - `"/mnt/c/Program Files/R/R-4.4.0/bin/Rscript.exe" -e "targets::tar_destroy(ask=FALSE); source('run_all.R')"` (multiple attempts)
+  - `"/mnt/c/Program Files/R/R-4.4.0/bin/Rscript.exe" 05_tools/01_validate_repo.R` → `[OK] repository validation passed`
+- Outputs produced:
+  - `08_results/pipeline/stage_execution_log.csv` — entries for build_records (success ×3) and clean_validate (success ×2)
+  - `08_results/clean_validate/drop_log.csv` — 0 rows (no drops, all records clean)
+- Open issues / blockers:
+  - Analysis stages (phase2, phase3, behaviormap, tiger_prey, tiger_human) crash due to Windows OOM. Fix applied (workers=2); not yet verified.
+  - `renv.lock` out of sync — `crew` and `furrr` installed but not snapshotted. Run `renv::snapshot()` after first successful full run.
+  - GitHub push still blocked by large shapefiles (road_network.shp 105 MB, cadastral shapefiles). Need Git LFS.
+- Next actions:
+  1. **Verify OOM fix**: `tar_destroy(ask=FALSE)` then `source('run_all.R')` with workers=2. If stages still OOM, try workers=1.
+  2. **Monitor RAM**: Watch Task Manager during the run. If a single stage exceeds available RAM, consider reducing bootstrap reps (parboot 100→50, fitact 1000→500) as a temporary measure.
+  3. After first successful full run: `renv::snapshot()` → `Rscript finalize_lockfile.R` → commit lockfile.
+  4. Set up Git LFS for large shapefiles and push to GitHub.
+  5. Check `stage_tiger_prey` script for why it crashes faster (27m) than others — may have a memory leak or inefficient bootstrap loop.
+
+---
+
+### 2026-02-22 (Data Governance + camtrapR Stage-1 Pipeline)
+
+- Session goal:
+  1. Build a production-grade Python data governance/lineage system for `02_data/`.
+  2. Run `camtrapR` + ExifTool stage-1 to produce record tables and detection histories.
+
+- What changed (in sequence):
+
+  **Python Data Governance System:**
+  1. Created `02_data/data_audit/` Python package (11 modules): `__init__.py`, `utils.py`, `scanner.py`, `table_profiler.py`, `vector_profiler.py`, `raster_profiler.py`, `lineage_engine.py`, `data_dictionary_engine.py`, `checksum_tracker.py`, `schema_tracker.py`, `summary_builder.py`, `run_audit.py`.
+  2. Created `.venv` at repo root; installed: pandas 3.0.1, geopandas 1.1.2, rasterio 1.5.0, scipy 1.17.0, pyarrow 23.0.1, shapely 2.1.2, openpyxl 3.1.5, PyYAML 6.0.3, Pillow 12.1.1.
+  3. Fixed bugs between audit run 1 and run 2:
+     - `raster_profiler.py`: added `force_skip_pixels: bool = False` param (avoids 500 MB+ rasters crashing).
+     - `run_audit.py`: replaced module-level `import data_audit.utils` hack with direct parameter; replaced Unicode `→` with `->` (Windows cp1252 crash).
+  4. Audit run 2 **SUCCESS** (147 s): 1,956 records; 5 tables, 8 vectors, 20 rasters, 1,873 image dirs; 11 output files to `02_data/data_context/`.
+  5. Key quality findings:
+     - **CRS mismatch**: building_footprints + lulc in EPSG:3857, cadastral in EPSG:5266, rivers/streams in Bhutan DrukRef03 TM. All need reprojection before spatial joins.
+     - **HIGH_NULLS**: Camera column 99.4% null in station metadata.
+     - **Lineage**: 5 table nodes, 10 edges; universal join key = `station`.
+
+  **camtrapR Stage-1 Pipeline:**
+  1. Created `05_tools/install_camtrapr_deps.R` — workaround for MSYS2 multiline `-e` segfault; installs `camtrapR 3.0.3`, `readxl 1.4.5`, `janitor 2.2.1` via `renv::install()`.
+  2. Created `05_tools/camtrapr_stage1.R` — full stage-1 script. Key fixes vs. user-supplied original:
+     - `parse_dates()` rewritten: checks `inherits(x, "Date")` first, then `lubridate::dmy()` (DD-MM-YYYY project format), then `ymd()`, then Excel serial.
+     - `bad_order` check now uses `<=` (catches retrieval == setup in addition to retrieval < setup).
+     - Station names sanitized: `gsub("__+", "_", ...)` to handle `PWS_028__Sukundeorali` folder (double underscore breaks `cameraOperation()`).
+     - `detectionHistory()` fixed: loop per species, `camOp = cam_op` (actual matrix), `output = "binary"`, correct arg names.
+     - Bad-date stations warn-and-exclude rather than hard `stop()`.
+     - Resume logic: skips ExifTool scan if `recordTable_final.csv` already exists.
+  3. Ran `recordTable()` across all 149 stations (149 folders × avg 2,500 images = ~410k images processed by ExifTool). Ran for ~3 hours.
+  4. `cameraOperation()` failed twice (needed additional fixes between attempts).
+  5. Final run **SUCCESS**.
+
+- Stations excluded (bad dates, logged to `excluded_stations_bad_dates.csv`):
+  - `PWS_001_Chakamari` — retrieval (2022-02-02) before setup (2022-03-09)
+  - `RMNP_018_Oatpaling` — setup == retrieval (2022-05-31)
+  - `RMNP_075_Gayhati` — setup == retrieval (2022-03-14)
+  - `RMNP_078_Revalling_Base` — setup == retrieval (2022-03-14)
+  - `RMNP_087_Nyingshingborang` — setup == retrieval (2022-03-18)
+
+- Decisions made:
+  - Switch from Python Pillow per-image EXIF extraction to camtrapR + ExifTool batch processing (dramatically faster: 3h vs. 4h+ projected for Python).
+  - Use `renv::install()` via script file (never multiline `-e` in MSYS2 — causes segfault).
+  - Record table resume: read existing CSV rather than re-run ExifTool on reruns.
+  - Do NOT edit raw data files — station name sanitization done in-script.
+
+- Commands run:
+  - `"$RSCRIPT" 05_tools/install_camtrapr_deps.R` — 52 packages installed
+  - `"$RSCRIPT" 05_tools/camtrapr_stage1.R` (3 attempts; final exit code 0)
+  - Python venv audit: `python -m venv .venv && .venv/Scripts/pip install -r 02_data/data_audit/requirements_audit.txt`
+  - `.venv/Scripts/python 02_data/data_audit/run_audit.py` (2 attempts; second exit 0 in 147 s)
+
+- Outputs produced:
+  - `02_data/data_context/` — 11 governance files (data_context.md, data_context.json, data_profile.csv, data_lineage_graph.json/md, schema_snapshot.json, schema_changes_report.md, data_quality_report.md, file_hash_registry.json, data_change_log.md, ai_metadata_summary.json)
+  - `02_data/03_processed/camtrap_records/record_table/recordTable_final.csv` — 17,705 records
+  - `02_data/03_processed/camtrap_records/detection_history/camera_operation.csv` — 144 stations × 187 days
+  - `02_data/03_processed/camtrap_records/detection_history/detection_history_<species>.csv` — 175 species
+  - `02_data/03_processed/camtrap_records/detection_history/effort_<species>.csv` — 175 species
+  - `02_data/03_processed/camtrap_records/detection_history/detectionHistory_all_species.rds`
+  - `02_data/03_processed/camtrap_records/station_metadata_clean.csv` — 144 valid stations
+  - `02_data/03_processed/camtrap_records/excluded_stations_bad_dates.csv` — 5 excluded stations
+  - 309 total files in `02_data/03_processed/camtrap_records/`
+
+- Open issues / data quality flags:
+  - **Species names are not taxonomically standardised**: 219 "species" include many duplicates (e.g., "Asiatic Golden Cat", "Asiatic golden cat", "AsiaticGolden Cats"; "Sambar", "Sambar deer", "Sambar Deer", "Samber"), 44 species were not found in original-only stations and have no detection history. Needs a species name reconciliation table before any occupancy models.
+  - **`RMNP_041_Chapgontop` appears as a species name** — data entry error in at least one image subfolder. Should be investigated in raw data.
+  - **44/219 species had no detection history** — either records only at excluded stations, records predating survey start, or the one explicit "no records" warning. Review needed.
+  - **SFD block high-duplicate rate**: SFD_001 (26%), SFD_002 (25%), SFD_003 (33%) — possible camera trigger malfunction. Worth checking.
+  - **`PWS_028__Sukundeorali`**: folder name has double underscore (mismatch with metadata `PWS_028_Sukundeorali`). Script sanitizes but raw folder name should be corrected.
+  - **CRS mismatch in spatial layers** (carried forward): reprojection to common CRS needed before spatial covariates join.
+  - `renv.lock` still out-of-sync (`camtrapR`, `readxl`, `janitor` installed but `renv::snapshot()` deferred).
+  - `02_data` is 171 GB — pipeline outputs excluded from git via `.gitignore`.
+
+- Next actions:
+  1. **Species name reconciliation**: Create `02_data/04_raw/station_metadata/species_lookup.csv` mapping raw names → canonical names. Use this to consolidate the 219 raw taxa into ~50–60 valid taxa.
+  2. **Investigate `RMNP_041_Chapgontop` as species name**: find affected image folders and report.
+  3. **Fix `PWS_028__Sukundeorali` folder name** (optional — can also leave as-is since script handles it).
+  4. **Run `renv::snapshot()`** and commit `renv.lock`.
+  5. **Continue main pipeline**: `tar_destroy(ask=FALSE)` then `run_all.R` when ready.
+  6. **Spatial CRS alignment**: reproject all spatial layers to a common CRS (suggest EPSG:32645 or Bhutan DrukRef03) for covariate extraction.
+  6. Optionally supply `02_data/04_raw/station_metadata/species_traits.csv` to enable phase6 trait analysis.

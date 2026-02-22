@@ -34,7 +34,7 @@ cat("Using", n_cores, "cores for parallel processing\n")
 # ================================================================================
 
 # Load cleaned data and previous results
-data <- read_csv("camera_trap_data_cleaned.csv")
+data <- read_csv(cfg$paths$cleaned_data_file)
 
 # Add temporal and spatial covariates
 data <- data %>%

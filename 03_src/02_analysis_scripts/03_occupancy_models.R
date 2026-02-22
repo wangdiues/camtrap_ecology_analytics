@@ -19,7 +19,9 @@ library(corrplot)
 library(furrr)
 
 set.seed(42)  # reproducibility: parboot parametric bootstrap
-plan(multisession, workers = 4)
+# Use sequential within crew workers to avoid nested parallelism on Windows.
+# Stage-level parallelism is already provided by crew in _targets.R.
+plan(sequential)
 
 cat("=== PHASE 3: SINGLE-SEASON OCCUPANCY MODELS ===\n")
 
@@ -28,7 +30,7 @@ cat("=== PHASE 3: SINGLE-SEASON OCCUPANCY MODELS ===\n")
 # ================================================================================
 
 # Load cleaned data
-data <- read_csv("camera_trap_data_cleaned.csv")
+data <- read_csv(cfg$paths$cleaned_data_file)
 
 # Add temporal covariates
 data <- data %>%
@@ -507,4 +509,4 @@ cat("- Species with highest detectability:", results_summary$Species[which.max(r
 
 cat("\n📊 READY FOR STEP 6: ACTIVITY & TEMPORAL MODELS 📊\n")
 
-plan(sequential)  # release parallel workers
+# plan(sequential) already set at top — no-op here

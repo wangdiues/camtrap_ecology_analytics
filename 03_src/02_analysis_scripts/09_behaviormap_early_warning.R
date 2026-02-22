@@ -28,7 +28,8 @@ library(spatstat.geom)
 # ==========================================================
 
 # 1.1 Input data file
-data_path <- "camera_trap_data_cleaned.csv"   # <- EDIT if needed
+data_path <- cfg$paths$cleaned_data_file
+dir.create(file.path(cfg$paths$results_dir, "behaviormap"), recursive = TRUE, showWarnings = FALSE)
 
 # 1.2 Functional groups (use EXACT names from Species column)
 predator_species   <- c("Tiger")              # e.g. "Tiger"
@@ -532,7 +533,7 @@ metrics_station <- metrics_station %>%
 # ==========================================================
 
 # 12.1 Save metrics table
-write.csv(metrics_station, "BehaviorMap_station_metrics.csv", row.names = FALSE)
+write.csv(metrics_station, file.path(cfg$paths$results_dir, "behaviormap", "BehaviorMap_station_metrics.csv"), row.names = FALSE)
 
 # 12.2 Simple BEWS map (quick ggplot using sf)
 metrics_sf <- stations_sf %>%

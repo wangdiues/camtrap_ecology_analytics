@@ -2,9 +2,9 @@ library(targets)
 library(crew)
 
 tar_option_set(
-  packages    = c("yaml"),
+  packages    = c("yaml", "readr", "dplyr", "lubridate", "stringr"),
   format      = "rds",
-  controller  = crew_controller_local(workers = 4)
+  controller  = crew_controller_local(workers = 1)
 )
 
 source("03_src/01_R/stage_registry.R")

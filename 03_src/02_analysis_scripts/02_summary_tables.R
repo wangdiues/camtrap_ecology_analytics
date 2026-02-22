@@ -14,7 +14,7 @@ cat("=== GENERATING PHASE 2 SUMMARY TABLES ===\n")
 
 # Load data (assuming Phase 2 script has been run)
 if(!exists("data")) {
-  data <- read_csv("camera_trap_data_cleaned.csv") %>%
+  data <- read_csv(cfg$paths$cleaned_data_file) %>%
     mutate(
       month = month(DateTimeOriginal, label = TRUE),
       hour = hour(DateTimeOriginal),

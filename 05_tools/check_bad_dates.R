@@ -1,0 +1,5 @@
+st <- read.csv("F:/camtrap_ecology_analytics/02_data/03_processed/camtrap_records/station_metadata_clean.csv")
+cat("Total rows:", nrow(st), "\n")
+bad <- which(as.Date(st$setup_date) == as.Date(st$retrieval_date))
+cat("Rows with setup==retrieval:", paste(bad, collapse=", "), "\n")
+print(st[bad, c("station", "setup_date", "retrieval_date")])

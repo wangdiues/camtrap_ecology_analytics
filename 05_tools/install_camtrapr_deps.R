@@ -1,0 +1,5 @@
+message("Installing camtrapR dependencies via renv...")
+renv::install(c("camtrapR", "readxl", "janitor"))
+message("Snapshotting renv.lock...")
+renv::snapshot(prompt = FALSE)
+message("Done.")
