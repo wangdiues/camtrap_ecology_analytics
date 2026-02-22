@@ -3,13 +3,13 @@ suppressPackageStartupMessages({
 })
 
 test_that("targets pipeline file exists", {
-  expect_true(file.exists("src/pipelines/_targets.R"))
+  expect_true(file.exists("03_src/03_pipelines/_targets.R"))
 })
 
 test_that("configured stage scripts exist", {
-  skip_if_not(file.exists("config/config.yml"), "No config file available.")
+  skip_if_not(file.exists("01_config/config.yml"), "No config file available.")
   skip_if_not(requireNamespace("yaml", quietly = TRUE), "yaml package not installed.")
-  cfg <- yaml::read_yaml("config/config.yml")
+  cfg <- yaml::read_yaml("01_config/config.yml")
   expect_true(!is.null(cfg$stages))
 
   missing <- character(0)

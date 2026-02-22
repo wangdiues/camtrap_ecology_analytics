@@ -6,21 +6,31 @@
 # ================================================================================
 
 # Load required packages
+# Helper: load if available, otherwise skip with a message
+.try_lib <- function(pkg) {
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    message(sprintf("[skip] Package '%s' unavailable — dependent analyses will be skipped.", pkg))
+    return(invisible(FALSE))
+  }
+  suppressMessages(library(pkg, character.only = TRUE))
+  invisible(TRUE)
+}
+
 library(sp)              # Spatial data handling
 library(sf)              # Simple features for spatial data
 library(raster)          # Raster data handling
 library(terra)           # Modern raster package
 library(spdep)           # Spatial dependence analysis
-library(gstat)           # Geostatistics
+.gstat_avail   <- .try_lib("gstat")         # Geostatistics
 library(spOccupancy)     # Spatial occupancy models
-library(sdm)             # Species distribution modeling
-library(biomod2)         # Ensemble SDM
-library(dismo)           # Species distribution modeling
-library(rJava)           # For MaxEnt
+.sdm_avail     <- .try_lib("sdm")           # Species distribution modeling
+.biomod2_avail <- .try_lib("biomod2")       # Ensemble SDM
+.dismo_avail   <- .try_lib("dismo")         # Species distribution modeling
+.rjava_avail   <- .try_lib("rJava")         # For MaxEnt — requires Java JDK
 library(randomForest)    # Random Forest models
 library(gbm)             # Boosted regression trees
 library(mgcv)            # GAMs with spatial smooths
-library(INLA)            # Integrated nested Laplace approximation
+.inla_avail    <- .try_lib("INLA")          # Requires special R-INLA installation
 library(igraph)          # Network analysis
 library(gdistance)       # Landscape connectivity
 library(dplyr)
@@ -31,8 +41,8 @@ library(corrplot)
 library(gridExtra)
 library(patchwork)
 library(RColorBrewer)
-library(maptools)
-library(rgeos)
+.maptools_avail <- .try_lib("maptools")     # Deprecated — skip if unavailable
+.rgeos_avail    <- .try_lib("rgeos")        # Deprecated — skip if unavailable
 
 # Set up parallel processing
 library(parallel)
@@ -40,6 +50,32 @@ library(foreach)
 library(doParallel)
 n_cores <- max(1, detectCores() - 1)
 registerDoParallel(cores = n_cores)
+
+# ── Output directories ─────────────────────────────────────────────────────────
+fig_dir <- file.path(cfg$paths$results_dir, "phase5", "figures")
+tbl_dir <- file.path(cfg$paths$results_dir, "phase5", "tables")
+mod_dir <- file.path(cfg$paths$results_dir, "phase5", "models")
+dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
+dir.create(tbl_dir, recursive = TRUE, showWarnings = FALSE)
+dir.create(mod_dir, recursive = TRUE, showWarnings = FALSE)
+
+# ── Publication-quality theme ──────────────────────────────────────────────────
+theme_set(
+  theme_bw(base_size = 12) +
+    theme(
+      plot.title       = element_text(size = 14, face = "bold"),
+      plot.subtitle    = element_text(size = 11, color = "grey40"),
+      axis.title       = element_text(size = 12, face = "bold"),
+      axis.text        = element_text(size = 10, color = "black"),
+      legend.title     = element_text(size = 11, face = "bold"),
+      legend.text      = element_text(size = 10),
+      panel.grid.minor = element_blank(),
+      panel.grid.major = element_line(color = "grey85", linewidth = 0.4),
+      strip.background = element_rect(fill = "grey95", color = "grey70"),
+      strip.text       = element_text(size = 10, face = "bold"),
+      plot.margin      = margin(8, 8, 8, 8)
+    )
+)
 
 cat("=== PHASE 5: SPATIAL ANALYSIS & SPECIES DISTRIBUTION MODELING ===\n")
 cat("Using", n_cores, "cores for parallel processing\n")
@@ -50,7 +86,7 @@ cat("Using", n_cores, "cores for parallel processing\n")
 
 # Load previous results and data
 data <- read_csv(cfg$paths$cleaned_data_file)
-selected_species <- read_csv("selected_community_species.csv")$Species
+selected_species <- read_csv(file.path(cfg$paths$results_dir, "phase4", "tables", "selected_community_species.csv"))$Species
 
 # Create spatial points from camera trap locations
 create_spatial_data <- function() {
@@ -199,7 +235,7 @@ cat("SPATIAL AUTOCORRELATION RESULTS:\n")
 print(autocorr_summary)
 
 # Export results
-write_csv(autocorr_summary, "spatial_autocorrelation_results.csv")
+write_csv(autocorr_summary, file.path(tbl_dir, "spatial_autocorrelation_results.csv"))
 
 # ================================================================================
 # STEP 9.2: SPATIAL OCCUPANCY MODELS WITH RANDOM EFFECTS
@@ -257,11 +293,14 @@ prepare_spatial_occupancy_data <- function(species_name) {
     }
   }
   
-  # Site covariates
-  site_covs <- spatial_data$sites_lonlat@data %>%
+  # Site covariates: coords removed from @data by coordinates(), so re-attach
+  site_covs <- cbind(
+    spatial_data$sites_lonlat@data,
+    as.data.frame(spatial_data$sites_lonlat@coords)
+  ) %>%
     mutate(
-      lat_std = scale(latitude)[,1],
-      lon_std = scale(longitude)[,1],
+      lat_std  = scale(latitude)[,1],
+      lon_std  = scale(longitude)[,1],
       elev_std = scale(elevation_proxy)[,1],
       rich_std = scale(species_richness)[,1]
     )
@@ -347,7 +386,7 @@ for(species in top_spatial_species) {
   if(!is.null(model)) {
     spatial_occ_models[[species]] <- model
     # Save individual model
-    saveRDS(model, paste0("spatial_occupancy_", gsub(" ", "_", species), ".rds"))
+    saveRDS(model, file.path(mod_dir, paste0("spatial_occupancy_", gsub(" ", "_", species), ".rds")))
   }
 }
 
@@ -433,7 +472,7 @@ cat("Extent: Lon", extent(env_layers)[1], "to", extent(env_layers)[2],
     "Lat", extent(env_layers)[3], "to", extent(env_layers)[4], "\n")
 
 # Plot environmental layers
-png("environmental_layers.png", width = 16, height = 12, units = "in", res = 300)
+png(file.path(fig_dir, "environmental_layers.png"), width = 16, height = 12, units = "in", res = 300)
 plot(env_layers, nc = 3, nr = 2)
 dev.off()
 
@@ -616,7 +655,7 @@ cat("SDMs fitted for", length(sdm_results), "species\n")
 
 # Save SDM results
 if(length(sdm_results) > 0) {
-  saveRDS(sdm_results, "species_distribution_models.rds")
+  saveRDS(sdm_results, file.path(mod_dir, "species_distribution_models.rds"))
 }
 
 # ================================================================================
@@ -786,10 +825,9 @@ create_spatial_visualizations <- function() {
       labs(title = "Biodiversity Hotspots",
            subtitle = "Species richness patterns across camera trap sites",
            x = "Longitude", y = "Latitude") +
-      theme_minimal() +
       coord_fixed(ratio = 1)
-    
-    ggsave("biodiversity_hotspots_map.png", p1, width = 12, height = 10, dpi = 300)
+
+    ggsave(file.path(fig_dir, "biodiversity_hotspots_map.png"), p1, width = 12, height = 10, dpi = 300)
   }
   
   # Plot 2: Spatial autocorrelation results
@@ -802,10 +840,9 @@ create_spatial_visualizations <- function() {
       scale_fill_viridis_d(name = "Spatial\nPattern") +
       labs(title = "Spatial Autocorrelation by Species",
            subtitle = "Moran's I statistic (positive = clustered, negative = dispersed)",
-           x = "Species", y = "Moran's I") +
-      theme_minimal()
-    
-    ggsave("spatial_autocorrelation_by_species.png", p2, width = 12, height = 8, dpi = 300)
+           x = "Species", y = "Moran's I")
+
+    ggsave(file.path(fig_dir, "spatial_autocorrelation_by_species.png"), p2, width = 12, height = 8, dpi = 300)
   }
   
   # Plot 3: Environmental layers summary
@@ -825,7 +862,7 @@ create_spatial_visualizations <- function() {
     # Correlation plot of environmental variables
     env_cor <- cor(env_df %>% select(-longitude, -latitude), use = "complete.obs")
     
-    png("environmental_correlation_matrix.png", width = 10, height = 10, units = "in", res = 300)
+    png(file.path(fig_dir, "environmental_correlation_matrix.png"), width = 10, height = 10, units = "in", res = 300)
     corrplot(env_cor, method = "color", type = "upper", order = "hclust",
              tl.cex = 1.2, tl.col = "black", addCoef.col = "black", number.cex = 1)
     title("Environmental Variable Correlations", cex.main = 1.5)
@@ -849,7 +886,7 @@ if(!is.null(hotspot_analysis)) {
     hotspot_level = hotspot_analysis$all_sites$hotspot_level
   )
   
-  write_csv(hotspot_summary, "biodiversity_hotspots_analysis.csv")
+  write_csv(hotspot_summary, file.path(tbl_dir, "biodiversity_hotspots_analysis.csv"))
 }
 
 # Export corridor analysis results
@@ -861,7 +898,7 @@ if(!is.null(corridor_analysis) && length(corridor_analysis$shortest_paths) > 0) 
     to_hotspot = sapply(corridor_analysis$shortest_paths, function(x) x$to_hotspot)
   )
   
-  write_csv(corridor_summary, "corridor_analysis_results.csv")
+  write_csv(corridor_summary, file.path(tbl_dir, "corridor_analysis_results.csv"))
 }
 
 # ================================================================================

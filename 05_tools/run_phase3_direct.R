@@ -1,0 +1,6 @@
+setwd("F:/camtrap_ecology_analytics")
+source("03_src/01_R/pipeline_runtime.R")
+cfg <- load_project_config("01_config/config.yml")
+message("=== Running Phase 3: Occupancy Models ===")
+run_stage("phase3", cfg)
+message("=== Phase 3 complete ===")

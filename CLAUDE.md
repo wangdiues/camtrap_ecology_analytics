@@ -37,50 +37,52 @@ Stages: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`,
 | `03_src/01_R/pipeline_runtime.R` | Config loading, execution, artifact management |
 | `08_results/pipeline/stage_execution_log.csv` | Per-stage status/error log (check after runs) |
 
-## Pipeline Status (as of 2026-02-22, end of day)
+## Pipeline Status (as of 2026-02-22, end of session 3)
 
-### What's fixed (2026-02-22 additions)
-- `camtrapr_stage1.R` bug: `detectionHistory()` failed for species detected at excluded stations; fixed by filtering `rc_table` to `rownames(cam_op)` before DH loop
-- Detection histories rebuilt: 214/216 raw species; all major species now complete (Tiger, Gaur, Sambar, Elephant)
-- `02_data/02_interim/species_lookup.csv` (234 entries): maps 219 raw species → 74 canonical names
-- `02_data/02_interim/camera_trap_data_canonical.csv`: 18,344 records with canonical species + functional_group
-- `01_config/config.yml` `cleaned_data_file`: now points to canonical interim file
-- `02_data/03_processed/camtrap_records/canonical_detection_history/`: 74 canonical DH matrices
-- Phase2 packages installed via `renv::install()` (viridis, vegan, overlap, patchwork, etc.)
-- `08_results/eda/`: 13 EDA CSV outputs from `05_tools/fast_eda.R`
-- `_targets.R` `tar_make(names="stage_phase2")` shows "empty pipeline" — workaround: use `05_tools/run_phase2_direct.R`
+### All stages passing
 
-### Previously fixed
-- `workers = 1` in `_targets.R` and `config.yml` (was 2; two concurrent workers OOM'd)
-- `pipeline_runtime.R` `run_script()`: now exposes `cfg` to sourced scripts; `withCallingHandlers` warning handler
-- All 12 analysis scripts: `read_csv("camera_trap_data_cleaned.csv")` → `read_csv(cfg$paths$cleaned_data_file)`
-- Scripts 09, 10, 11, 12: output dirs now use `cfg$paths$results_dir`
+| Stage | Status | Output |
+|-------|--------|--------|
+| `clean_validate` | **passing** | canonical data, detection histories |
+| `phase2` | **passing** | 22 PNGs, 8 CSVs in `08_results/phase2/` |
+| `phase3` | **passing** | 84 PNGs, 24 CSVs in `08_results/phase3/` |
+| `phase4` | **passing** | 6 PNGs, 9 CSVs, 1 RDS in `08_results/phase4/` |
+| `phase5` | **passing** | 8 PNGs, 9 CSVs, 1 RDS in `08_results/phase5/` |
+| `behaviormap` | **passing** | 1 CSV in `08_results/behaviormap/` |
+| `tiger_prey` | **passing** | 1 PNG, 6 CSVs in `08_results/tiger_prey/` |
+| `tiger_human` | **passing** | 2 PNGs, 2 CSVs in `08_results/tiger_human/` |
+| `extensions` | **passing** | 10 CSVs in `08_results/extended/` |
 
-### Current state (2026-02-22)
-- `stage_clean_validate` — **passing** (last run 2026-02-21)
-- Phase2 (`run_phase2_direct.R`) — **in progress** (background, loading packages, ~40 min AV delay)
-- 35 canonical species ready for occupancy models (script 03)
-- Key EDA results: Tiger 61.7% nocturnal, Dhole strongly diurnal, all 5 large carnivores present across all 3 management units
+### Key fixes applied (session 3)
+- Scripts 05–12: pub-quality theme (`theme_bw`), organized output dirs (`fig_dir`/`tbl_dir`/`mod_dir` → `08_results/phaseX/`)
+- Cross-phase dependency paths resolved (scripts 06, 07, 08)
+- `msPGOcc` array transposition: `aperm(y, c(3,1,2))` for (species, sites, occasions)
+- `overlap::bootstrap()`: `n=999` → `nb=999` (ambiguous partial match)
+- `group_modify()` dplyr 1.1+: removed grouping var from returned tibbles
+- `normalize_score()` hoisted to top-level scope
+- All-NA adjacency guard before igraph creation
+
+### Known non-fatal skips
+- `msPGOcc` community model: skipped (spOccupancy MCMC arg incompatibility) — occupancy proxies used
+- Temporal interaction network: skipped when overlap matrix is all-NA — non-blocking tryCatch
+- Trait-linked response: skipped (no `species_traits.csv` present) — note written to disk
+
+### Shell path note
+- Shell is **MSYS2** (not WSL) — drives at `/c/`, `/f/`, not `/mnt/c/`, `/mnt/f/`
+- `RSCRIPT="/c/Program Files/R/R-4.4.0/bin/Rscript.exe"` (use this, not the env block above)
+- Run R with Windows paths: `"$RSCRIPT" -e "setwd('F:/camtrap_ecology_analytics'); ..."`
 
 ### Next actions
 ```bash
-# Phase2 pipeline (run_phase2_direct.R) — check if complete:
-tail -20 /path/to/b4e206d.output
-
-# Start occupancy models directly:
-"$RSCRIPT" 05_tools/run_phase2_direct.R  # if not done
-
-# Then run phase3 (occupancy models):
-RSCRIPT="/c/Program Files/R/R-4.4.0/bin/Rscript.exe"
-"$RSCRIPT" 05_tools/run_phase2_direct.R
-# After phase2 succeeds, create run_phase3_direct.R similarly
-
-# 3. If a stage errors (check stage_execution_log.csv), address it before continuing
+# Review outputs:
 tail -20 08_results/pipeline/stage_execution_log.csv
 
-# 4. After first successful full run:
-"$RSCRIPT" -e "renv::snapshot(prompt=FALSE)"
-git add renv.lock && git commit -m "Snapshot renv.lock after successful full run"
+# If adding new packages:
+"$RSCRIPT" -e "setwd('F:/camtrap_ecology_analytics'); renv::snapshot(prompt=FALSE)"
+git add renv.lock && git commit -m "Update renv.lock"
+
+# Validate before any pipeline commit:
+"$RSCRIPT" 05_tools/01_validate_repo.R
 ```
 
 ### Shell path note

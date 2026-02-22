@@ -21,14 +21,17 @@ The canonical pipeline is orchestrated with `targets`:
 
 ## Repository Layout
 
-- `config/`: project configuration
-- `docs/`: architecture and runbook
-- `src/analysis_scripts/`: stage analysis scripts executed by the stage runner
-- `src/R/`: modular stage runners
-- `src/pipelines/`: `targets` pipeline entrypoint
-- `data/`: raw and intermediate data
-- `results/`: generated outputs
-- `tests/`: validation and smoke tests
+- `01_config/`: project configuration
+- `02_data/`: raw and intermediate data
+- `03_src/`: source code
+  - `01_R/`: modular stage runners
+  - `02_analysis_scripts/`: stage analysis scripts executed by the stage runner
+  - `03_pipelines/`: `targets` pipeline entrypoint
+- `04_tests/`: validation and smoke tests
+- `05_tools/`: utility scripts
+- `06_docs/`: architecture and runbook
+- `07_reports/`: generated reports
+- `08_results/`: generated outputs
 
 ## Quick Start
 
@@ -63,26 +66,26 @@ Rscript run_covariates.R
 ```powershell
 pip install earthengine-api geopandas pandas
 earthengine authenticate
-python src/analysis_scripts/extract_gee_covariates.py ^
-  --stations-csv data/raw/station_metadata/camera_trap_data_cleaned.csv ^
-  --study-area data/external/study_area/South_Central_Bhutan.shp ^
+python 03_src/02_analysis_scripts/16_extract_gee_covariates.py ^
+  --stations-csv 02_data/04_raw/station_metadata/camera_trap_data_cleaned.csv ^
+  --study-area 02_data/01_external/study_area/South_Central_Bhutan.shp ^
   --start-date 2022-01-01 ^
   --end-date 2022-12-31 ^
-  --outdir data/interim/gee_covariates
+  --outdir 02_data/02_interim/gee_covariates
 ```
 
-4. Finalize lockfile after dependency resolution:
+6. Finalize lockfile after dependency resolution:
 
 ```powershell
 Rscript finalize_lockfile.R
 ```
 
-Supported stage names: `clean_validate`, `phase2`, `phase3`, `phase4`, `phase5`, `behaviormap`, `tiger_prey`, `tiger_human`, `extensions`, `bayesian`, `operational`.
+Supported stage names: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`, `behaviormap`, `tiger_prey`, `tiger_human`, `extensions`, `bayesian`, `operational`.
 
 ## Notes
 
-- The modular runners in `src/R` currently orchestrate stage analyses from `src/analysis_scripts/`.
-- Output locations and script paths are configured in `config/config.yml`.
-- Bayesian course integration docs: `docs/bayesian_modeling_ecology_course.md`.
-- Project guideline integration docs: `docs/camera_trap_project_guideline.md`.
+- The modular runners in `03_src/01_R/` currently orchestrate stage analyses from `03_src/02_analysis_scripts/`.
+- Output locations and script paths are configured in `01_config/config.yml`.
+- Bayesian course integration docs: `06_docs/bayesian_modeling_ecology_course.md`.
+- Project guideline integration docs: `06_docs/camera_trap_project_guideline.md`.
 - Local dependency install policy: use `renv` with `use.cache(FALSE)` so packages stay inside this repo.

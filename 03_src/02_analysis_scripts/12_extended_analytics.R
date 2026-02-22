@@ -213,7 +213,6 @@ turnover <- monthly_presence %>%
   group_modify(function(df, key) {
     if (nrow(df) < 2) {
       return(tibble(
-        station = key$station,
         month_from = as.Date(character()),
         month_to = as.Date(character()),
         jaccard_dissimilarity = numeric()
@@ -224,7 +223,6 @@ turnover <- monthly_presence %>%
       a <- as.logical(df[i, species_cols, drop = TRUE])
       b <- as.logical(df[i + 1, species_cols, drop = TRUE])
       out[[i]] <- tibble(
-        station = key$station,
         month_from = as.Date(df$month_id[i]),
         month_to = as.Date(df$month_id[i + 1]),
         jaccard_dissimilarity = jaccard_dissimilarity(a, b)

@@ -31,12 +31,14 @@ library(spatstat.geom)
 data_path <- cfg$paths$cleaned_data_file
 dir.create(file.path(cfg$paths$results_dir, "behaviormap"), recursive = TRUE, showWarnings = FALSE)
 
-# 1.2 Functional groups (use EXACT names from Species column)
-predator_species   <- c("Tiger")              # e.g. "Tiger"
-elephant_species   <- c("Elephant")           # e.g. "Elephant"
-prey_species       <- c("Sambar", "Wild pig", "Barking deer", "Gaur")
-mesopredator_spp   <- c("Leopard", "Dhole")
-human_species      <- c("Human", "Livestock", "Vehicle")
+# 1.2 Functional groups — canonical names from camera_trap_data_canonical.csv
+predator_species   <- c("Tiger")
+elephant_species   <- c("Asian Elephant")
+prey_species       <- c("Sambar", "Wild Boar", "Barking Deer", "Gaur",
+                        "Himalayan Serow", "Sambar Deer")   # canonical + aliases
+mesopredator_spp   <- c("Common Leopard", "Dhole", "Leopard Cat")
+human_species      <- c("Human", "Domestic Livestock", "Vehicle",
+                        "Domestic Animal", "Domestic Dog")
 
 # 1.3 Parameters
 independence_threshold_mins <- 60     # event independence

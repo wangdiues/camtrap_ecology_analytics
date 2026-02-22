@@ -123,14 +123,21 @@ ct_clean_records <- function(cfg) {
       DateTimeOriginal_Raw
     )
 
-  # Log dropped rows with drop reason before filtering
-  drop_log <- bind_rows(
-    data_with_deltas %>% filter(is.na(latitude))        %>% mutate(drop_reason = "missing_latitude"),
-    data_with_deltas %>% filter(is.na(longitude))       %>% mutate(drop_reason = "missing_longitude"),
-    data_with_deltas %>% filter(is.na(DateTimeOriginal))%>% mutate(drop_reason = "missing_datetime"),
-    data_with_deltas %>% filter(is.na(Species))         %>% mutate(drop_reason = "missing_species"),
-    data_with_deltas %>% filter(is.na(station))         %>% mutate(drop_reason = "missing_station")
-  ) %>% distinct()
+  # Log dropped rows with drop reason (single reason per row, priority: station > species > datetime > coords)
+  drop_log <- data_with_deltas %>%
+    mutate(
+      drop_reason = case_when(
+        is.na(station) ~ "missing_station",
+        is.na(Species) ~ "missing_species",
+        is.na(DateTimeOriginal) ~ "missing_datetime",
+        is.na(latitude) ~ "missing_latitude",
+        is.na(longitude) ~ "missing_longitude",
+        TRUE ~ NA_character_
+      )
+    ) %>%
+    filter(!is.na(drop_reason)) %>%
+    select(everything(), drop_reason) %>%
+    distinct()
 
   if (nrow(drop_log) > 0) {
     message(sprintf("[clean_validate] Dropping %d rows. See drop_log.csv for details.", nrow(drop_log)))

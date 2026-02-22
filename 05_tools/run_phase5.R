@@ -1,0 +1,6 @@
+setwd("F:/camtrap_ecology_analytics")
+source("03_src/01_R/pipeline_runtime.R")
+cfg <- load_project_config("01_config/config.yml")
+message("=== Running Phase 5: Spatial Analysis & Integrated Analysis ===")
+run_stage("phase5", cfg)
+message("=== Phase 5 complete ===")

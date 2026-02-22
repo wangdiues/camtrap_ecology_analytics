@@ -48,17 +48,19 @@ validate_project_config <- function(cfg) {
 }
 
 list_artifact_files <- function() {
-  all_files <- list.files(".", recursive = TRUE, full.names = TRUE, all.files = FALSE, no.. = TRUE)
-  all_files <- all_files[file.info(all_files)$isdir %in% FALSE]
+  # Scan project root only (non-recursive).
+  # Analysis scripts with bare filenames write to the project root;
+  # scripts that use cfg$paths$results_dir already write to 08_results/ directly.
+  # Recursive scanning is avoided because 02_data/04_raw/ contains ~400 K images
+  # and list.files(recursive=TRUE) would take 17+ seconds before any analysis runs.
+  all_files <- list.files(".", recursive = FALSE, full.names = TRUE,
+                           all.files = FALSE, no.. = TRUE)
+  finfo <- file.info(all_files)
+  all_files <- all_files[!isTRUE(finfo$isdir) & !is.na(finfo$isdir)]
   all_files <- gsub("\\\\", "/", all_files)
-
-  # Exclude source/control/data directories from artifact harvesting.
-  excluded_prefixes <- c(
-    ".git/", ".github/", "03_src/", "01_config/", "06_docs/", "04_tests/", "05_tools/",
-    "02_data/", "renv/", "_targets/", "08_results/"
-  )
-  keep <- !vapply(all_files, function(p) any(startsWith(p, excluded_prefixes)), logical(1))
-  all_files[keep]
+  # Exclude a small set of dotfiles / lock files that live in the root.
+  excluded_suffixes <- c(".lock", ".Rprofile", ".gitignore", ".editorconfig")
+  all_files[!sapply(all_files, function(f) any(endsWith(f, excluded_suffixes)))]
 }
 
 snapshot_artifacts <- function() {

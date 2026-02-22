@@ -3,15 +3,8 @@ suppressPackageStartupMessages({
   library(readr)
 })
 
-ct_load_project_config <- function(path = "config/config.yml") {
-  if (!requireNamespace("yaml", quietly = TRUE)) {
-    stop("Package 'yaml' is required. Install with install.packages('yaml').", call. = FALSE)
-  }
-  if (!file.exists(path)) {
-    stop(sprintf("Config file not found: %s", path), call. = FALSE)
-  }
-  yaml::read_yaml(path)
-}
+# Note: load_project_config() is provided by pipeline_runtime.R
+# This file assumes it has been sourced (as done by run_covariates.R).
 
 ct_require_spatial_packages <- function() {
   pkgs <- c("sf", "terra")
@@ -117,7 +110,7 @@ ct_extract_cadastral_flag <- function(points_sf, cadastral_path, out_name = "in_
 
 run_covariate_extraction_module <- function(cfg = NULL) {
   if (is.null(cfg)) {
-    cfg <- ct_load_project_config("01_config/config.yml")
+    cfg <- load_project_config("01_config/config.yml")
   }
   ct_require_spatial_packages()
 

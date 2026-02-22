@@ -248,7 +248,7 @@ overlap_results <- map_dfr(prey_species, function(pr) {
   y <- prey_df$time_rad
   est_type <- ifelse(length(x) > 75 & length(y) > 75, "Dhat4", "Dhat1")
   ov <- overlapEst(x, y, type = est_type)
-  ci <- bootstrap(x, y, n = 999, type = est_type)
+  ci <- bootstrap(x, y, nb = 999, type = est_type)
   tibble(
     predator  = tiger_name,
     prey      = pr,

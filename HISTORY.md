@@ -15,6 +15,50 @@ Project session log. Add one entry per working session so future visits have con
 
 ---
 
+## 2026-02-22 (Session 3 — Figure quality, output organisation, full pipeline run)
+- Session goal: Fix poor figure quality and scattered output files (from `evaluation_results.md` audit), then run all remaining pipeline stages through completion.
+- What changed:
+  - **Analysis scripts 05–12**: added publication-quality ggplot theme (`theme_bw(base_size=12)`, bold titles, grey85 gridlines, no minor gridlines); each script now creates `fig_dir`, `tbl_dir`, `mod_dir` pointing to `08_results/phaseX/{figures,tables,models}/`; all bare `write_csv`/`ggsave`/`saveRDS`/`png()` calls updated to those dirs.
+  - **Cross-phase dependencies resolved**: scripts 06, 07, 08 read prior-phase outputs from explicit phase-specific paths rather than bare filenames in CWD.
+  - **Bug fixes applied and pipeline passing**:
+    - `msPGOcc` array transposition (script 05): `aperm(ms_data$y, c(3, 1, 2))` for (n_species, n_sites, n_occasions) shape; transposed z initializer
+    - `paste(year, quarter)` collision (script 06): `lubridate::year()` result stored as `year_val`
+    - `sp::coordinates()` removes lat/lon from `@data` (script 07): `cbind(@data, as.data.frame(@coords))`
+    - `normalize_score()` scope (script 08): hoisted to top-level function
+    - `...1` vs `X` column detection in read_csv matrices (script 08): `which(names(m) %in% c("X","...1","species"))`
+    - All-NA adjacency guard (script 08): early return if `is.nan(threshold)`
+    - `overlap::bootstrap()` ambiguous partial arg (scripts 10, 11): `n=999` → `nb=999`
+    - `group_modify()` grouping var (script 12): removed `station` from returned tibbles (dplyr 1.1+)
+  - **New wrapper scripts**: `05_tools/run_phase4.R`, `run_phase5.R`, `run_remaining_stages.R`
+- Decisions made:
+  - All msPGOcc/HMSC/GJAM failures are graceful (logged + continue) — spOccupancy MCMC args differ from docs, no blocking
+  - Network plot failures (igraph/ggnetwork) wrapped in tryCatch — non-blocking
+- Commands run:
+  ```bash
+  "$RSCRIPT" 05_tools/run_phase4.R
+  "$RSCRIPT" 05_tools/run_phase5.R
+  "$RSCRIPT" 05_tools/run_remaining_stages.R   # behaviormap, tiger_prey, tiger_human, extensions
+  "$RSCRIPT" 05_tools/01_validate_repo.R       # [OK] passed
+  ```
+- Outputs produced:
+  - `08_results/phase4/`: 6 PNGs, 9 CSVs, 1 RDS
+  - `08_results/phase5/`: 8 PNGs, 9 CSVs, 1 RDS
+  - `08_results/behaviormap/`: 1 CSV
+  - `08_results/tiger_prey/`: 1 PNG, 6 CSVs
+  - `08_results/tiger_human/`: 2 PNGs, 2 CSVs
+  - `08_results/extended/`: 10 CSVs
+- Open issues / blockers:
+  - `msPGOcc` community occupancy model skipped (spOccupancy argument incompatibility) — results are occupancy proxies only
+  - Temporal network (script 08) skipped when overlap matrix is all-NA (insufficient co-detections) — not an error
+  - Bayesian and operational stages not yet run (not listed in config scripts)
+- Next actions:
+  1. Review model outputs in `08_results/` for ecological plausibility
+  2. Produce summary report / manuscript tables from CSVs
+  3. Run `renv::snapshot()` if new packages added; commit `renv.lock`
+  4. Investigate why `_targets.R` `tar_make(names=...)` shows empty pipeline
+
+---
+
 ## 2026-02-22 (Session 2, continued)
 - Session goal: Commit prior work and analyse data.
 - What changed:

@@ -134,7 +134,7 @@ y <- dat_human$time_rad
 
 est_type <- ifelse(length(x) > 75 & length(y) > 75, "Dhat4", "Dhat1")
 overlap_val <- overlapEst(x, y, type = est_type)
-ci <- bootstrap(x, y, n = 999, type = est_type)
+ci <- bootstrap(x, y, nb = 999, type = est_type)
 
 overlap_results <- tibble(
   species1   = "Tiger",

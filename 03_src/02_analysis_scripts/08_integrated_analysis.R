@@ -44,6 +44,36 @@ library(doParallel)
 n_cores <- max(1, detectCores() - 1)
 registerDoParallel(cores = n_cores)
 
+# ── Output directories ─────────────────────────────────────────────────────────
+fig_dir <- file.path(cfg$paths$results_dir, "phase5", "figures")
+tbl_dir <- file.path(cfg$paths$results_dir, "phase5", "tables")
+dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
+dir.create(tbl_dir, recursive = TRUE, showWarnings = FALSE)
+
+# ── Publication-quality theme ──────────────────────────────────────────────────
+theme_set(
+  theme_bw(base_size = 12) +
+    theme(
+      plot.title       = element_text(size = 14, face = "bold"),
+      plot.subtitle    = element_text(size = 11, color = "grey40"),
+      axis.title       = element_text(size = 12, face = "bold"),
+      axis.text        = element_text(size = 10, color = "black"),
+      legend.title     = element_text(size = 11, face = "bold"),
+      legend.text      = element_text(size = 10),
+      panel.grid.minor = element_blank(),
+      panel.grid.major = element_line(color = "grey85", linewidth = 0.4),
+      strip.background = element_rect(fill = "grey95", color = "grey70"),
+      strip.text       = element_text(size = 10, face = "bold"),
+      plot.margin      = margin(8, 8, 8, 8)
+    )
+)
+
+# Normalize scores to 0-1 scale (used across multiple functions)
+normalize_score <- function(x) {
+  if (all(is.na(x))) return(x)
+  (x - min(x, na.rm = TRUE)) / (max(x, na.rm = TRUE) - min(x, na.rm = TRUE))
+}
+
 cat("=== PHASE 5: INTEGRATED ANALYSIS & CONSERVATION PRIORITIZATION ===\n")
 
 # ================================================================================
@@ -82,27 +112,27 @@ results <- list(
   data = safe_load(cfg$paths$cleaned_data_file, "Cleaned camera trap data"),
   
   # Phase 2: Exploratory analysis
-  station_summary = safe_load("top_20_stations_summary.csv", "Station summary"),
-  species_summary = safe_load("species_summary_table.csv", "Species summary"),
-  activity_classification = safe_load("species_activity_classification.csv", "Activity classification"),
-  
+  station_summary = safe_load(file.path(cfg$paths$results_dir, "phase2", "tables", "top_20_stations_summary.csv"), "Station summary"),
+  species_summary = safe_load(file.path(cfg$paths$results_dir, "phase2", "tables", "species_summary_table.csv"), "Species summary"),
+  activity_classification = safe_load(file.path(cfg$paths$results_dir, "phase3", "tables", "species_activity_classification.csv"), "Activity classification"),
+
   # Phase 3: Single-species models
-  occupancy_results = safe_load("occupancy_model_results.csv", "Occupancy model results"),
-  circular_stats = safe_load("circular_activity_statistics.csv", "Circular activity statistics"),
-  temporal_overlap = safe_load("temporal_overlap_matrix.csv", "Temporal overlap matrix"),
-  
+  occupancy_results = safe_load(file.path(cfg$paths$results_dir, "phase3", "tables", "occupancy_model_results.csv"), "Occupancy model results"),
+  circular_stats = safe_load(file.path(cfg$paths$results_dir, "phase3", "tables", "circular_activity_statistics.csv"), "Circular activity statistics"),
+  temporal_overlap = safe_load(file.path(cfg$paths$results_dir, "phase3", "tables", "temporal_overlap_matrix.csv"), "Temporal overlap matrix"),
+
   # Phase 4: Community models
-  community_species = safe_load("selected_community_species.csv", "Selected community species"),
-  cooccurrence_matrix = safe_load("jaccard_similarity_matrix.csv", "Co-occurrence matrix"),
-  abundance_summary = safe_load("abundance_data_summary.csv", "Abundance summary"),
-  dynamic_summary = safe_load("dynamic_occupancy_summary.csv", "Dynamic occupancy summary"),
-  species_traits = safe_load("comprehensive_species_traits.csv", "Species traits"),
-  
+  community_species = safe_load(file.path(cfg$paths$results_dir, "phase4", "tables", "selected_community_species.csv"), "Selected community species"),
+  cooccurrence_matrix = safe_load(file.path(cfg$paths$results_dir, "phase4", "tables", "jaccard_similarity_matrix.csv"), "Co-occurrence matrix"),
+  abundance_summary = safe_load(file.path(cfg$paths$results_dir, "phase4", "tables", "abundance_data_summary.csv"), "Abundance summary"),
+  dynamic_summary = safe_load(file.path(cfg$paths$results_dir, "phase4", "tables", "dynamic_occupancy_summary.csv"), "Dynamic occupancy summary"),
+  species_traits = safe_load(file.path(cfg$paths$results_dir, "phase4", "tables", "comprehensive_species_traits.csv"), "Species traits"),
+
   # Phase 5: Spatial analysis
-  spatial_autocorr = safe_load("spatial_autocorrelation_results.csv", "Spatial autocorrelation"),
-  hotspots = safe_load("biodiversity_hotspots_analysis.csv", "Biodiversity hotspots"),
-  corridor_analysis = safe_load("corridor_analysis_results.csv", "Corridor analysis"),
-  sdm_models = safe_load("species_distribution_models.rds", "Species distribution models")
+  spatial_autocorr = safe_load(file.path(cfg$paths$results_dir, "phase5", "tables", "spatial_autocorrelation_results.csv"), "Spatial autocorrelation"),
+  hotspots = safe_load(file.path(cfg$paths$results_dir, "phase5", "tables", "biodiversity_hotspots_analysis.csv"), "Biodiversity hotspots"),
+  corridor_analysis = safe_load(file.path(cfg$paths$results_dir, "phase5", "tables", "corridor_analysis_results.csv"), "Corridor analysis"),
+  sdm_models = safe_load(file.path(cfg$paths$results_dir, "phase5", "models", "species_distribution_models.rds"), "Species distribution models")
 )
 
 # Count successful loads
@@ -242,7 +272,7 @@ if(nrow(integrated_species_db) > 0) {
 }
 
 # Export integrated database
-write_csv(integrated_species_db, "integrated_species_database.csv")
+write_csv(integrated_species_db, file.path(tbl_dir, "integrated_species_database.csv"))
 
 # ================================================================================
 # STEP 10.2: UNCERTAINTY PROPAGATION ACROSS ANALYSES
@@ -255,10 +285,7 @@ quantify_model_uncertainty <- function() {
   
   cat("Quantifying uncertainty across model outputs...\n")
   
-  uncertainty_metrics <- data.frame(
-    Species = integrated_species_db$Species,
-    stringsAsFactors = FALSE
-  )
+  uncertainty_metrics <- integrated_species_db
   
   # Occupancy estimate uncertainty
   if(!is.null(results$occupancy_results) && "Occupancy_SE" %in% names(results$occupancy_results)) {
@@ -344,7 +371,7 @@ if(!is.null(results$data) && !is.null(results$occupancy_results)) {
 }
 
 # Export uncertainty analysis
-write_csv(uncertainty_analysis, "uncertainty_analysis.csv")
+write_csv(uncertainty_analysis, file.path(tbl_dir, "uncertainty_analysis.csv"))
 
 # ================================================================================
 # STEP 10.3: CONSERVATION PRIORITIZATION BASED ON RESULTS
@@ -359,12 +386,6 @@ perform_conservation_prioritization <- function() {
   
   # Create prioritization framework
   prioritization_data <- integrated_species_db
-  
-  # Normalize scores (0-1 scale)
-  normalize_score <- function(x) {
-    if(all(is.na(x))) return(x)
-    (x - min(x, na.rm = TRUE)) / (max(x, na.rm = TRUE) - min(x, na.rm = TRUE))
-  }
   
   prioritization_scores <- prioritization_data %>%
     mutate(
@@ -451,7 +472,7 @@ top_priorities <- conservation_priorities %>%
 print(top_priorities)
 
 # Export conservation priorities
-write_csv(conservation_priorities, "conservation_prioritization_results.csv")
+write_csv(conservation_priorities, file.path(tbl_dir, "conservation_prioritization_results.csv"))
 
 # Create spatial conservation priority map
 create_spatial_priority_map <- function() {
@@ -510,7 +531,7 @@ create_spatial_priority_map <- function() {
 spatial_priorities <- create_spatial_priority_map()
 
 if(!is.null(spatial_priorities)) {
-  write_csv(spatial_priorities, "spatial_conservation_priorities.csv")
+  write_csv(spatial_priorities, file.path(tbl_dir, "spatial_conservation_priorities.csv"))
   cat("Spatial conservation priorities calculated for", nrow(spatial_priorities), "sites\n")
 }
 
@@ -536,8 +557,14 @@ create_species_interaction_network <- function() {
   
   # Convert to adjacency matrix (remove diagonal, keep only upper triangle)
   if(is.data.frame(cooccur_matrix)) {
-    species_names <- cooccur_matrix$X
-    cooccur_matrix <- as.matrix(cooccur_matrix[, -1])
+    id_col <- which(names(cooccur_matrix) %in% c("X", "...1", "species"))
+    if(length(id_col) > 0) {
+      species_names <- cooccur_matrix[[id_col[1]]]
+      cooccur_matrix <- as.matrix(cooccur_matrix[, -id_col[1]])
+    } else {
+      species_names <- rownames(cooccur_matrix)
+      cooccur_matrix <- as.matrix(cooccur_matrix)
+    }
     rownames(cooccur_matrix) <- colnames(cooccur_matrix) <- species_names
   }
   
@@ -623,7 +650,7 @@ if(!is.null(network_analysis)) {
   cat("- Average path length:", round(network_stats$average_path_length, 2), "\n")
   
   # Export network metrics
-  write_csv(network_analysis$metrics, "species_network_metrics.csv")
+  write_csv(network_analysis$metrics, file.path(tbl_dir, "species_network_metrics.csv"))
   
   # Identify keystone species (high network importance)
   keystone_species <- network_analysis$metrics %>%
@@ -648,8 +675,14 @@ create_temporal_interaction_network <- function() {
   overlap_matrix <- results$temporal_overlap
   
   if(is.data.frame(overlap_matrix)) {
-    species_names <- overlap_matrix$X
-    overlap_matrix <- as.matrix(overlap_matrix[, -1])
+    id_col <- which(names(overlap_matrix) %in% c("X", "...1", "species"))
+    if(length(id_col) > 0) {
+      species_names <- overlap_matrix[[id_col[1]]]
+      overlap_matrix <- as.matrix(overlap_matrix[, -id_col[1]])
+    } else {
+      species_names <- rownames(overlap_matrix)
+      overlap_matrix <- as.matrix(overlap_matrix)
+    }
     rownames(overlap_matrix) <- colnames(overlap_matrix) <- species_names
   }
   
@@ -658,9 +691,15 @@ create_temporal_interaction_network <- function() {
   
   # High overlap threshold (top 25% of overlaps)
   high_overlap_threshold <- quantile(overlap_matrix[upper.tri(overlap_matrix)], 0.75, na.rm = TRUE)
-  
+
+  # Guard: if all overlaps are NA the threshold is NaN — skip gracefully
+  if(is.na(high_overlap_threshold) || is.nan(high_overlap_threshold)) {
+    cat("Temporal overlap matrix is all-NA — skipping temporal network analysis\n")
+    return(NULL)
+  }
+
   # Create adjacency matrix for high overlap
-  temporal_adjacency <- ifelse(overlap_matrix > high_overlap_threshold & !is.na(overlap_matrix), 
+  temporal_adjacency <- ifelse(overlap_matrix > high_overlap_threshold & !is.na(overlap_matrix),
                               overlap_matrix, 0)
   
   # Create network
@@ -691,7 +730,7 @@ create_temporal_interaction_network <- function() {
 temporal_network_analysis <- create_temporal_interaction_network()
 
 if(!is.null(temporal_network_analysis)) {
-  write_csv(temporal_network_analysis$metrics, "temporal_competition_network.csv")
+  write_csv(temporal_network_analysis$metrics, file.path(tbl_dir, "temporal_competition_network.csv"))
   cat("Temporal competition network created\n")
 }
 
@@ -715,10 +754,9 @@ create_visualization_dashboard <- function() {
     scale_fill_viridis_c(name = "Threat\nScore") +
     labs(title = "Conservation Priority Ranking",
          subtitle = "Top 15 species by integrated priority score",
-         x = "Species", y = "Priority Score") +
-    theme_minimal()
-  
-  ggsave("conservation_priority_ranking.png", p1, width = 12, height = 10, dpi = 300)
+         x = "Species", y = "Priority Score")
+
+  ggsave(file.path(fig_dir, "conservation_priority_ranking.png"), p1, width = 12, height = 10, dpi = 300)
   
   # Plot 2: Multi-criteria decision matrix
   if(nrow(conservation_priorities) > 0) {
@@ -740,10 +778,9 @@ create_visualization_dashboard <- function() {
       labs(title = "Multi-Criteria Decision Matrix",
            subtitle = "Conservation criteria for top 10 priority species",
            x = "Conservation Criterion", y = "Species") +
-      theme_minimal() +
       theme(axis.text.x = element_text(angle = 45, hjust = 1))
-    
-    ggsave("multicriteria_decision_matrix.png", p2, width = 12, height = 8, dpi = 300)
+
+    ggsave(file.path(fig_dir, "multicriteria_decision_matrix.png"), p2, width = 12, height = 8, dpi = 300)
   }
   
   # Plot 3: Uncertainty vs Priority
@@ -762,36 +799,35 @@ create_visualization_dashboard <- function() {
         scale_color_viridis_c(name = "Feasibility\nScore") +
         labs(title = "Conservation Priority vs. Uncertainty",
              subtitle = "Trade-off between priority and confidence in results",
-             x = "Overall Uncertainty", y = "Conservation Priority") +
-        theme_minimal()
-      
-      ggsave("priority_vs_uncertainty.png", p3, width = 12, height = 8, dpi = 300)
+             x = "Overall Uncertainty", y = "Conservation Priority")
+
+      ggsave(file.path(fig_dir, "priority_vs_uncertainty.png"), p3, width = 12, height = 8, dpi = 300)
     }
   }
   
   # Plot 4: Species interaction network
-  if(!is.null(network_analysis)) {
-    
-    # Prepare network for visualization
-    net_df <- ggnetwork(network_analysis$network, layout = "fruchtermanreingold")
-    
-    # Add conservation priority to nodes
-    net_df$conservation_priority <- 
-      conservation_priorities$priority_average[match(net_df$name, conservation_priorities$Species)]
-    
-    p4 <- ggplot(net_df, aes(x = x, y = y, xend = xend, yend = yend)) +
-      geom_edges(alpha = 0.3, color = "gray50") +
-      geom_nodes(aes(size = conservation_priority, color = conservation_priority), alpha = 0.8) +
-      geom_nodetext(aes(label = name), size = 3, repel = TRUE) +
-      scale_size_continuous(name = "Conservation\nPriority", range = c(3, 10)) +
-      scale_color_viridis_c(name = "Conservation\nPriority") +
-      labs(title = "Species Interaction Network",
-           subtitle = "Node size and color represent conservation priority") +
-      theme_blank() +
-      theme(legend.position = "bottom")
-    
-    ggsave("species_interaction_network.png", p4, width = 14, height = 12, dpi = 300)
-  }
+  tryCatch({
+    if(!is.null(network_analysis)) {
+      net_df <- ggnetwork(network_analysis$network, layout = "fruchtermanreingold")
+      net_df$conservation_priority <-
+        conservation_priorities$priority_average[match(net_df$name, conservation_priorities$Species)]
+
+      p4 <- ggplot(net_df, aes(x = x, y = y, xend = xend, yend = yend)) +
+        geom_edges(alpha = 0.3, color = "gray50") +
+        geom_nodes(aes(size = conservation_priority, color = conservation_priority), alpha = 0.8) +
+        geom_nodetext(aes(label = name), size = 3, repel = TRUE) +
+        scale_size_continuous(name = "Conservation\nPriority", range = c(3, 10)) +
+        scale_color_viridis_c(name = "Conservation\nPriority") +
+        labs(title = "Species Interaction Network",
+             subtitle = "Node size and color represent conservation priority") +
+        theme_blank() +
+        theme(legend.position = "bottom")
+
+      ggsave(file.path(fig_dir, "species_interaction_network.png"), p4, width = 14, height = 12, dpi = 300)
+    }
+  }, error = function(e) {
+    cat("⚠ Network plot skipped:", e$message, "\n")
+  })
   
   # Plot 5: Spatial conservation priorities
   if(!is.null(spatial_priorities)) {
@@ -803,10 +839,9 @@ create_visualization_dashboard <- function() {
       labs(title = "Spatial Conservation Priorities",
            subtitle = "Site-level conservation priority based on species assemblages",
            x = "Longitude", y = "Latitude") +
-      theme_minimal() +
       coord_fixed(ratio = 1)
-    
-    ggsave("spatial_conservation_priorities.png", p5, width = 12, height = 10, dpi = 300)
+
+    ggsave(file.path(fig_dir, "spatial_conservation_priorities.png"), p5, width = 12, height = 10, dpi = 300)
   }
   
   cat("Visualization dashboard created\n")
@@ -904,7 +939,7 @@ create_synthesis_report <- function() {
 synthesis_report <- create_synthesis_report()
 
 # Export synthesis results
-write_csv(synthesis_report$summary_table, "synthesis_summary_table.csv")
+write_csv(synthesis_report$summary_table, file.path(tbl_dir, "synthesis_summary_table.csv"))
 
 # Create final recommendations
 create_conservation_recommendations <- function() {
@@ -962,7 +997,7 @@ writeLines(
     "POLICY RECOMMENDATIONS:", 
     paste("-", conservation_recommendations$policy_recommendations)
   ),
-  "conservation_recommendations.txt"
+  file.path(tbl_dir, "conservation_recommendations.txt")
 )
 
 # ================================================================================
