@@ -57,6 +57,16 @@ stages:
   community_ecology:
     scripts:
       - 19_community_ecology.R
+  spatial_disturbance:
+    scripts:
+      - 20_spatial_disturbance.R
+  temporal_behaviour:
+    scripts:
+      - 21_temporal_behaviour.R
+  community_structure:
+    scripts:
+      - 22_community_structure.R
+
 
 # Optional manual tools — NOT pipeline stages; run interactively when needed:
 #   15_extract_external_covariates.R  — extract raster covariates for stations (manual)

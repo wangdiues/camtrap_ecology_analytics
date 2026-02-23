@@ -1,7 +1,7 @@
 ct_stage_map <- function() {
   c(
     clean_validate = "stage_clean_validate",
-    covariates     = "stage_covariates",
+    covariates = "stage_covariates",
     phase2 = "stage_phase2",
     phase3 = "stage_phase3",
     phase4 = "stage_phase4",
@@ -11,8 +11,11 @@ ct_stage_map <- function() {
     tiger_human = "stage_tiger_human",
     extensions = "stage_extensions",
     bayesian = "stage_bayesian",
-    operational        = "stage_operational",
-    community_ecology  = "stage_community_ecology"
+    operational = "stage_operational",
+    community_ecology = "stage_community_ecology",
+    spatial_disturbance = "stage_spatial_disturbance",
+    temporal_behaviour = "stage_temporal_behaviour",
+    community_structure = "stage_community_structure"
   )
 }
 

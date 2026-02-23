@@ -20,21 +20,26 @@ special_runners <- c("build_records", "clean_validate", "covariates")
 # Explicit dependency graph: each stage lists the target names it depends on.
 # Stages that can run in parallel share the same upstream target(s).
 stage_deps <- list(
-  build_records  = character(0),
+  build_records = character(0),
   clean_validate = "stage_build_records",
-  covariates     = "stage_clean_validate",
-  phase2         = "stage_clean_validate",
-  phase3         = "stage_clean_validate",
-  phase4         = "stage_phase3",
-  phase5         = c("stage_phase4", "stage_covariates"),
-  behaviormap    = "stage_clean_validate",
-  tiger_prey     = "stage_clean_validate",
-  tiger_human    = "stage_clean_validate",
-  bayesian       = "stage_phase3",
-  extensions     = "stage_phase5",
-  operational       = c("stage_extensions", "stage_bayesian",
-                        "stage_behaviormap", "stage_tiger_prey", "stage_tiger_human"),
-  community_ecology = "stage_clean_validate"
+  covariates = "stage_clean_validate",
+  phase2 = "stage_clean_validate",
+  phase3 = "stage_clean_validate",
+  phase4 = "stage_phase3",
+  phase5 = c("stage_phase4", "stage_covariates"),
+  behaviormap = "stage_clean_validate",
+  tiger_prey = "stage_clean_validate",
+  tiger_human = "stage_clean_validate",
+  bayesian = "stage_phase3",
+  extensions = "stage_phase5",
+  operational = c(
+    "stage_extensions", "stage_bayesian",
+    "stage_behaviormap", "stage_tiger_prey", "stage_tiger_human"
+  ),
+  community_ecology = "stage_clean_validate",
+  spatial_disturbance = "stage_clean_validate",
+  temporal_behaviour = "stage_clean_validate",
+  community_structure = "stage_clean_validate"
 )
 
 make_stage_target <- function(stage_name, upstream_targets = character(0)) {
