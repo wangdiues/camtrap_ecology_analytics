@@ -31,7 +31,7 @@ print(sort(table(rt$YearMonth)))
 
 # Write species list to CSV for review
 write.csv(df_sp,
-  "F:/camtrap_ecology_analytics/02_data/data_context/raw_species_counts.csv",
+  "F:/camtrap_ecology_analytics/02_data/06_data_context/raw_species_counts.csv",
   row.names = FALSE
 )
-cat("\nWrote: 02_data/data_context/raw_species_counts.csv\n")
+cat("\nWrote: 02_data/06_data_context/raw_species_counts.csv\n")

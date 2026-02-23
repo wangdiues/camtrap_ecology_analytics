@@ -23,7 +23,7 @@ RSCRIPT="/c/Program Files/R/R-4.4.0/bin/Rscript.exe"
 "$RSCRIPT" 05_tools/00_permanent/08_build_output_inventory.R     # regenerate output inventory
 "$RSCRIPT" -e "targets::tar_destroy(ask=FALSE)"                  # clear targets cache
 "$RSCRIPT" -e "targets::tar_manifest(script='03_src/03_pipelines/_targets.R')"
-"$RSCRIPT" scripts/verify_determinism.R                          # two-pass checksum verification
+"$RSCRIPT" 05_tools/00_permanent/15_verify_determinism.R         # two-pass checksum verification
 ```
 
 Stages: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`,
@@ -46,11 +46,39 @@ Stages: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`,
 | `05_tools/02_diagnostic/` | Debugging: `check_bad_dates.R`, `fast_eda.R`, etc. |
 | `05_tools/03_workarounds/` | Temporary pipeline bypasses: `run_phase*.R` |
 | `05_tools/04_inspection/` | Interactive result viewers: `show_*.R` |
-| `scripts/verify_determinism.R` | Two-pass md5sum rebuild verification |
+| `05_tools/00_permanent/15_verify_determinism.R` | Two-pass md5sum rebuild verification |
 | `CHANGELOG.md` | Keep-a-Changelog version history |
 | `RELEASE.md` | SemVer guide + Zenodo deposit checklist |
 | `06_docs/archival_plan.md` | Zenodo/FAIR archival workflow |
 | `06_docs/data_availability_statement.md` | Manuscript boilerplate |
+
+## Pipeline Status (as of 2026-02-23, end of session 6)
+
+### Changes applied (session 6 — publication quality audit)
+
+**Figure quality (scripts 09, 10, 11):**
+- Script 11 (`tiger_human`): replaced base-R `png(res=150/200)` with ggplot `ggsave(dpi=300)` for both plots; added global `theme_set(theme_bw(base_size=12))`
+- Script 10 (`tiger_prey`): added global `theme_set()`; updated inline `theme_bw()` to `theme_bw(base_size=12)`
+- Script 09 (`behaviormap`): added global `theme_set()`; saved BEWS map + BEWS bar chart to disk (`behaviormap_bews_map.png`, `behaviormap_bews_scores.png`) — previously only printed to console
+- Script 04 (`circular`): `res=200` → `res=300`, dimensions `1200×1200` → `2400×2400` px (maintains 8×8 in at 300 dpi)
+
+**Naming / organisation:**
+- `02_data/data_audit/` → `02_data/05_data_audit/` (numbered prefix)
+- `02_data/data_context/` → `02_data/06_data_context/` (numbered prefix)
+- `05_data_audit/run_audit.py` default output updated to `06_data_context/`; `utils.py` exclusion list updated
+- 6 unnumbered files in `05_tools/00_permanent/` given prefixes: `09_`–`14_`
+- `scripts/verify_determinism.R` → `05_tools/00_permanent/15_verify_determinism.R`
+- `scripts/build_image_manifest.R` → `05_tools/00_permanent/16_build_image_manifest.R`
+- `scripts/update_species_lookup_normalized.R` → `05_tools/00_permanent/17_update_species_lookup_normalized.R`
+- `scripts/` directory removed (now empty)
+- `06_docs/changelog.md` removed (duplicate of root `CHANGELOG.md`)
+- All references updated: `CLAUDE.md`, `CHANGELOG.md`, `README.md`, `Makefile`, `06_docs/runbook.md`, `04_tests/`
+
+**Data alignment:**
+- `02_data/02_interim/species_lookup.csv`: 9 duplicate `raw_name` rows removed (246 → 237 rows); zero duplicates confirmed
+- `01_config/config.yml`: comment added for optional scripts 15/16 (not pipeline stages)
+
+**Tests:** 29/29 passing. Repo validation: `[OK]`.
 
 ## Pipeline Status (as of 2026-02-23, end of session 5)
 
@@ -85,7 +113,7 @@ Stages: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`,
 
 **FAIR data completeness (G: 9→10):**
 - `07_reports/raw_image_manifest.csv`: 400,726 images × 149 stations catalogued
-- `scripts/build_image_manifest.R` + `scripts/update_species_lookup_normalized.R` added
+- `05_tools/00_permanent/16_build_image_manifest.R` + `05_tools/00_permanent/17_update_species_lookup_normalized.R` added
 - `02_data/02_interim/species_lookup.csv` updated with normalized dir name mapping
 - `.github/workflows/docker.yml`: Docker build CI on Dockerfile/renv.lock changes
 
@@ -107,7 +135,7 @@ Stages: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`,
 - `CHANGELOG.md` — Keep-a-Changelog with [Unreleased] + [0.1.0] entries
 - `RELEASE.md` — SemVer guide, release checklist, Zenodo deposit steps
 - `06_docs/archival_plan.md` + `06_docs/data_availability_statement.md`
-- `scripts/verify_determinism.R` — md5sum two-pass pipeline rebuild verification
+- `05_tools/00_permanent/15_verify_determinism.R` — md5sum two-pass pipeline rebuild verification
 - `05_tools/00_permanent/06_rename_raw_dirs.ps1` — naming governance (user runs manually)
 - `05_tools/00_permanent/07_migrate_to_geopackage.R` — shapefile → GeoPackage (user runs manually)
 - `05_tools/00_permanent/08_build_output_inventory.R` — output inventory automation

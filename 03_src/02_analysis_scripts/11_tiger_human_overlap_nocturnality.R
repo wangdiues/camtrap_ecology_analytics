@@ -13,6 +13,13 @@ library(sf)
 
 set.seed(42)  # reproducibility: overlap bootstrap CI estimation
 
+# Global publication theme (300 DPI outputs via ggsave)
+theme_set(
+  theme_bw(base_size = 12) +
+    theme(panel.grid.minor = element_blank(),
+          strip.background = element_blank())
+)
+
 output_dir <- file.path(cfg$paths$results_dir, "tiger_human")
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
@@ -151,16 +158,41 @@ write.csv(overlap_results,
           file.path(output_dir, "tiger_human_overlap_results.csv"),
           row.names = FALSE)
 
-# Optional: plot activity curves
-png(file.path(output_dir, "tiger_human_activity_overlap.png"),
-    width = 2000, height = 1000, res = 200)
-overlapPlot(x, y,
-            linecol = c("black", "red"),
-            main = "Daily activity overlap: Tiger vs Human-use")
-legend("topright",
-       legend = c("Tiger", "Human-use"),
-       col = c("black", "red"), lwd = 2, bty = "n")
-dev.off()
+# Activity overlap plot — ggplot at 300 DPI
+xgrid     <- seq(0, 2 * pi, length.out = 512)
+bw_tiger  <- getBandWidth(x)
+bw_human  <- getBandWidth(y)
+kd_tiger  <- densityFit(x, xgrid, bw_tiger)
+kd_human  <- densityFit(y, xgrid, bw_human)
+
+hours <- xgrid / (2 * pi) * 24
+
+df_kd <- tibble(
+  hour     = rep(hours, 2),
+  density  = c(kd_tiger, kd_human),
+  Category = rep(c("Tiger", "Human-use"), each = 512)
+)
+df_ribbon <- tibble(
+  hour = hours,
+  ymax = pmin(kd_tiger, kd_human)
+)
+
+p_overlap <- ggplot() +
+  geom_ribbon(data = df_ribbon,
+              aes(x = hour, ymin = 0, ymax = ymax),
+              fill = "grey70", alpha = 0.6) +
+  geom_line(data = df_kd,
+            aes(x = hour, y = density, colour = Category), linewidth = 1.2) +
+  scale_colour_manual(values = c("Tiger" = "black", "Human-use" = "#c0392b")) +
+  scale_x_continuous(breaks = seq(0, 24, 4), limits = c(0, 24),
+                     labels = paste0(seq(0, 24, 4), "h")) +
+  labs(x = "Hour of day", y = "Activity density",
+       title = "Daily activity overlap: Tiger vs Human-use",
+       colour = NULL) +
+  theme(legend.position = "top")
+
+ggsave(file.path(output_dir, "tiger_human_activity_overlap.png"),
+       p_overlap, width = 8, height = 5, dpi = 300)
 
 ################################################################################
 # 6. NOCTURNALITY INDEX PER STATION -------------------------------------------
@@ -246,15 +278,19 @@ stations_sf <- st_as_sf(noct_station,
                         coords = c("lon", "lat"),
                         crs = 4326)
 
-# Optional simple plot in R
-png(file.path(output_dir, "nocturnality_vs_human_rate.png"),
-    width = 800, height = 600, res = 150)
-plot(noct_station$human_rate, noct_station$nocturnality_raw,
-     xlab = "Human-use rate (events per 100 trap-days)",
-     ylab = "Tiger nocturnality (raw proportion)",
-     main = "Tiger nocturnality vs human disturbance")
-abline(lm(nocturnality_raw ~ human_rate, data = noct_station), col = "red", lwd = 2)
-dev.off()
+# Nocturnality vs human-use scatter — ggplot at 300 DPI
+p_noct <- ggplot(noct_station,
+                 aes(x = human_rate, y = nocturnality_raw)) +
+  geom_point(colour = "steelblue", size = 3, alpha = 0.8) +
+  geom_smooth(method = "lm", se = TRUE,
+              colour = "#c0392b", fill = "#c0392b", alpha = 0.15) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(x = "Human-use rate (events per 100 trap-days)",
+       y = "Tiger nocturnality (raw proportion)",
+       title = "Tiger nocturnality vs human disturbance")
+
+ggsave(file.path(output_dir, "nocturnality_vs_human_rate.png"),
+       p_noct, width = 7, height = 5, dpi = 300)
 
 ################################################################################
 # END OF SCRIPT 3

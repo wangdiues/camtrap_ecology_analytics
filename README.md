@@ -84,13 +84,13 @@ python 03_src/02_analysis_scripts/16_extract_gee_covariates.py ^
 6. Finalize lockfile after dependency resolution:
 
 ```powershell
-Rscript 05_tools/00_permanent/finalize_lockfile.R
+Rscript 05_tools/00_permanent/12_finalize_lockfile.R
 ```
 
 7. Verify deterministic rebuild (optional; requires ~2× pipeline runtime):
 
 ```powershell
-Rscript scripts/verify_determinism.R
+Rscript 05_tools/00_permanent/15_verify_determinism.R
 ```
 
 Supported stage names: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`, `behaviormap`, `tiger_prey`, `tiger_human`, `extensions`, `bayesian`, `operational`.

@@ -289,7 +289,7 @@ create_circular_plot <- function(circular_result) {
   # Save as PNG with improved resolution for publication
   png(file.path(fig_dir,
                 paste0("circular_activity_", tolower(gsub("\\.", "", gsub(" ", "_", species_name))), ".png")),
-      width = 1200, height = 1200, res = 200)
+      width = 2400, height = 2400, res = 300)
 
   par(mar = c(2, 2, 3, 2))
   plot(activity_times,

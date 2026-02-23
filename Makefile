@@ -38,7 +38,7 @@ gpkg:
 ## Verify deterministic rebuild (runs pipeline twice, compares checksums)
 ## WARNING: takes 2× pipeline runtime and requires workers=1 in _targets.R
 determinism:
-	$(RSCRIPT) scripts/verify_determinism.R
+	$(RSCRIPT) 05_tools/00_permanent/15_verify_determinism.R
 
 ## Snapshot current packages into renv.lock
 snapshot:
@@ -46,7 +46,7 @@ snapshot:
 
 ## Finalize lockfile after dependency changes
 lockfile:
-	$(RSCRIPT) 05_tools/00_permanent/finalize_lockfile.R
+	$(RSCRIPT) 05_tools/00_permanent/12_finalize_lockfile.R
 
 ## Clear the targets cache
 clean-cache:

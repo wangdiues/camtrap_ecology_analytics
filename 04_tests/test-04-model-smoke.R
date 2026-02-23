@@ -103,7 +103,7 @@ test_that("species lookup covers all normalized directory names", {
 
 test_that("raw image manifest exists and is non-empty", {
   manifest_path <- "07_reports/raw_image_manifest.csv"
-  skip_if_not(file.exists(manifest_path), "Manifest not built — run scripts/build_image_manifest.R")
+  skip_if_not(file.exists(manifest_path), "Manifest not built — run 05_tools/00_permanent/16_build_image_manifest.R")
   m <- read.csv(manifest_path, stringsAsFactors = FALSE)
   expect_gt(nrow(m), 0)
   expect_true(all(c("station", "species_subdir", "image_count") %in% names(m)))

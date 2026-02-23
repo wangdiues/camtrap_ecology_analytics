@@ -23,6 +23,13 @@ library(terra)
 library(igraph)
 library(spatstat.geom)
 
+# Global publication theme (300 DPI outputs via ggsave)
+theme_set(
+  theme_bw(base_size = 12) +
+    theme(panel.grid.minor = element_blank(),
+          strip.background = element_blank())
+)
+
 # ==========================================================
 # 1. CONFIG: EDIT THIS SECTION
 # ==========================================================
@@ -548,7 +555,34 @@ bews_plot <- ggplot() +
   theme_minimal() +
   labs(color = "BEWS", title = "BehaviorMap Early-Warning Score by Station")
 
-print(bews_plot)
+ggsave(file.path(cfg$paths$results_dir, "behaviormap", "behaviormap_bews_map.png"),
+       bews_plot, width = 8, height = 6, dpi = 300)
+
+# BEWS score bar chart: one bar per station, coloured by alert level
+bews_bar <- metrics_station %>%
+  filter(!is.na(BEWS)) %>%
+  mutate(
+    alert_level = case_when(
+      BEWS >= 1  ~ "High",
+      BEWS >= 0  ~ "Medium",
+      TRUE       ~ "Low"
+    ),
+    alert_level = factor(alert_level, levels = c("Low", "Medium", "High"))
+  ) %>%
+  ggplot(aes(x = reorder(station, BEWS), y = BEWS, fill = alert_level)) +
+  geom_col() +
+  coord_flip() +
+  scale_fill_manual(
+    values = c("Low" = "#2ecc71", "Medium" = "#f39c12", "High" = "#e74c3c")
+  ) +
+  labs(
+    title = "BehaviorMap Early-Warning Scores by Station",
+    x = "Station", y = "BEWS Score", fill = "Alert Level"
+  ) +
+  theme(axis.text.y = element_text(size = 7))
+
+ggsave(file.path(cfg$paths$results_dir, "behaviormap", "behaviormap_bews_scores.png"),
+       bews_bar, width = 10, height = 14, dpi = 300)
 
 ############################################################
 # END OF SCRIPT

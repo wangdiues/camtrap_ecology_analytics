@@ -7,14 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (session 6 — 2026-02-23, publication quality audit)
+- Scripts 09, 10, 11: global `theme_set(theme_bw(base_size=12))` added for publication-standard plots
+- Script 11 (`tiger_human`): `overlapPlot` (base-R, res=200) replaced with ggplot KDE ribbon plot at 300 DPI; scatter (base-R, res=150) replaced with ggplot + lm smooth at 300 DPI
+- Script 04 (`circular`): `png(res=200)` → `png(res=300)`, dimensions 1200×1200 → 2400×2400 px
+- Script 09 (`behaviormap`): BEWS map + BEWS bar chart now saved to disk (`behaviormap_bews_map.png`, `behaviormap_bews_scores.png`)
+- `02_data/data_audit/` → `02_data/05_data_audit/` and `02_data/data_context/` → `02_data/06_data_context/` (numbered prefixes)
+- 6 unnumbered `05_tools/00_permanent/` files given prefixes `09_`–`14_`; `scripts/` directory contents moved to `05_tools/00_permanent/15_`–`17_`; `scripts/` directory removed
+- `06_docs/changelog.md` removed (duplicate of root `CHANGELOG.md`)
+
+### Fixed (session 6)
+- `02_data/02_interim/species_lookup.csv`: 9 duplicate `raw_name` rows removed (246 → 237 unique entries)
+- `05_data_audit/run_audit.py`: default output dir updated to `06_data_context/`; `utils.py` SKIP_DIRS updated to new dir names
+- `01_config/config.yml`: comment added documenting optional tools 15/16 (not pipeline stages)
+- All path references in `CLAUDE.md`, `README.md`, `Makefile`, `06_docs/runbook.md`, `CHANGELOG.md`, `04_tests/` updated for renamed files
+
 ### Added (session 5 — 2026-02-23, 10/10 completion)
 - Raw image directory renaming executed: 1,876 renames across 149 stations (spaces→underscores, case normalisation, typo fixes: Crap eating→crab_eating, Procupine→porcupine, Veichle→vehicle; run-on names: Kukulungleft→Kukulung_Left, Rabangbase→Rabang_Base; double-underscore PWS_028__ fixed)
 - GeoPackage migration executed: all 8 shapefiles written to `02_data/01_external/spatial_data.gpkg` (643k+ features; fid column conflict resolved)
 - `init_pipeline_logging()` now called from `run_all.R` and `run_stage.R` entry points (was defined but never invoked)
 - `Makefile` with targets for pipeline, test, validate, inventory, gpkg, determinism, Docker, snapshot
 - `.editorconfig` enhanced with per-filetype indentation rules and `trim_trailing_whitespace`
-- `scripts/build_image_manifest.R` — 400,726 images across 149 stations catalogued to `07_reports/raw_image_manifest.csv`
-- `scripts/update_species_lookup_normalized.R` — adds normalized directory name entries to species_lookup.csv for future camtrapR re-runs
+- `05_tools/00_permanent/16_build_image_manifest.R` — 400,726 images across 149 stations catalogued to `07_reports/raw_image_manifest.csv`
+- `05_tools/00_permanent/17_update_species_lookup_normalized.R` — adds normalized directory name entries to species_lookup.csv for future camtrapR re-runs
 - `02_data/01_external/spatial_data.gpkg` — consolidated GeoPackage (8 layers)
 - `07_reports/raw_image_manifest.csv` — full image inventory
 - `.github/workflows/docker.yml` — Docker build CI triggered on Dockerfile/renv.lock changes
@@ -32,7 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `.dockerignore`, `docker-compose.yml`
 - `CHANGELOG.md`, `RELEASE.md`, `CITATION.cff` enhancements
 - `06_docs/archival_plan.md`, `06_docs/data_availability_statement.md`
-- `scripts/verify_determinism.R`
+- `05_tools/00_permanent/15_verify_determinism.R`
 - `05_tools/00_permanent/06_rename_raw_dirs.ps1`
 - `05_tools/00_permanent/07_migrate_to_geopackage.R`
 - `05_tools/00_permanent/08_build_output_inventory.R`
@@ -43,7 +58,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Dockerfile`, `.dockerignore`, `docker-compose.yml` for fully reproducible containerised runs
 - `CHANGELOG.md`, `RELEASE.md`, `CITATION.cff` enhancements for FAIR archival
 - `06_docs/archival_plan.md` and `06_docs/data_availability_statement.md`
-- `scripts/verify_determinism.R` for end-to-end rebuild checksum verification
+- `05_tools/00_permanent/15_verify_determinism.R` for end-to-end rebuild checksum verification
 - `05_tools/00_permanent/06_rename_raw_dirs.ps1` — idempotent naming governance script for raw image dirs
 - `05_tools/00_permanent/07_migrate_to_geopackage.R` — shapefile → GeoPackage migration tool
 - `05_tools/00_permanent/08_build_output_inventory.R` — automated output inventory generator
@@ -54,7 +69,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - `.github/workflows/ci.yml`: broken paths `05_tools/02_check_lockfile.R` and `05_tools/01_validate_repo.R` corrected to `05_tools/00_permanent/`
-- `README.md`: stale `finalize_lockfile.R` path corrected to `05_tools/00_permanent/finalize_lockfile.R`
+- `README.md`: stale `finalize_lockfile.R` path corrected to `05_tools/00_permanent/12_finalize_lockfile.R`
 - `06_docs/runbook.md`: same lockfile path correction
 
 ---

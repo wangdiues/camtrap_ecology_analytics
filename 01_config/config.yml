@@ -54,3 +54,7 @@ stages:
   operational:
     scripts:
       - 14_operational_analytics.R
+
+# Optional manual tools — NOT pipeline stages; run interactively when needed:
+#   15_extract_external_covariates.R  — extract raster covariates for stations (manual)
+#   16_extract_gee_covariates.py      — Google Earth Engine covariate extraction (manual)

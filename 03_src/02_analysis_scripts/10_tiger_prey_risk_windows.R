@@ -14,6 +14,13 @@ library(patchwork)
 
 set.seed(42)  # reproducibility: overlap bootstrap CI estimation
 
+# Global publication theme (300 DPI outputs via ggsave)
+theme_set(
+  theme_bw(base_size = 12) +
+    theme(panel.grid.minor = element_blank(),
+          strip.background = element_blank())
+)
+
 output_dir <- file.path(cfg$paths$results_dir, "tiger_prey")
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
@@ -169,7 +176,7 @@ p_risk <- ggplot(risk_summary,
        y = "Proportion of tiger→prey sequences",
        fill = "Prey species",
        title = "Risk-window patterns for tiger–prey sequences") +
-  theme_bw() +
+  theme_bw(base_size = 12) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
 ggsave(file.path(output_dir, "risk_windows.png"),
