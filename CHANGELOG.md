@@ -16,7 +16,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 6 unnumbered `05_tools/00_permanent/` files given prefixes `09_`–`14_`; `scripts/` directory contents moved to `05_tools/00_permanent/15_`–`17_`; `scripts/` directory removed
 - `06_docs/changelog.md` removed (duplicate of root `CHANGELOG.md`)
 
-### Fixed (session 6)
+### Fixed (session 6 — pipeline execution, 2026-02-23)
+- `06_advanced_community_models.R`: second hardcoded length-8 `species_traits` `data.frame` in `prepare_jsdm_data()` — wrapped all 4 vectors with `head(..., n_sel)`
+- `13_bayesian_workbench.R`: deprecated `dplyr::do()` replaced with `lapply()+bind_rows()` (group keys were silently dropped in dplyr ≥ 1.1, causing `Column 'Species' doesn't exist`)
+- `05_multi_species_occupancy.R`: hardcoded length-8 `species_traits` vectors wrapped with `head(..., n_sel)`
+- `07_spatial_analysis.R`: terra/sdm S4 `select` masks `dplyr::select` in crew worker context — dplyr verbs explicitly rebound after library loads
+- `08_integrated_analysis.R`: `network::margin` masks `ggplot2::margin` — qualified as `ggplot2::margin(8,8,8,8)`; dplyr+tidyr verbs explicitly rebound
+- `pipeline_runtime.R`: `sink(split=TRUE)` crashes in MSYS2/bash Rscript — tryCatch fallback to `split=FALSE` then silent skip
+- GeoPackage covariate reads: `st_zm()` wrapper added to drop XYM/XYZM geometry dimensions (GEOS ≥ 3.12 rejects M-values)
+- All 14 pipeline targets now complete successfully; 29/29 tests passing
+
 - `02_data/02_interim/species_lookup.csv`: 9 duplicate `raw_name` rows removed (246 → 237 unique entries)
 - `05_data_audit/run_audit.py`: default output dir updated to `06_data_context/`; `utils.py` SKIP_DIRS updated to new dir names
 - `01_config/config.yml`: comment added documenting optional tools 15/16 (not pipeline stages)

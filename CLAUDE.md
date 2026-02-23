@@ -80,9 +80,20 @@ Stages: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`,
 
 **Tests:** 29/29 passing. Repo validation: `[OK]`.
 
-## Pipeline Status (as of 2026-02-23, end of session 5)
+### Session 6 pipeline bug fixes (2026-02-23)
 
-### All stages passing (unchanged from session 3)
+Full pipeline `run_all.R` executed; all 14 targets now complete successfully. Bugs fixed:
+
+- **`06_advanced_community_models.R`**: second hardcoded length-8 `species_traits` `data.frame` inside `prepare_jsdm_data()` — wrapped `body_size`, `diet_breadth`, `habitat_generalist`, `activity_time` vectors with `head(..., n_sel)` (same pattern as `create_species_traits()`)
+- **`13_bayesian_workbench.R`**: deprecated `dplyr::do()` (drops group keys in dplyr ≥ 1.1) replaced with `lapply()+bind_rows()` in `posterior_occ` and `sensitivity` blocks
+- **`05_multi_species_occupancy.R`**: hardcoded length-8 `species_traits` vectors wrapped with `head(..., n_sel)`
+- **`07_spatial_analysis.R`**: `terra`/`sdm` S4 `select` generic masks `dplyr::select` in crew worker context — fixed by explicitly rebinding `select/filter/mutate/arrange/summarise/group_by/ungroup/left_join` to dplyr after all library loads
+- **`08_integrated_analysis.R`**: `library(network)` masks `ggplot2::margin` — fixed with `ggplot2::margin(8,8,8,8)` explicit namespace; same dplyr+tidyr rebinding block added
+- **`03_src/01_R/pipeline_runtime.R`**: `sink(split=TRUE)` crashes in MSYS2/bash Rscript — wrapped in `tryCatch` with fallback to `split=FALSE` then silent skip
+
+## Pipeline Status (as of 2026-02-23, end of session 6)
+
+### All stages passing (full pipeline run — session 6)
 
 | Stage | Status | Output |
 |-------|--------|--------|
