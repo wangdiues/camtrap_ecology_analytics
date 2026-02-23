@@ -512,9 +512,12 @@ metrics_station <- metrics_station %>%
     RT90 = RT_summary$RT90[1]
   )
 
-# Scale metrics (z-scores) before combining
+# Scale metrics (z-scores) before combining.
+# Returns 0 for constant vectors (sd=0) — a constant metric contributes zero
+# discriminatory information, so every station is "at the mean" (z=0).
 scale_na <- function(x) {
   if (all(is.na(x))) return(x)
+  if (sd(x, na.rm = TRUE) == 0) return(rep(0, length(x)))
   as.numeric(scale(x))
 }
 
@@ -527,15 +530,21 @@ metrics_station <- metrics_station %>%
     DPG_z  = scale_na(DPG_mean)
   )
 
-# Apply weights (simple weighted sum)
+# Apply weights — weighted mean of non-NA z-scores so stations with sparse data
+# (e.g. no tiger events → PAI_z = NA) still receive a valid BEWS score from the
+# metrics that are available.
 metrics_station <- metrics_station %>%
+  rowwise() %>%
   mutate(
-    BEWS = bews_weights["PAI"]  * PAI_z  +
-           bews_weights["RT50"] * RT50_z +
-           bews_weights["dH"]   * dH_z   +
-           bews_weights["FDI"]  * FDI_z  +
-           bews_weights["DPG"]  * DPG_z
-  )
+    BEWS = {
+      z_vals <- c(PAI = PAI_z, RT50 = RT50_z, dH = dH_z, FDI = FDI_z, DPG = DPG_z)
+      w_vals <- bews_weights[names(z_vals)]
+      ok <- !is.na(z_vals)
+      if (sum(ok) == 0) NA_real_
+      else sum(z_vals[ok] * w_vals[ok]) / sum(w_vals[ok])
+    }
+  ) %>%
+  ungroup()
 
 # ==========================================================
 # 12. EXPORT RESULTS AND QUICK PLOTS
