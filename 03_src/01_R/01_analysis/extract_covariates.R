@@ -61,7 +61,7 @@ ct_extract_min_distance_m <- function(points_sf, gpkg_path, layer, out_name) {
   if (!file.exists(gpkg_path)) {
     return(tibble::tibble(station = character(0), !!out_name := numeric(0)))
   }
-  vec <- sf::st_read(gpkg_path, layer = layer, quiet = TRUE)
+  vec <- sf::st_zm(sf::st_read(gpkg_path, layer = layer, quiet = TRUE))
   pts <- sf::st_transform(points_sf, sf::st_crs(vec))
   d <- sf::st_distance(pts, vec)
   min_d <- apply(as.matrix(d), 1, min, na.rm = TRUE)
@@ -75,7 +75,7 @@ ct_extract_polygon_class <- function(points_sf, gpkg_path, layer, out_name = "lu
   if (!file.exists(gpkg_path)) {
     return(tibble::tibble(station = character(0), !!out_name := character(0)))
   }
-  poly <- sf::st_read(gpkg_path, layer = layer, quiet = TRUE)
+  poly <- sf::st_zm(sf::st_read(gpkg_path, layer = layer, quiet = TRUE))
   pts <- sf::st_transform(points_sf, sf::st_crs(poly))
 
   attrs <- names(poly)[names(poly) != attr(poly, "sf_column")]
@@ -102,7 +102,7 @@ ct_extract_cadastral_flag <- function(points_sf, gpkg_path, layer, out_name = "i
   if (!file.exists(gpkg_path)) {
     return(tibble::tibble(station = character(0), !!out_name := logical(0)))
   }
-  cad <- sf::st_read(gpkg_path, layer = layer, quiet = TRUE)
+  cad <- sf::st_zm(sf::st_read(gpkg_path, layer = layer, quiet = TRUE))
   pts <- sf::st_transform(points_sf, sf::st_crs(cad))
   inside <- lengths(sf::st_intersects(pts, cad)) > 0
   tibble::tibble(station = points_sf$station, !!out_name := inside)
