@@ -32,8 +32,9 @@ stage_deps <- list(
   tiger_human    = "stage_clean_validate",
   bayesian       = "stage_phase3",
   extensions     = "stage_phase5",
-  operational    = c("stage_extensions", "stage_bayesian",
-                     "stage_behaviormap", "stage_tiger_prey", "stage_tiger_human")
+  operational       = c("stage_extensions", "stage_bayesian",
+                        "stage_behaviormap", "stage_tiger_prey", "stage_tiger_human"),
+  community_ecology = "stage_clean_validate"
 )
 
 make_stage_target <- function(stage_name, upstream_targets = character(0)) {

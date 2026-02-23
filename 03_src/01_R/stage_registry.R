@@ -11,7 +11,8 @@ ct_stage_map <- function() {
     tiger_human = "stage_tiger_human",
     extensions = "stage_extensions",
     bayesian = "stage_bayesian",
-    operational = "stage_operational"
+    operational        = "stage_operational",
+    community_ecology  = "stage_community_ecology"
   )
 }
 
