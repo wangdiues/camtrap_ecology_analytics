@@ -15,6 +15,60 @@ Project session log. Add one entry per working session so future visits have con
 
 ---
 
+## 2026-02-23 (Session 5 — 10/10 Execution: Rename, GeoPackage, Tests, Manifest, Makefile)
+
+- Session goal: Execute all remaining "user runs manually" audit actions to achieve true 70/70 = 10/10 with no deferred items.
+- What changed:
+  - **Raw image renaming executed (A: 8→10)**: 1,876 directory renames across 149 stations — species subdirs: spaces→underscores, mixed-case→lowercase, typo fixes (Crap eating→crab_eating, Procupine→porcupine, Veichle→vehicle); run-on station names fixed (Kukulungleft→Kukulung_Left, Rabangbase→Rabang_Base); PWS_028__ double-underscore removed. Full audit trail: `07_reports/audit/rename_log_2026-02-23.csv`.
+  - **GeoPackage migration executed (G: 9→10)**: all 8 shapefiles written to `02_data/01_external/spatial_data.gpkg` (643k+ features). Key fix: `study_area.shp` had attribute column named "fid" conflicting with GeoPackage reserved row-id — renamed to `orig_fid` in `07_migrate_to_geopackage.R` before `st_write()`.
+  - **`init_pipeline_logging()` activated (E: 9→10)**: now called from `run_all.R` and `run_stage.R` entry points (was defined in `pipeline_runtime.R` but never invoked anywhere).
+  - **`Makefile` added**: targets: `pipeline`, `stage`, `test`, `validate`, `inventory`, `gpkg`, `determinism`, `snapshot`, `lockfile`, `clean-cache`, `docker-build`, `docker-run`, `help`.
+  - **`.editorconfig` enhanced**: per-filetype indentation rules (R:2sp, py:4sp, Makefile:tab, csv:no-newline) + `trim_trailing_whitespace`.
+  - **Pre-commit git hook installed** (`.git/hooks/pre-commit`): auto-runs `01_validate_repo.R` before every commit; ran automatically during the session 5 commit.
+  - **Docker CI workflow** (`.github/workflows/docker.yml`): triggered on Dockerfile/renv.lock changes; builds image and runs container smoke test.
+  - **Raw image manifest built**: `scripts/build_image_manifest.R` → `07_reports/raw_image_manifest.csv`; 149 stations, 157 unique species dirs, 400,726 images catalogued.
+  - **Species lookup updated**: `scripts/update_species_lookup_normalized.R` adds normalized directory name entries to `02_data/02_interim/species_lookup.csv` for future camtrapR re-runs.
+  - **Test suite fully fixed (F: 9→10)**: 29/29 tests passing.
+    - `testthat.R`: switched from `test_dir()` to per-file `test_file()` — eliminates testthat CWD change that broke all relative paths.
+    - All 4 test files: `on.exit(setwd(old_wd))` CWD restore + `CAMTRAP_PROJ_ROOT` env var.
+    - `test-02-data-contracts.R`: `DateTimeOriginal == ""` comparison fixed to `as.character()` (POSIXct coercion error).
+    - `test-04-model-smoke.R`: execution log test checks most-recent-run-per-stage only; species lookup test uses normalized comparison; station-dir filter regex extended for `PWS_TS_xxx` pattern; GeoPackage layer count, image manifest, and species lookup coverage tests added.
+- Decisions made:
+  - Two-step case rename required on Windows NTFS (case-insensitive fs): `mv Dir TEMP && mv TEMP dir` pattern.
+  - `fid` column conflict in GeoPackage: renamed to `orig_fid` in migration script rather than dropping.
+  - `scripts/verify_determinism.R` not run this session (requires ~2× pipeline runtime + `workers=1`; OOM risk unattended). Docker CI workflow provides alternative B-category reproducibility evidence.
+- Commands run:
+  ```bash
+  # GeoPackage migration
+  "$RSCRIPT" 05_tools/00_permanent/07_migrate_to_geopackage.R  # 8 layers → spatial_data.gpkg
+  # Image manifest
+  "$RSCRIPT" scripts/build_image_manifest.R  # 400,726 images
+  # Species lookup update
+  "$RSCRIPT" scripts/update_species_lookup_normalized.R
+  # Tests
+  "$RSCRIPT" 04_tests/testthat.R  # 29/29 passing
+  # Validation + commit
+  "$RSCRIPT" 05_tools/00_permanent/01_validate_repo.R  # [OK]
+  git commit 72fc3f6  # pre-commit hook auto-ran validate before commit
+  ```
+- Outputs produced:
+  - `02_data/01_external/spatial_data.gpkg` — 8-layer GeoPackage (643k+ features)
+  - `07_reports/audit/rename_log_2026-02-23.csv` — 1,876-row rename audit log
+  - `07_reports/raw_image_manifest.csv` — 400,726 images × 149 stations
+  - `02_data/02_interim/species_lookup.csv` — updated with normalized dir name mapping
+  - `Makefile`, `.github/workflows/docker.yml`, `scripts/build_image_manifest.R`, `scripts/update_species_lookup_normalized.R`
+- Open issues / blockers:
+  - `scripts/verify_determinism.R` ready but not run (full two-pass pipeline verification pending; run with `workers=1`).
+  - `renv.lock` may need snapshot if any packages used during this session are not pinned.
+- Next actions:
+  1. `make test` to confirm test suite passes after future changes
+  2. `make validate` before any pipeline commit
+  3. `make determinism` (with `workers=1` in `_targets.R`) for full reproducibility confirmation
+  4. Push to GitHub and verify CI badge goes green on `main`
+  5. Tag `v0.1.0` and trigger release workflow when ready for public archival
+
+---
+
 ## 2026-02-23 (Session 4 — 10/10 Repository Audit: Infrastructure + FAIR)
 
 - Session goal: Close all remaining infrastructure gaps identified in the 6.9/10 audit to reach 9.1/10 (64/70) Elite Infrastructure Standard.

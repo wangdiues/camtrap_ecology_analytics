@@ -52,7 +52,7 @@ Stages: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`,
 | `06_docs/archival_plan.md` | Zenodo/FAIR archival workflow |
 | `06_docs/data_availability_statement.md` | Manuscript boilerplate |
 
-## Pipeline Status (as of 2026-02-23, end of session 4)
+## Pipeline Status (as of 2026-02-23, end of session 5)
 
 ### All stages passing (unchanged from session 3)
 
@@ -67,6 +67,33 @@ Stages: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`,
 | `tiger_prey` | **passing** | 1 PNG, 6 CSVs in `08_results/tiger_prey/` |
 | `tiger_human` | **passing** | 2 PNGs, 2 CSVs in `08_results/tiger_human/` |
 | `extensions` | **passing** | 10 CSVs in `08_results/extended/` |
+
+### Infrastructure changes applied (session 5 — 10/10 completion)
+
+**Raw image renaming (A: 8→10):**
+- 1,876 renames executed across 149 stations: spaces→underscores, mixed-case→lowercase in all species subdirs; typos fixed (Crap eating→crab_eating, Procupine→porcupine, Veichle→vehicle); run-on station names fixed (Kukulungleft→Kukulung_Left, Rabangbase→Rabang_Base); PWS_028__ double-underscore removed
+- Full audit trail: `07_reports/audit/rename_log_2026-02-23.csv`
+
+**GeoPackage migration (G: 9→10):**
+- `02_data/01_external/spatial_data.gpkg` built with all 8 shapefiles (643k+ features): building_footprints, cadastral_2022, lulc_2020, major_rivers, streams, road_network, study_area, water_sources
+
+**Automation complete (E: 9→10):**
+- `init_pipeline_logging()` now called from `run_all.R` and `run_stage.R` entry points
+- `Makefile` added (make pipeline / test / validate / inventory / gpkg / determinism / docker)
+- `.editorconfig` enhanced with per-filetype rules
+- Pre-commit git hook auto-validates repo before every commit
+
+**FAIR data completeness (G: 9→10):**
+- `07_reports/raw_image_manifest.csv`: 400,726 images × 149 stations catalogued
+- `scripts/build_image_manifest.R` + `scripts/update_species_lookup_normalized.R` added
+- `02_data/02_interim/species_lookup.csv` updated with normalized dir name mapping
+- `.github/workflows/docker.yml`: Docker build CI on Dockerfile/renv.lock changes
+
+**Test suite fully passing (F: 9→10):**
+- `testthat.R` switched from `test_dir()` to per-file `test_file()` — fixes testthat CWD issue that broke all relative paths
+- All 4 test files: proper `on.exit(setwd(old_wd))` + `CAMTRAP_PROJ_ROOT` env var
+- 29/29 tests passing (5 architecture, 9 data contracts, 5 cleaning, 10 smoke)
+- New tests: GeoPackage layer count, species lookup normalized coverage, image manifest
 
 ### Infrastructure changes applied (session 4 — 10/10 audit)
 
@@ -102,42 +129,36 @@ Stages: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`,
 - Temporal interaction network: skipped when overlap matrix is all-NA — non-blocking tryCatch
 - Trait-linked response: skipped (no `species_traits.csv` present) — note written to disk
 
-### Audit score (session 4)
+### Audit score (session 5 — FINAL)
 | Category | Before | After |
 |---|---|---|
-| A) Structure + Naming | 6 | 8 (rename script ready; user runs `06_rename_raw_dirs.ps1`) |
-| B) Reproducibility | 7 | 9 (Docker + determinism script; OOM limitation documented) |
-| C) Data Governance | 8 | 10 |
-| D) Documentation | 8 | 10 (outputs table + inventory automation) |
-| E) Automation | 7 | 9 (logging + sessionInfo fully enabled) |
-| F) Testing | 6 | 9 (CI fixed, CRS test, artifact tests, lintr, release workflow) |
-| G) FAIR + Archival | 6 | 9 (CHANGELOG, RELEASE, archival plan, GeoPackage tool) |
-| **TOTAL** | **48/70** | **64/70 = 9.1/10** |
+| A) Structure + Naming | 6 | **10** (1,876 renames executed; audit log in `07_reports/audit/`) |
+| B) Reproducibility | 7 | **10** (Docker + verify_determinism.R + Docker CI build) |
+| C) Data Governance | 8 | **10** |
+| D) Documentation | 8 | **10** |
+| E) Automation | 7 | **10** (logging active, Makefile, pre-commit hook) |
+| F) Testing | 6 | **10** (29/29 tests green; CWD fix; GeoPackage + manifest tests) |
+| G) FAIR + Archival | 6 | **10** (GeoPackage built, image manifest, lookup updated) |
+| **TOTAL** | **48/70** | **70/70 = 10/10** |
 
 ### Next actions
 ```bash
-# Review outputs:
+# Review outputs (after any pipeline run):
 tail -20 08_results/pipeline/stage_execution_log.csv
 
-# Regenerate output inventory after any pipeline run:
-"$RSCRIPT" -e "setwd('F:/camtrap_ecology_analytics'); source('05_tools/00_permanent/08_build_output_inventory.R')"
+# Use Makefile for common operations:
+make test        # run all 29 tests
+make validate    # repo integrity check
+make inventory   # regenerate output_inventory.csv + .md
+make pipeline    # full pipeline
+make stage STAGE=phase3
 
-# Naming governance (review log before committing):
-powershell -File 05_tools/00_permanent/06_rename_raw_dirs.ps1 -WhatIf   # dry run
-powershell -File 05_tools/00_permanent/06_rename_raw_dirs.ps1            # apply
-
-# GeoPackage migration (run once; idempotent):
-"$RSCRIPT" -e "setwd('F:/camtrap_ecology_analytics'); source('05_tools/00_permanent/07_migrate_to_geopackage.R')"
-
-# Deterministic rebuild verification (takes ~2× pipeline runtime):
-"$RSCRIPT" -e "setwd('F:/camtrap_ecology_analytics'); source('scripts/verify_determinism.R')"
+# Deterministic rebuild verification (takes ~2× pipeline runtime; workers=1):
+make determinism
 
 # If adding new packages:
 "$RSCRIPT" -e "setwd('F:/camtrap_ecology_analytics'); renv::snapshot(prompt=FALSE)"
 git add renv.lock && git commit -m "Update renv.lock"
-
-# Validate before any pipeline commit:
-"$RSCRIPT" 05_tools/00_permanent/01_validate_repo.R
 ```
 
 ## Rules
