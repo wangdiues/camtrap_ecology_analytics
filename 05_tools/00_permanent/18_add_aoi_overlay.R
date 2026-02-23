@@ -25,6 +25,7 @@ suppressPackageStartupMessages({
   library(ggplot2)
   library(readr)
   library(viridis)
+  library(patchwork)
 })
 
 # Guard against namespace masking from terra / sp
@@ -296,36 +297,73 @@ disturb_r <- make_rast_e()
 terra::values(disturb_r) <- pmax(0, 50 - (ev - min(ev, na.rm = TRUE)) / 100)
 names(disturb_r) <- "Human Disturbance"
 
-env_stack <- c(elev_r, temp_r, water_r, forest_r, disturb_r)
+# Station points (small, white) to show sampling coverage on each panel
+station_pts <- dat |>
+  distinct(longitude, latitude) |>
+  sf::st_as_sf(coords = c("longitude", "latitude"), crs = 4326)
 
-# Convert to tidy long data.frame for ggplot2
-layer_levels <- c("Elevation", "Temperature", "Water Distance",
-                  "Forest Cover", "Human Disturbance")
+# Per-layer metadata: raster object, display name, unit label, viridis palette
+env_layers_meta <- list(
+  list(r = elev_r,    title = "Elevation",
+       fill_lab = "Elevation\n(proxy, \u00d7100 m)", pal = "viridis"),
+  list(r = temp_r,    title = "Temperature",
+       fill_lab = "Temp\n(proxy, \u00b0C)",           pal = "inferno"),
+  list(r = water_r,   title = "Distance to Water",
+       fill_lab = "Water dist.\n(proxy, km)",          pal = "plasma"),
+  list(r = forest_r,  title = "Forest Cover",
+       fill_lab = "Forest cover\n(proxy, %)",          pal = "mako"),
+  list(r = disturb_r, title = "Human Disturbance",
+       fill_lab = "Disturbance\n(proxy index)",        pal = "rocket")
+)
 
-env_df <- as.data.frame(env_stack, xy = TRUE) |>
-  pivot_longer(cols = -c(x, y), names_to = "layer", values_to = "value") |>
-  mutate(layer = factor(layer, levels = layer_levels))
+# Build one ggplot per layer; each gets its own independent colour scale
+env_panel <- function(meta) {
+  df <- as.data.frame(meta$r, xy = TRUE)
+  colnames(df)[3] <- "value"
+  ggplot(df, aes(x = x, y = y, fill = value)) +
+    geom_tile() +
+    geom_sf(data = aoi_wgs84, fill = NA, color = "black",
+            linewidth = 0.9, inherit.aes = FALSE) +
+    geom_sf(data = station_pts, color = "white", size = 0.5,
+            alpha = 0.7, inherit.aes = FALSE) +
+    scale_fill_viridis_c(option = meta$pal, name = meta$fill_lab) +
+    coord_sf(
+      xlim        = c(xmin_e, xmax_e),
+      ylim        = c(ymin_e, ymax_e),
+      default_crs = sf::st_crs(4326),
+      expand      = FALSE
+    ) +
+    labs(title = meta$title, x = NULL, y = NULL) +
+    theme_bw(base_size = 10) +
+    theme(
+      plot.title      = element_text(face = "bold", size = 10),
+      legend.position = "right",
+      legend.key.height = unit(1.2, "cm"),
+      legend.key.width  = unit(0.35, "cm"),
+      legend.title      = element_text(size = 8),
+      panel.background  = element_rect(fill = "aliceblue"),
+      axis.text         = element_text(size = 7)
+    )
+}
 
-p5 <- ggplot(env_df, aes(x = x, y = y, fill = value)) +
-  geom_tile() +   # geom_tile (not geom_raster) works correctly with coord_sf
-  geom_sf(data  = aoi_wgs84, fill = NA, color = "black",
-          linewidth = 1.2, inherit.aes = FALSE) +
-  facet_wrap(~ layer, ncol = 3) +
-  scale_fill_viridis_c(option = "viridis") +
-  coord_sf(
-    xlim        = c(xmin_e, xmax_e),
-    ylim        = c(ymin_e, ymax_e),
-    default_crs = sf::st_crs(4326),
-    expand      = FALSE
-  ) +
-  labs(
-    title = "Environmental Layers (Synthetic Proxies)",
-    x     = "Longitude", y = "Latitude", fill = "Value"
-  ) +
-  theme(strip.text = element_text(face = "bold"))
+panels <- lapply(env_layers_meta, env_panel)
+
+# Assemble 3 + 2 layout; annotate with shared title
+p5 <- (panels[[1]] | panels[[2]] | panels[[3]]) /
+      (panels[[4]] | panels[[5]] | patchwork::plot_spacer()) +
+  patchwork::plot_annotation(
+    title    = "Environmental Layers — South Central Bhutan",
+    subtitle = paste0("Synthetic proxy variables | White dots = ",
+                      nrow(station_pts), " camera trap stations | ",
+                      "AOI boundary = black outline"),
+    theme = theme(
+      plot.title    = element_text(face = "bold", size = 13),
+      plot.subtitle = element_text(size = 9, color = "grey40")
+    )
+  )
 
 ggsave(file.path(out_phase5, "environmental_layers_with_aoi.png"),
-       p5, width = 16, height = 12, dpi = 500)
+       p5, width = 16, height = 11, dpi = 500)
 message("  Saved: environmental_layers_with_aoi.png")
 
 # ==============================================================================
