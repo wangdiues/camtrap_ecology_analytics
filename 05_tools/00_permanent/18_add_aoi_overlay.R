@@ -170,10 +170,19 @@ dat <- read_csv(canonical_f, show_col_types = FALSE) |>
   filter(!is.na(latitude), !is.na(longitude))
 message("  Rows: ", nrow(dat), " | Stations: ", n_distinct(dat$station))
 
+# Wildlife-only view: exclude Human detections from all wildlife figures.
+# Human is retained only in dedicated disturbance analyses (tiger-human scripts).
+HUMAN_SPECIES <- c("Human", "human", "HUMAN")
+dat_wildlife <- dat |> filter(!Species %in% HUMAN_SPECIES)
+n_human <- nrow(dat) - nrow(dat_wildlife)
+message("  Excluded ", n_human, " Human detections from wildlife figures (",
+        n_distinct(dat_wildlife$Species), " wildlife species remain)")
+
 # ── Figure 3: Station spatial distribution ───────────────────────────────────
 message("\n[3/7] spatial_distribution_stations_with_aoi.png")
 
-station_spatial <- dat |>
+# Use wildlife-only data so detection counts & richness exclude Human
+station_spatial <- dat_wildlife |>
   group_by(station, latitude, longitude) |>
   summarise(
     total_detections = n(),
@@ -206,13 +215,13 @@ message("  Saved: spatial_distribution_stations_with_aoi.png")
 # ── Figure 4: Species-specific spatial distributions (top 6) ─────────────────
 message("\n[4/7] species_spatial_distributions_with_aoi.png")
 
-top_species <- dat |>
+top_species <- dat_wildlife |>
   count(Species, sort = TRUE) |>
   slice_head(n = 6) |>
   pull(Species)
-message("  Top 6 species: ", paste(top_species, collapse = ", "))
+message("  Top 6 wildlife species: ", paste(top_species, collapse = ", "))
 
-species_spatial <- dat |>
+species_spatial <- dat_wildlife |>
   filter(Species %in% top_species) |>
   group_by(Species, station, latitude, longitude) |>
   summarise(detections = n(), .groups = "drop")
@@ -247,7 +256,10 @@ message("  Saved: species_spatial_distributions_with_aoi.png")
 # ==============================================================================
 message("\n[5/7] environmental_layers_with_aoi.png")
 
-coords <- dat |> distinct(longitude, latitude)
+# Vectorise AOI for terra masking (reproject to match raster CRS = WGS84)
+aoi_vect <- terra::vect(aoi_wgs84)
+
+coords <- dat_wildlife |> distinct(longitude, latitude)
 ext_buf   <- 0.1
 xmin_e <- min(coords$longitude) - ext_buf
 xmax_e <- max(coords$longitude) + ext_buf
@@ -297,8 +309,16 @@ disturb_r <- make_rast_e()
 terra::values(disturb_r) <- pmax(0, 50 - (ev - min(ev, na.rm = TRUE)) / 100)
 names(disturb_r) <- "Human Disturbance"
 
-# Station points (small, white) to show sampling coverage on each panel
-station_pts <- dat |>
+# ── Mask rasters to AOI polygon (pixels outside AOI become NA = grey) ─────────
+elev_r    <- terra::mask(elev_r,    aoi_vect)
+temp_r    <- terra::mask(temp_r,    aoi_vect)
+water_r   <- terra::mask(water_r,   aoi_vect)
+forest_r  <- terra::mask(forest_r,  aoi_vect)
+disturb_r <- terra::mask(disturb_r, aoi_vect)
+message("  Rasters masked to AOI boundary.")
+
+# Station points — wildlife stations only (coordinates come from dat_wildlife)
+station_pts <- dat_wildlife |>
   distinct(longitude, latitude) |>
   sf::st_as_sf(coords = c("longitude", "latitude"), crs = 4326)
 
@@ -317,6 +337,7 @@ env_layers_meta <- list(
 )
 
 # Build one ggplot per layer; each gets its own independent colour scale
+# Outside-AOI cells are NA (masked) — rendered as grey88
 env_panel <- function(meta) {
   df <- as.data.frame(meta$r, xy = TRUE)
   colnames(df)[3] <- "value"
@@ -324,9 +345,11 @@ env_panel <- function(meta) {
     geom_tile() +
     geom_sf(data = aoi_wgs84, fill = NA, color = "black",
             linewidth = 0.9, inherit.aes = FALSE) +
-    geom_sf(data = station_pts, color = "white", size = 0.5,
-            alpha = 0.7, inherit.aes = FALSE) +
-    scale_fill_viridis_c(option = meta$pal, name = meta$fill_lab) +
+    geom_sf(data = station_pts, color = "white", size = 0.8,
+            shape = 21, stroke = 0.3, fill = "white",
+            alpha = 0.9, inherit.aes = FALSE) +
+    scale_fill_viridis_c(option = meta$pal, name = meta$fill_lab,
+                         na.value = "grey88") +
     coord_sf(
       xlim        = c(xmin_e, xmax_e),
       ylim        = c(ymin_e, ymax_e),
@@ -336,26 +359,27 @@ env_panel <- function(meta) {
     labs(title = meta$title, x = NULL, y = NULL) +
     theme_bw(base_size = 10) +
     theme(
-      plot.title      = element_text(face = "bold", size = 10),
-      legend.position = "right",
+      plot.title        = element_text(face = "bold", size = 10),
+      legend.position   = "right",
       legend.key.height = unit(1.2, "cm"),
       legend.key.width  = unit(0.35, "cm"),
       legend.title      = element_text(size = 8),
-      panel.background  = element_rect(fill = "aliceblue"),
+      panel.background  = element_rect(fill = "grey88"),  # outside-AOI colour
       axis.text         = element_text(size = 7)
     )
 }
 
 panels <- lapply(env_layers_meta, env_panel)
 
-# Assemble 3 + 2 layout; annotate with shared title
+# Assemble 3 + 2 layout; fix row heights to remove excess gap
 p5 <- (panels[[1]] | panels[[2]] | panels[[3]]) /
       (panels[[4]] | panels[[5]] | patchwork::plot_spacer()) +
+  patchwork::plot_layout(heights = c(1, 1)) +
   patchwork::plot_annotation(
-    title    = "Environmental Layers — South Central Bhutan",
+    title    = "Environmental Layers — South Central Bhutan (clipped to AOI)",
     subtitle = paste0("Synthetic proxy variables | White dots = ",
-                      nrow(station_pts), " camera trap stations | ",
-                      "AOI boundary = black outline"),
+                      nrow(station_pts), " wildlife camera trap stations | ",
+                      "Grey = outside study boundary | Human detections excluded"),
     theme = theme(
       plot.title    = element_text(face = "bold", size = 13),
       plot.subtitle = element_text(size = 9, color = "grey40")
@@ -369,24 +393,39 @@ message("  Saved: environmental_layers_with_aoi.png")
 # ==============================================================================
 # FIGURE 6: biodiversity_hotspots_map_with_aoi.png
 # Source data: 08_results/phase5/tables/biodiversity_hotspots_analysis.csv
-# Original   : width=12, height=10, dpi=300
+# Human excluded: species_richness recomputed from dat_wildlife; hotspot_level
+#                 from pre-computed CSV (original classification retained).
 # ==============================================================================
 message("\n[6/7] biodiversity_hotspots_map_with_aoi.png")
 
+# Recompute wildlife-only species richness per station
+richness_wildlife <- dat_wildlife |>
+  group_by(station) |>
+  summarise(
+    wildlife_richness   = n_distinct(Species),
+    wildlife_detections = n(),
+    .groups = "drop"
+  )
+
 hotspot <- read_csv(hotspot_f, show_col_types = FALSE) |>
-  filter(!is.na(longitude), !is.na(latitude))
+  filter(!is.na(longitude), !is.na(latitude)) |>
+  left_join(richness_wildlife, by = "station") |>
+  # Use wildlife richness for size/colour; fall back to original if join fails
+  mutate(
+    plot_richness = coalesce(wildlife_richness, as.integer(species_richness))
+  )
 
 hotspot_sf <- sf::st_as_sf(hotspot, coords = c("longitude", "latitude"), crs = 4326)
 
 p6 <- ggplot() +
   aoi_geom +
   geom_sf(data = hotspot_sf,
-          aes(size = species_richness, color = hotspot_level), alpha = 0.8) +
-  scale_size_continuous(name = "Species\nRichness", range = c(2, 10)) +
+          aes(size = plot_richness, color = hotspot_level), alpha = 0.8) +
+  scale_size_continuous(name = "Wildlife\nRichness\n(excl. Human)", range = c(2, 10)) +
   scale_color_viridis_d(name = "Hotspot\nLevel") +
   labs(
     title    = "Biodiversity Hotspots",
-    subtitle = "Species richness patterns across camera trap sites",
+    subtitle = "Wildlife species richness across camera trap sites (Human excluded)",
     x = "Longitude", y = "Latitude"
   ) +
   map_bg
@@ -398,14 +437,15 @@ message("  Saved: biodiversity_hotspots_map_with_aoi.png")
 # ==============================================================================
 # FIGURE 7: spatial_conservation_priorities_with_aoi.png
 # Source data: 08_results/phase5/tables/spatial_conservation_priorities.csv
-# Original   : width=12, height=10, dpi=300
 # Note       : site_conservation_priority is all-NA in this pipeline run;
-#              falls back to avg_priority for the colour scale.
+#              uses avg_priority. n_species recomputed excluding Human.
 # ==============================================================================
 message("\n[7/7] spatial_conservation_priorities_with_aoi.png")
 
 priorities <- read_csv(priority_f, show_col_types = FALSE) |>
-  filter(!is.na(longitude), !is.na(latitude))
+  filter(!is.na(longitude), !is.na(latitude)) |>
+  left_join(richness_wildlife, by = "station") |>
+  mutate(n_wildlife_species = coalesce(wildlife_richness, as.integer(n_species)))
 
 color_col <- if (sum(!is.na(priorities$site_conservation_priority)) > 0) {
   "site_conservation_priority"
@@ -419,12 +459,12 @@ prio_sf <- sf::st_as_sf(priorities, coords = c("longitude", "latitude"), crs = 4
 p7 <- ggplot() +
   aoi_geom +
   geom_sf(data = prio_sf,
-          aes(size = n_species, color = .data[[color_col]]), alpha = 0.8) +
-  scale_size_continuous(name = "Species\nRichness", range = c(2, 10)) +
+          aes(size = n_wildlife_species, color = .data[[color_col]]), alpha = 0.8) +
+  scale_size_continuous(name = "Wildlife\nRichness\n(excl. Human)", range = c(2, 10)) +
   scale_color_viridis_c(name = "Site Priority\nScore") +
   labs(
     title    = "Spatial Conservation Priorities",
-    subtitle = "Site-level conservation priority based on species assemblages",
+    subtitle = "Site-level conservation priority (Human excluded from richness)",
     x = "Longitude", y = "Latitude"
   ) +
   map_bg
