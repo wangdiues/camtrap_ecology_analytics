@@ -39,10 +39,13 @@ def _month_end(month_start: dt.date) -> dt.date:
 
 
 def _load_study_area(study_area_path: Path) -> ee.Geometry:
-    # GeoPandas handles both SHP and GeoJSON cleanly for local files.
+    # Supports GeoPackage (.gpkg, layer="study_area"), Shapefile, and GeoJSON.
     import geopandas as gpd
 
-    gdf = gpd.read_file(study_area_path)
+    if str(study_area_path).lower().endswith(".gpkg"):
+        gdf = gpd.read_file(study_area_path, layer="study_area")
+    else:
+        gdf = gpd.read_file(study_area_path)
     if gdf.empty:
         raise ValueError(f"Study area file is empty: {study_area_path}")
     gdf = gdf.to_crs(epsg=4326)
@@ -183,7 +186,7 @@ def _landcover_change_summary(annual_lc: pd.DataFrame) -> pd.DataFrame:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Extract GEE covariates for study-area camera stations.")
     parser.add_argument("--stations-csv", default="data/raw/station_metadata/camera_trap_data_cleaned.csv")
-    parser.add_argument("--study-area", default="data/external/study_area/South_Central_Bhutan.shp")
+    parser.add_argument("--study-area", default="02_data/01_external/spatial_data.gpkg")
     parser.add_argument("--outdir", default="data/interim/gee_covariates")
     parser.add_argument("--station-col", default="station")
     parser.add_argument("--lon-col", default="longitude")

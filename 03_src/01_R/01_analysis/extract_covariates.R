@@ -57,11 +57,11 @@ ct_extract_raster <- function(points_sf, raster_path, out_name) {
   )
 }
 
-ct_extract_min_distance_m <- function(points_sf, vector_path, out_name) {
-  if (!file.exists(vector_path)) {
+ct_extract_min_distance_m <- function(points_sf, gpkg_path, layer, out_name) {
+  if (!file.exists(gpkg_path)) {
     return(tibble::tibble(station = character(0), !!out_name := numeric(0)))
   }
-  vec <- sf::st_read(vector_path, quiet = TRUE)
+  vec <- sf::st_read(gpkg_path, layer = layer, quiet = TRUE)
   pts <- sf::st_transform(points_sf, sf::st_crs(vec))
   d <- sf::st_distance(pts, vec)
   min_d <- apply(as.matrix(d), 1, min, na.rm = TRUE)
@@ -71,11 +71,11 @@ ct_extract_min_distance_m <- function(points_sf, vector_path, out_name) {
   )
 }
 
-ct_extract_polygon_class <- function(points_sf, polygon_path, out_name = "lulc_class") {
-  if (!file.exists(polygon_path)) {
+ct_extract_polygon_class <- function(points_sf, gpkg_path, layer, out_name = "lulc_class") {
+  if (!file.exists(gpkg_path)) {
     return(tibble::tibble(station = character(0), !!out_name := character(0)))
   }
-  poly <- sf::st_read(polygon_path, quiet = TRUE)
+  poly <- sf::st_read(gpkg_path, layer = layer, quiet = TRUE)
   pts <- sf::st_transform(points_sf, sf::st_crs(poly))
 
   attrs <- names(poly)[names(poly) != attr(poly, "sf_column")]
@@ -98,11 +98,11 @@ ct_extract_polygon_class <- function(points_sf, polygon_path, out_name = "lulc_c
   )
 }
 
-ct_extract_cadastral_flag <- function(points_sf, cadastral_path, out_name = "in_cadastral") {
-  if (!file.exists(cadastral_path)) {
+ct_extract_cadastral_flag <- function(points_sf, gpkg_path, layer, out_name = "in_cadastral") {
+  if (!file.exists(gpkg_path)) {
     return(tibble::tibble(station = character(0), !!out_name := logical(0)))
   }
-  cad <- sf::st_read(cadastral_path, quiet = TRUE)
+  cad <- sf::st_read(gpkg_path, layer = layer, quiet = TRUE)
   pts <- sf::st_transform(points_sf, sf::st_crs(cad))
   inside <- lengths(sf::st_intersects(pts, cad)) > 0
   tibble::tibble(station = points_sf$station, !!out_name := inside)
@@ -123,6 +123,10 @@ run_covariate_extraction_module <- function(cfg = NULL) {
   out_dir <- file.path(cfg$paths$interim_dir, "covariates")
   dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
+  # All vector layers are read from the consolidated GeoPackage (built by
+  # 05_tools/00_permanent/07_migrate_to_geopackage.R).
+  gpkg <- file.path(ext_root, "spatial_data.gpkg")
+
   # Bioclim long-term climatology covariates.
   bio1 <- ct_extract_raster(points_sf, file.path(ext_root, "bioclim_1986_2015", "bio1.tif"), "bio1_ann_temp")
   bio12 <- ct_extract_raster(points_sf, file.path(ext_root, "bioclim_1986_2015", "bio12.tif"), "bio12_ann_precip")
@@ -130,14 +134,14 @@ run_covariate_extraction_module <- function(cfg = NULL) {
   bio15 <- ct_extract_raster(points_sf, file.path(ext_root, "bioclim_1986_2015", "bio15.tif"), "bio15_precip_seasonality")
   dem <- ct_extract_raster(points_sf, file.path(ext_root, "dem", "dem_bhutan.tif"), "elevation_m")
 
-  dist_water <- ct_extract_min_distance_m(points_sf, file.path(ext_root, "water_sources", "water_sources.shp"), "dist_water_source_m")
-  dist_river <- ct_extract_min_distance_m(points_sf, file.path(ext_root, "rivers_streams", "major_rivers.shp"), "dist_major_river_m")
-  dist_stream <- ct_extract_min_distance_m(points_sf, file.path(ext_root, "rivers_streams", "streams.shp"), "dist_stream_m")
-  dist_road <- ct_extract_min_distance_m(points_sf, file.path(ext_root, "road_network", "road_network.shp"), "dist_road_m")
-  dist_building <- ct_extract_min_distance_m(points_sf, file.path(ext_root, "building_footprints", "building_footprints.shp"), "dist_building_m")
+  dist_water    <- ct_extract_min_distance_m(points_sf, gpkg, "water_sources",       "dist_water_source_m")
+  dist_river    <- ct_extract_min_distance_m(points_sf, gpkg, "major_rivers",        "dist_major_river_m")
+  dist_stream   <- ct_extract_min_distance_m(points_sf, gpkg, "streams",             "dist_stream_m")
+  dist_road     <- ct_extract_min_distance_m(points_sf, gpkg, "road_network",        "dist_road_m")
+  dist_building <- ct_extract_min_distance_m(points_sf, gpkg, "building_footprints", "dist_building_m")
 
-  lulc <- ct_extract_polygon_class(points_sf, file.path(ext_root, "lulc_2020", "lulc_2020.shp"), "lulc_class")
-  cadastral <- ct_extract_cadastral_flag(points_sf, file.path(ext_root, "cadastral", "cadastral_2022.shp"), "in_cadastral")
+  lulc      <- ct_extract_polygon_class(  points_sf, gpkg, "lulc_2020",       "lulc_class")
+  cadastral <- ct_extract_cadastral_flag(points_sf, gpkg, "cadastral_2022",   "in_cadastral")
 
   covs <- station_base %>%
     left_join(bio1, by = "station") %>%
