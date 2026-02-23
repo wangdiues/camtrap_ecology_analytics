@@ -220,7 +220,90 @@ tryCatch({
   ggsave(file.path(out_dir, "rai_heatmap.png"),
          p_rai, width = 20, height = 12, dpi = 300)
 
-  cat("[19]   Saved: rai_matrix.csv + rai_heatmap.png\n")
+  # --- Top-20 species version (readable labels) ---
+  top20_sp <- sp_order[1:min(20, length(sp_order))]
+
+  # Re-cluster stations on top-20 only
+  rai_mat20 <- rai_mat[, colnames(rai_mat) %in% top20_sp, drop = FALSE]
+  if (nrow(rai_mat20) > 1 && ncol(rai_mat20) > 1) {
+    hc20 <- hclust(dist(rai_mat20), method = "ward.D2")
+    stn_order20 <- rownames(rai_mat20)[hc20$order]
+  } else {
+    stn_order20 <- rownames(rai_mat20)
+  }
+
+  rai_top20 <- det_long %>%
+    filter(Species_can %in% top20_sp) %>%
+    mutate(
+      Species_can = factor(Species_can, levels = top20_sp),
+      station     = factor(station, levels = stn_order20)
+    )
+
+  p_rai20 <- ggplot(rai_top20, aes(x = Species_can, y = station, fill = log1p(RAI))) +
+    geom_tile(color = "white", linewidth = 0.15) +
+    scale_fill_viridis_c(
+      option = "magma",
+      name   = "RAI\n(det/100 TN)",
+      labels = function(x) round(expm1(x), 1)
+    ) +
+    labs(
+      title    = "Relative Abundance Index — Top 20 Species",
+      subtitle = "RAI = detections / 100 trap-nights; log1p-scaled; stations ordered by Ward clustering",
+      x        = NULL,
+      y        = "Station"
+    ) +
+    theme(
+      axis.text.x       = element_text(angle = 45, hjust = 1, size = 10, face = "italic"),
+      axis.text.y       = element_text(size = 5),
+      legend.key.height = unit(1.4, "cm"),
+      legend.key.width  = unit(0.5, "cm")
+    )
+
+  ggsave(file.path(out_dir, "rai_heatmap_top20.png"),
+         p_rai20, width = 14, height = 14, dpi = 300)
+
+  # --- Split into two panels: top-half and bottom-half of clustered stations ---
+  make_panel <- function(stations_subset, panel_label) {
+    ggplot(
+      rai_top20 %>% filter(station %in% stations_subset) %>%
+        mutate(station = factor(station, levels = rev(stations_subset))),
+      aes(x = Species_can, y = station, fill = log1p(RAI))
+    ) +
+      geom_tile(color = "white", linewidth = 0.2) +
+      scale_fill_viridis_c(
+        option = "magma",
+        name   = "RAI\n(det/100 TN)",
+        labels = function(x) round(expm1(x), 1),
+        limits = c(0, max(log1p(rai_top20$RAI), na.rm = TRUE))
+      ) +
+      labs(
+        title    = sprintf("RAI — Top 20 Species  |  %s", panel_label),
+        subtitle = "RAI = detections / 100 trap-nights; log1p-scaled; Ward clustering order preserved",
+        x        = NULL,
+        y        = "Station"
+      ) +
+      theme(
+        axis.text.x       = element_text(angle = 45, hjust = 1, size = 10, face = "italic"),
+        axis.text.y       = element_text(size = 7.5),
+        legend.key.height = unit(1.4, "cm"),
+        legend.key.width  = unit(0.5, "cm")
+      )
+  }
+
+  n_stn20   <- length(stn_order20)
+  mid       <- ceiling(n_stn20 / 2)
+  top_stns  <- stn_order20[1:mid]           # highest-RAI cluster end
+  bot_stns  <- stn_order20[(mid + 1):n_stn20]
+
+  p_top <- make_panel(top_stns, sprintf("Stations 1\u2013%d of %d", mid, n_stn20))
+  p_bot <- make_panel(bot_stns, sprintf("Stations %d\u2013%d of %d", mid + 1, n_stn20, n_stn20))
+
+  ggsave(file.path(out_dir, "rai_heatmap_top20_panel_A.png"),
+         p_top, width = 14, height = 12, dpi = 300)
+  ggsave(file.path(out_dir, "rai_heatmap_top20_panel_B.png"),
+         p_bot, width = 14, height = 12, dpi = 300)
+
+  cat("[19]   Saved: rai_matrix.csv + rai_heatmap.png + rai_heatmap_top20.png + panels A/B\n")
 
 }, error = function(e) {
   message(sprintf("[19] Section 2 ERROR: %s", conditionMessage(e)))
