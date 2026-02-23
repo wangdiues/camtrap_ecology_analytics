@@ -1,0 +1,65 @@
+## camtrap_ecology_analytics — common operations
+## Usage: make <target>
+## All R commands use the repo-local renv library.
+
+RSCRIPT := "C:/Program Files/R/R-4.4.0/bin/Rscript.exe"
+
+.PHONY: all pipeline stage test validate inventory \
+        docker-build docker-run gpkg determinism \
+        snapshot lockfile clean-cache help
+
+## Default: run full pipeline
+all: pipeline
+
+## Run the full targets pipeline
+pipeline:
+	$(RSCRIPT) run_all.R
+
+## Run a single stage: make stage STAGE=phase3
+stage:
+	$(RSCRIPT) run_stage.R $(STAGE)
+
+## Run all tests
+test:
+	$(RSCRIPT) 04_tests/testthat.R
+
+## Run repository integrity validation
+validate:
+	$(RSCRIPT) 05_tools/00_permanent/01_validate_repo.R
+
+## Rebuild output inventory (07_reports/output_inventory.csv + .md)
+inventory:
+	$(RSCRIPT) 05_tools/00_permanent/08_build_output_inventory.R
+
+## Migrate shapefiles to GeoPackage
+gpkg:
+	$(RSCRIPT) 05_tools/00_permanent/07_migrate_to_geopackage.R
+
+## Verify deterministic rebuild (runs pipeline twice, compares checksums)
+## WARNING: takes 2× pipeline runtime and requires workers=1 in _targets.R
+determinism:
+	$(RSCRIPT) scripts/verify_determinism.R
+
+## Snapshot current packages into renv.lock
+snapshot:
+	$(RSCRIPT) -e "setwd('F:/camtrap_ecology_analytics'); renv::snapshot(prompt=FALSE)"
+
+## Finalize lockfile after dependency changes
+lockfile:
+	$(RSCRIPT) 05_tools/00_permanent/finalize_lockfile.R
+
+## Clear the targets cache
+clean-cache:
+	$(RSCRIPT) -e "setwd('F:/camtrap_ecology_analytics'); targets::tar_destroy(ask=FALSE)"
+
+## Build Docker image
+docker-build:
+	docker build -t camtrap_ecology_analytics:latest .
+
+## Run pipeline in Docker container
+docker-run:
+	docker compose up
+
+## Show available targets
+help:
+	@grep -E '^## ' $(MAKEFILE_LIST) | sed 's/## //'

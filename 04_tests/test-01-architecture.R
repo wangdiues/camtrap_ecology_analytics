@@ -2,6 +2,12 @@ suppressPackageStartupMessages({
   library(testthat)
 })
 
+# testthat changes CWD to the test directory; restore to project root for
+# this file only, then allow testthat to restore its own CWD on exit.
+proj_root <- Sys.getenv("CAMTRAP_PROJ_ROOT", unset = normalizePath(".."))
+old_wd <- setwd(proj_root)
+on.exit(setwd(old_wd), add = TRUE)
+
 source("03_src/01_R/stage_registry.R")
 
 test_that("stage registry target names are unique", {

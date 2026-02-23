@@ -7,6 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (session 5 — 2026-02-23, 10/10 completion)
+- Raw image directory renaming executed: 1,876 renames across 149 stations (spaces→underscores, case normalisation, typo fixes: Crap eating→crab_eating, Procupine→porcupine, Veichle→vehicle; run-on names: Kukulungleft→Kukulung_Left, Rabangbase→Rabang_Base; double-underscore PWS_028__ fixed)
+- GeoPackage migration executed: all 8 shapefiles written to `02_data/01_external/spatial_data.gpkg` (643k+ features; fid column conflict resolved)
+- `init_pipeline_logging()` now called from `run_all.R` and `run_stage.R` entry points (was defined but never invoked)
+- `Makefile` with targets for pipeline, test, validate, inventory, gpkg, determinism, Docker, snapshot
+- `.editorconfig` enhanced with per-filetype indentation rules and `trim_trailing_whitespace`
+- `scripts/build_image_manifest.R` — 400,726 images across 149 stations catalogued to `07_reports/raw_image_manifest.csv`
+- `scripts/update_species_lookup_normalized.R` — adds normalized directory name entries to species_lookup.csv for future camtrapR re-runs
+- `02_data/01_external/spatial_data.gpkg` — consolidated GeoPackage (8 layers)
+- `07_reports/raw_image_manifest.csv` — full image inventory
+- `.github/workflows/docker.yml` — Docker build CI triggered on Dockerfile/renv.lock changes
+- Pre-commit git hook: runs `01_validate_repo.R` before every commit
+- `02_data/02_interim/species_lookup.csv` updated with normalized directory name mapping
+
+### Fixed
+- `04_tests/testthat.R`: switched from `test_dir()` to per-file `test_file()` — eliminates testthat CWD change that broke all relative paths in test files
+- All 4 test files: `on.exit(setwd(old_wd))` CWD restore with `CAMTRAP_PROJ_ROOT` env var
+- `test-02-data-contracts.R`: `DateTimeOriginal == ""` comparison fixed to `as.character()` (POSIXct coercion error)
+- `test-04-model-smoke.R`: execution log test now checks most-recent-run-per-stage (not all historical rows); species lookup test uses normalized comparison; station-dir filter regex extended for PWS_TS_xxx pattern
+
+### Added (session 4 — 2026-02-23)
+- `Dockerfile` (rocker/r-ver:4.4.0, system libs for sf/terra/ggplot2, renv restore, pip install)
+- `.dockerignore`, `docker-compose.yml`
+- `CHANGELOG.md`, `RELEASE.md`, `CITATION.cff` enhancements
+- `06_docs/archival_plan.md`, `06_docs/data_availability_statement.md`
+- `scripts/verify_determinism.R`
+- `05_tools/00_permanent/06_rename_raw_dirs.ps1`
+- `05_tools/00_permanent/07_migrate_to_geopackage.R`
+- `05_tools/00_permanent/08_build_output_inventory.R`
+- `.github/workflows/release.yml`
+- `logs/.gitkeep`
+
 ### Added
 - `Dockerfile`, `.dockerignore`, `docker-compose.yml` for fully reproducible containerised runs
 - `CHANGELOG.md`, `RELEASE.md`, `CITATION.cff` enhancements for FAIR archival

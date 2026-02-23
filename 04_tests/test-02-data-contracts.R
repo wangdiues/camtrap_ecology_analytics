@@ -3,6 +3,12 @@ suppressPackageStartupMessages({
   library(readr)
 })
 
+# testthat changes CWD to the test directory; restore to project root for
+# this file only, then allow testthat to restore its own CWD on exit.
+proj_root <- Sys.getenv("CAMTRAP_PROJ_ROOT", unset = normalizePath(".."))
+old_wd <- setwd(proj_root)
+on.exit(setwd(old_wd), add = TRUE)
+
 resolve_cleaned_path <- function() {
   cfg_path <- file.path("01_config", "config.yml")
   if (file.exists(cfg_path) && requireNamespace("yaml", quietly = TRUE)) {
@@ -32,7 +38,7 @@ test_that("key columns are not missing", {
   dat <- read_csv(p, show_col_types = FALSE)
   expect_equal(sum(is.na(dat$station) | dat$station == ""), 0)
   expect_equal(sum(is.na(dat$Species) | dat$Species == ""), 0)
-  expect_equal(sum(is.na(dat$DateTimeOriginal) | dat$DateTimeOriginal == ""), 0)
+  expect_equal(sum(is.na(dat$DateTimeOriginal) | as.character(dat$DateTimeOriginal) == ""), 0)
 })
 
 test_that("station coordinates fall within Bhutan bounding box", {

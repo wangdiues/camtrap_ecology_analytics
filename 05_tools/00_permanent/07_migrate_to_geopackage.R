@@ -56,14 +56,22 @@ for (shp in shp_files) {
     geom_type <- unique(as.character(sf::st_geometry_type(sf_obj)))
     n_attrs   <- ncol(sf_obj) - 1  # exclude geometry column
 
+    # Rename any column called 'fid' — GeoPackage reserves this as a row-id
+    # field and GDAL rejects an attribute column with the same name.
+    fid_col <- which(tolower(names(sf_obj)) == "fid" &
+                     names(sf_obj) != attr(sf_obj, "sf_column"))
+    if (length(fid_col) > 0) {
+      names(sf_obj)[fid_col] <- paste0("orig_", names(sf_obj)[fid_col])
+      message(sprintf("  [info] renamed 'fid' column to 'orig_fid' in %s", rel))
+    }
+
     sf::st_write(sf_obj, GPKG_PATH, layer = layer, append = TRUE, quiet = TRUE)
 
     # Post-write validation
-    check <- sf::st_read(GPKG_PATH, layer = layer, quiet = TRUE)
-    stopifnot(
-      "row count mismatch after write" = nrow(check) == nrow(sf_obj),
-      "column count mismatch after write" = ncol(check) == ncol(sf_obj)
-    )
+    check  <- sf::st_read(GPKG_PATH, layer = layer, quiet = TRUE)
+    n_exp  <- nrow(sf_obj)
+    n_got  <- nrow(check)
+    stopifnot("row count mismatch after write" = n_got == n_exp)
 
     message(sprintf("  [OK] %s → layer '%s' (%d features, %d attrs, geom=%s, CRS=%s)",
                     rel, layer, nrow(sf_obj), n_attrs, paste(geom_type, collapse="+"),

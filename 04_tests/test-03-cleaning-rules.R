@@ -3,6 +3,12 @@ suppressPackageStartupMessages({
   library(readr)
 })
 
+# testthat changes CWD to the test directory; restore to project root for
+# this file only, then allow testthat to restore its own CWD on exit.
+proj_root <- Sys.getenv("CAMTRAP_PROJ_ROOT", unset = normalizePath(".."))
+old_wd <- setwd(proj_root)
+on.exit(setwd(old_wd), add = TRUE)
+
 resolve_cleaned_path <- function() {
   cfg_path <- file.path("01_config", "config.yml")
   if (file.exists(cfg_path) && requireNamespace("yaml", quietly = TRUE)) {
