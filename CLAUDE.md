@@ -27,7 +27,8 @@ RSCRIPT="/c/Program Files/R/R-4.4.0/bin/Rscript.exe"
 ```
 
 Stages: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`,
-`behaviormap`, `tiger_prey`, `tiger_human`, `extensions`, `bayesian`, `operational`
+`behaviormap`, `tiger_prey`, `tiger_human`, `extensions`, `bayesian`, `operational`,
+`community_ecology`
 
 ## Key Files
 
@@ -98,9 +99,9 @@ Full pipeline `run_all.R` executed; all 14 targets now complete successfully. Bu
 - **`08_integrated_analysis.R`**: `library(network)` masks `ggplot2::margin` — fixed with `ggplot2::margin(8,8,8,8)` explicit namespace; same dplyr+tidyr rebinding block added
 - **`03_src/01_R/pipeline_runtime.R`**: `sink(split=TRUE)` crashes in MSYS2/bash Rscript — wrapped in `tryCatch` with fallback to `split=FALSE` then silent skip
 
-## Pipeline Status (as of 2026-02-23, end of session 7)
+## Pipeline Status (as of 2026-02-23, end of session 8)
 
-### All stages passing (full clean rebuild confirmed — session 7)
+### All stages passing + new community_ecology stage added
 
 | Stage | Status | Output |
 |-------|--------|--------|
@@ -109,10 +110,45 @@ Full pipeline `run_all.R` executed; all 14 targets now complete successfully. Bu
 | `phase3` | **passing** | 84 PNGs, 24 CSVs in `08_results/phase3/` |
 | `phase4` | **passing** | 6 PNGs, 9 CSVs, 1 RDS in `08_results/phase4/` |
 | `phase5` | **passing** | 8 PNGs, 9 CSVs, 1 RDS in `08_results/phase5/` |
-| `behaviormap` | **passing** | 1 CSV in `08_results/behaviormap/` |
+| `behaviormap` | **passing** | 2 PNGs, 1 CSV in `08_results/behaviormap/` (BEWS bug fixed) |
 | `tiger_prey` | **passing** | 1 PNG, 6 CSVs in `08_results/tiger_prey/` |
 | `tiger_human` | **passing** | 2 PNGs, 2 CSVs in `08_results/tiger_human/` |
 | `extensions` | **passing** | 10 CSVs in `08_results/extended/` |
+| `community_ecology` | **passing** | 12 PNGs, 5 CSVs in `08_results/community_ecology/` |
+
+### Session 8 changes (2026-02-23)
+
+**BEWS bug fix (`09_behaviormap_early_warning.R`):**
+- `scale_na()` now returns `rep(0, n)` for constant vectors (RT50 is global — sd=0 caused all-NA)
+- BEWS now uses weighted mean of non-NA z-scores (robust to missing per-station metrics)
+- All 149 stations now have valid BEWS scores (range ~-6 to +2)
+
+**AOI overlay figures (`05_tools/00_permanent/18_add_aoi_overlay.R`):**
+- 7 `_with_aoi.png` figures with South Central Bhutan boundary
+- Rasters clipped to AOI polygon (outside = grey88)
+- Human species excluded from all wildlife figures (1,356 detections)
+- Environmental layers: per-panel independent colour scales via patchwork
+
+**New stage: `community_ecology` (`03_src/02_analysis_scripts/19_community_ecology.R`):**
+- RAI correction: trap-night standardised detection rates; Ward-clustered heatmap
+- Species accumulation: curve approaches asymptote at 149 stations (73 species)
+- Pairwise activity overlap: 42×42 Dhat4 matrix + guild-ordered heatmap
+- Mesopredator release: log1p-transformed scatters; short-effort stations flagged;
+  true correlations after correction: tiger-leopard r=-0.07 (ns), tiger-dhole r=-0.17 (p=0.084)
+- LULC habitat analysis: st_nearest_feature join; mean RAI by guild × land-cover type
+- Phenological heatmap: 8 survey months; clear Mar–May ungulate peak
+
+### Next session — Planned analyses (see `06_docs/analysis_roadmap.md`)
+
+Three new scripts to implement:
+
+| Script | Stage | Analyses |
+|--------|-------|---------|
+| `20_spatial_disturbance.R` | `spatial_disturbance` | Human disturbance gradient (road/building distance), distance-to-water, riparian corridors, road crossing hotspots, conflict risk map |
+| `21_temporal_behaviour.R` | `temporal_behaviour` | Conditional diel activity (tiger-present vs absent), moon phase effect, monsoon vs dry season, diel guild partitioning |
+| `22_community_structure.R` | `community_structure` | Beta diversity + NMDS ordination, species co-occurrence network, station clustering + indicator species, tiger KDE spatial use, prey adequacy per tiger station |
+
+Full details in `06_docs/analysis_roadmap.md`.
 
 ### Infrastructure changes applied (session 5 — 10/10 completion)
 
