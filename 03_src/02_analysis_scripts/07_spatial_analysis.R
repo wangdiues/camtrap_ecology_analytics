@@ -51,6 +51,16 @@ library(doParallel)
 n_cores <- max(1, detectCores() - 1)
 registerDoParallel(cores = n_cores)
 
+# ── Reassert dplyr verbs after terra/sdm/raster may have masked them ──────────
+select  <- dplyr::select
+filter  <- dplyr::filter
+mutate  <- dplyr::mutate
+arrange <- dplyr::arrange
+summarise <- dplyr::summarise
+group_by  <- dplyr::group_by
+ungroup   <- dplyr::ungroup
+left_join <- dplyr::left_join
+
 # ── Output directories ─────────────────────────────────────────────────────────
 fig_dir <- file.path(cfg$paths$results_dir, "phase5", "figures")
 tbl_dir <- file.path(cfg$paths$results_dir, "phase5", "tables")

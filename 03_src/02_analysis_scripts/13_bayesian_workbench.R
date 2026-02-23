@@ -84,16 +84,20 @@ occ_full <- month_grid %>%
   left_join(occ_month, by = c("station", "Species", "month_id")) %>%
   mutate(present = if_else(is.na(present), 0L, present))
 
-posterior_occ <- occ_full %>%
+occ_summary <- occ_full %>%
   group_by(Species) %>%
   summarise(
-    trials = n(),
+    trials    = n(),
     successes = sum(present),
-    .groups = "drop"
-  ) %>%
-  rowwise() %>%
-  do(bind_cols(tibble(Species = .$Species), beta_binom_summary(.$successes, .$trials))) %>%
-  ungroup()
+    .groups   = "drop"
+  )
+
+posterior_occ <- bind_rows(lapply(seq_len(nrow(occ_summary)), function(i) {
+  bind_cols(
+    tibble(Species = occ_summary$Species[i]),
+    beta_binom_summary(occ_summary$successes[i], occ_summary$trials[i])
+  )
+}))
 
 write_csv(posterior_occ, file.path(output_dir, "beta_binomial_occupancy_posteriors.csv"))
 
@@ -143,19 +147,18 @@ write_csv(gamma_poisson, file.path(output_dir, "gamma_poisson_event_rates.csv"))
 # ------------------------------------------------------------------------------
 # 3) Prior sensitivity (weak vs moderate vs informative)
 # ------------------------------------------------------------------------------
-sensitivity <- posterior_occ %>%
-  select(Species, trials, successes) %>%
-  rowwise() %>%
-  do({
-    s <- .$successes
-    n <- .$trials
-    bind_rows(
-      beta_binom_summary(s, n, 1, 1) %>% mutate(prior_name = "uniform_beta_1_1"),
-      beta_binom_summary(s, n, 2, 2) %>% mutate(prior_name = "moderate_beta_2_2"),
-      beta_binom_summary(s, n, 5, 2) %>% mutate(prior_name = "informative_beta_5_2")
-    ) %>% mutate(Species = .$Species)
-  }) %>%
-  ungroup() %>%
+sens_input <- posterior_occ %>% select(Species, trials, successes)
+
+sensitivity <- bind_rows(lapply(seq_len(nrow(sens_input)), function(i) {
+  sp <- sens_input$Species[i]
+  s  <- sens_input$successes[i]
+  n  <- sens_input$trials[i]
+  bind_rows(
+    beta_binom_summary(s, n, 1, 1) %>% mutate(prior_name = "uniform_beta_1_1"),
+    beta_binom_summary(s, n, 2, 2) %>% mutate(prior_name = "moderate_beta_2_2"),
+    beta_binom_summary(s, n, 5, 2) %>% mutate(prior_name = "informative_beta_5_2")
+  ) %>% mutate(Species = sp)
+})) %>%
   select(Species, prior_name, post_mean, ci_2_5, ci_50, ci_97_5)
 
 write_csv(sensitivity, file.path(output_dir, "prior_sensitivity_occupancy.csv"))

@@ -494,12 +494,13 @@ cat("\n=== STEP 7.6: HIERARCHICAL COMMUNITY MODELS ===\n")
 
 # Example species traits (body size, diet, habitat preference)
 # In practice, these would come from external databases
+n_sel <- length(selected_species)
 species_traits <- data.frame(
-  Species = selected_species,
-  Body_Size = c(3, 4, 5, 3, 2, 4, 3, 4),  # Log body mass proxy
-  Diet_Type = c("Herbivore", "Herbivore", "Herbivore", "Herbivore",
-                "Omnivore", "Carnivore", "Herbivore", "Herbivore"),
-  Habitat_Generalist = c(1, 1, 0, 1, 1, 0, 1, 0)  # 1 = generalist, 0 = specialist
+  Species            = selected_species,
+  Body_Size          = head(c(3, 4, 5, 3, 2, 4, 3, 4), n_sel),
+  Diet_Type          = head(c("Herbivore", "Herbivore", "Herbivore", "Herbivore",
+                               "Omnivore", "Carnivore", "Herbivore", "Herbivore"), n_sel),
+  Habitat_Generalist = head(c(1, 1, 0, 1, 1, 0, 1, 0), n_sel)
 )
 
 cat("Species traits for hierarchical modeling:\n")

@@ -44,6 +44,19 @@ library(doParallel)
 n_cores <- max(1, detectCores() - 1)
 registerDoParallel(cores = n_cores)
 
+# ── Reassert dplyr verbs — network/VIM/mice/plotly may mask them ──────────────
+select    <- dplyr::select
+filter    <- dplyr::filter
+mutate    <- dplyr::mutate
+arrange   <- dplyr::arrange
+summarise <- dplyr::summarise
+group_by  <- dplyr::group_by
+ungroup   <- dplyr::ungroup
+left_join <- dplyr::left_join
+rowwise   <- dplyr::rowwise
+across    <- dplyr::across
+pivot_longer <- tidyr::pivot_longer
+
 # ── Output directories ─────────────────────────────────────────────────────────
 fig_dir <- file.path(cfg$paths$results_dir, "phase5", "figures")
 tbl_dir <- file.path(cfg$paths$results_dir, "phase5", "tables")
@@ -64,7 +77,7 @@ theme_set(
       panel.grid.major = element_line(color = "grey85", linewidth = 0.4),
       strip.background = element_rect(fill = "grey95", color = "grey70"),
       strip.text       = element_text(size = 10, face = "bold"),
-      plot.margin      = margin(8, 8, 8, 8)
+      plot.margin      = ggplot2::margin(8, 8, 8, 8)
     )
 )
 

@@ -146,12 +146,13 @@ prepare_jsdm_data <- function() {
     arrange(match(station, species_site_matrix$station))
 
   # Species traits
+  n_sel <- length(selected_species)
   species_traits <- data.frame(
     Species = selected_species,
-    body_size = c(3.5, 4.2, 5.1, 3.2, 2.8, 4.5, 3.0, 4.0),  # Log body mass
-    diet_breadth = c(0.6, 0.7, 0.4, 0.8, 0.9, 0.3, 0.7, 0.5),  # Dietary specialization
-    habitat_generalist = c(1, 1, 0, 1, 1, 0, 1, 0),  # Habitat breadth
-    activity_time = c(1, 1, 1, 2, 3, 3, 1, 1)  # 1=diurnal, 2=crepuscular, 3=nocturnal
+    body_size          = head(c(3.5, 4.2, 5.1, 3.2, 2.8, 4.5, 3.0, 4.0), n_sel),  # Log body mass
+    diet_breadth       = head(c(0.6, 0.7, 0.4, 0.8, 0.9, 0.3, 0.7, 0.5), n_sel),  # Dietary specialization
+    habitat_generalist = head(c(1, 1, 0, 1, 1, 0, 1, 0), n_sel),  # Habitat breadth
+    activity_time      = head(c(1, 1, 1, 2, 3, 3, 1, 1), n_sel)   # 1=diurnal, 2=crepuscular, 3=nocturnal
   )
 
   return(list(
@@ -524,30 +525,31 @@ cat("\n=== STEP 8.3: TRAIT-BASED COMMUNITY MODELS ===\n")
 
 # Create comprehensive species traits database
 create_species_traits <- function() {
+  n_sel <- length(selected_species)
 
   # Extended species traits (in practice, these would come from literature/databases)
   traits <- data.frame(
     Species = selected_species,
 
     # Morphological traits
-    body_mass_log = c(3.5, 4.2, 5.1, 3.2, 2.8, 4.5, 3.0, 4.0),  # Log body mass (kg)
-    body_length = c(1.2, 1.8, 2.5, 1.0, 0.6, 2.0, 0.9, 1.5),   # Body length (m)
+    body_mass_log     = head(c(3.5, 4.2, 5.1, 3.2, 2.8, 4.5, 3.0, 4.0), n_sel),
+    body_length       = head(c(1.2, 1.8, 2.5, 1.0, 0.6, 2.0, 0.9, 1.5), n_sel),
 
     # Ecological traits
-    diet_breadth = c(0.6, 0.7, 0.4, 0.8, 0.9, 0.3, 0.7, 0.5),  # Diet specialization (0-1)
-    habitat_breadth = c(0.8, 0.9, 0.3, 0.7, 0.9, 0.2, 0.8, 0.4), # Habitat generalism (0-1)
-    activity_pattern = c(1, 1, 1, 2, 3, 3, 1, 1),  # 1=diurnal, 2=crepuscular, 3=nocturnal
+    diet_breadth      = head(c(0.6, 0.7, 0.4, 0.8, 0.9, 0.3, 0.7, 0.5), n_sel),
+    habitat_breadth   = head(c(0.8, 0.9, 0.3, 0.7, 0.9, 0.2, 0.8, 0.4), n_sel),
+    activity_pattern  = head(c(1, 1, 1, 2, 3, 3, 1, 1), n_sel),
 
     # Life history traits
-    longevity = c(15, 20, 25, 12, 8, 12, 10, 18),  # Lifespan (years)
-    reproductive_rate = c(0.8, 0.6, 0.3, 1.2, 2.0, 0.4, 1.5, 0.7), # Offspring per year
+    longevity         = head(c(15, 20, 25, 12, 8, 12, 10, 18), n_sel),
+    reproductive_rate = head(c(0.8, 0.6, 0.3, 1.2, 2.0, 0.4, 1.5, 0.7), n_sel),
 
     # Behavioral traits
-    social_structure = c(1, 2, 2, 1, 1, 1, 1, 2),  # 1=solitary, 2=group-living
-    dispersal_ability = c(0.7, 0.8, 0.5, 0.9, 0.9, 0.3, 0.8, 0.6), # Movement capacity (0-1)
+    social_structure  = head(c(1, 2, 2, 1, 1, 1, 1, 2), n_sel),
+    dispersal_ability = head(c(0.7, 0.8, 0.5, 0.9, 0.9, 0.3, 0.8, 0.6), n_sel),
 
     # Conservation status (IUCN categories coded)
-    conservation_concern = c(0, 0, 1, 0, 0, 2, 0, 0)  # 0=LC, 1=VU, 2=EN
+    conservation_concern = head(c(0, 0, 1, 0, 0, 2, 0, 0), n_sel)
   )
 
   return(traits)

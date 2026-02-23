@@ -14,8 +14,18 @@ init_pipeline_logging <- function(cfg) {
   dir.create(dirname(log_path), recursive = TRUE, showWarnings = FALSE)
 
   # Append-mode sink: messages go to file AND console.
+  # tryCatch: split=TRUE fails when message connection is already redirected
+  # (e.g. MSYS2/bash Rscript context) — fall back to non-split file sink.
   con <- file(log_path, open = "at", encoding = "UTF-8")
-  sink(con, append = TRUE, type = "message", split = TRUE)
+  tryCatch(
+    sink(con, append = TRUE, type = "message", split = TRUE),
+    error = function(e) {
+      tryCatch(
+        sink(con, append = TRUE, type = "message", split = FALSE),
+        error = function(e2) invisible(NULL)   # logging unavailable; continue
+      )
+    }
+  )
 
   if (isTRUE(log_cfg$include_timestamp)) {
     message(sprintf("[pipeline] logging initialised at %s", format(Sys.time(), tz = "UTC", usetz = TRUE)))
