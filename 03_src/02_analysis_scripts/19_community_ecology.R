@@ -478,51 +478,92 @@ tryCatch({
     focal_det <- focal_det %>% rename(Leopard_RAI = `Common Leopard_RAI`)
   }
 
-  # Scatter helper
-  scatter_with_cor <- function(df, x_col, y_col, x_lab, y_lab, title) {
-    x_vec <- df[[x_col]]
-    y_vec <- df[[y_col]]
-    both_present <- !is.na(x_vec) & !is.na(y_vec)
-    n_both <- sum(both_present)
+  # Flag stations with very short effort (<=7 trap-nights — inflated RAI)
+  SHORT_EFFORT_THRESH <- 7
+  focal_det <- focal_det %>%
+    left_join(station_effort %>% select(station, trap_nights), by = "station") %>%
+    mutate(short_effort = trap_nights <= SHORT_EFFORT_THRESH)
 
+  n_short <- sum(focal_det$short_effort, na.rm = TRUE)
+  cat(sprintf("[19]   Short-effort stations flagged (<= %d TN): %d\n",
+              SHORT_EFFORT_THRESH, n_short))
+
+  # Log1p-transformed scatter with effort flagging
+  scatter_log <- function(df, x_col, y_col, x_lab, y_lab, title) {
+    df_plot <- df %>%
+      mutate(
+        x_log = log1p(.data[[x_col]]),
+        y_log = log1p(.data[[y_col]]),
+        effort_flag = if_else(short_effort, "Short effort (\u22647 TN)", "Normal effort")
+      )
+
+    both_ok <- !is.na(df_plot$x_log) & !is.na(df_plot$y_log) & !df_plot$short_effort
     ct <- tryCatch(
-      cor.test(x_vec[both_present], y_vec[both_present], method = "pearson"),
+      cor.test(df_plot$x_log[both_ok], df_plot$y_log[both_ok], method = "pearson"),
       error = function(e) NULL
     )
-
-    cor_label <- if (!is.null(ct) && n_both >= 3) {
-      sprintf("r = %.2f, p = %.3f\n(n = %d stations)", ct$estimate, ct$p.value, n_both)
+    n_normal <- sum(both_ok)
+    cor_label <- if (!is.null(ct) && n_normal >= 3) {
+      sprintf("r = %.2f, p = %.3f\n(n = %d; short-effort excluded)", ct$estimate, ct$p.value, n_normal)
     } else {
-      sprintf("Insufficient co-occurring stations (n = %d)", n_both)
+      sprintf("n = %d normal-effort stations", n_normal)
     }
 
-    ggplot(df, aes(x = .data[[x_col]], y = .data[[y_col]])) +
-      geom_point(alpha = 0.7, size = 2.5, color = "steelblue4") +
-      geom_smooth(method = "lm", se = TRUE, color = "firebrick",
+    # Break values for back-transformed axis labels
+    raw_breaks <- c(0, 1, 5, 10, 50, 100, 500, 1000)
+    log_breaks <- log1p(raw_breaks)
+
+    ggplot(df_plot, aes(x = x_log, y = y_log)) +
+      geom_smooth(data = df_plot %>% filter(!short_effort),
+                  method = "lm", se = TRUE, color = "firebrick",
                   fill = "firebrick", alpha = 0.15, linewidth = 0.9,
                   formula = y ~ x) +
-      annotate("text", x = Inf, y = Inf, hjust = 1.05, vjust = 1.4,
-               label = cor_label, size = 3.5, color = "grey30") +
-      labs(title = title, x = x_lab, y = y_lab)
+      geom_point(aes(color = effort_flag, shape = effort_flag),
+                 alpha = 0.8, size = 2.8) +
+      scale_color_manual(
+        name   = "Station effort",
+        values = c("Normal effort" = "steelblue4", "Short effort (\u22647 TN)" = "orange2")
+      ) +
+      scale_shape_manual(
+        name   = "Station effort",
+        values = c("Normal effort" = 16, "Short effort (\u22647 TN)" = 17)
+      ) +
+      scale_x_continuous(
+        name   = paste0("log1p(", x_lab, ")"),
+        breaks = log_breaks,
+        labels = raw_breaks
+      ) +
+      scale_y_continuous(
+        name   = paste0("log1p(", y_lab, ")"),
+        breaks = log_breaks,
+        labels = raw_breaks
+      ) +
+      annotate("text", x = Inf, y = -Inf, hjust = 1.05, vjust = -0.5,
+               label = cor_label, size = 3.4, color = "grey30") +
+      labs(
+        title    = title,
+        subtitle = sprintf("log1p-transformed axes; orange triangles = stations with \u22647 trap-nights (RAI inflated)")
+      ) +
+      theme(legend.position = "bottom")
   }
 
-  p_tl <- scatter_with_cor(
+  p_tl <- scatter_log(
     focal_det, "Tiger_RAI", "Leopard_RAI",
-    "Tiger RAI (per 100 trap-nights)",
-    "Common Leopard RAI (per 100 trap-nights)",
+    "Tiger RAI (per 100 TN)",
+    "Common Leopard RAI (per 100 TN)",
     "Mesopredator Release: Tiger vs Common Leopard"
   )
   ggsave(file.path(out_dir, "mesopredator_tiger_leopard_scatter.png"),
-         p_tl, width = 7, height = 6, dpi = 300)
+         p_tl, width = 8, height = 7, dpi = 300)
 
-  p_td <- scatter_with_cor(
+  p_td <- scatter_log(
     focal_det, "Tiger_RAI", "Dhole_RAI",
-    "Tiger RAI (per 100 trap-nights)",
-    "Dhole RAI (per 100 trap-nights)",
+    "Tiger RAI (per 100 TN)",
+    "Dhole RAI (per 100 TN)",
     "Mesopredator Release: Tiger vs Dhole"
   )
   ggsave(file.path(out_dir, "mesopredator_tiger_dhole_scatter.png"),
-         p_td, width = 7, height = 6, dpi = 300)
+         p_td, width = 8, height = 7, dpi = 300)
 
   # Activity overlap comparison — tiger vs each mesopredator
   focal_sp  <- c("Tiger", "Common Leopard", "Dhole")
