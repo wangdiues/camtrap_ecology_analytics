@@ -12,7 +12,7 @@
 #   4. Appends the new rows and writes back
 #
 # USAGE (from repo root):
-#   Rscript scripts/update_species_lookup_normalized.R
+#   Rscript 05_tools/00_permanent/17_update_species_lookup_normalized.R
 
 LOOKUP_PATH <- "02_data/02_interim/species_lookup.csv"
 IMAGES_DIR  <- "02_data/04_raw/images"

@@ -3,7 +3,7 @@
 # Verifies that two sequential pipeline runs produce identical outputs.
 #
 # USAGE (from repo root):
-#   Rscript scripts/verify_determinism.R
+#   Rscript 05_tools/00_permanent/15_verify_determinism.R
 #
 # The script:
 #   1. Checksums all 08_results/ files after the current run (or runs the pipeline first).

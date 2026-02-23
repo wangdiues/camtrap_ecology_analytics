@@ -40,7 +40,7 @@ Stages: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`,
 | `03_src/01_R/pipeline_runtime.R` | Config loading, execution, logging, artifact management |
 | `08_results/pipeline/stage_execution_log.csv` | Per-stage status/error log (check after runs) |
 | `07_reports/pipeline/` | sessionInfo snapshots + error logs (written per-stage) |
-| `07_reports/output_inventory.md` | Auto-generated file inventory (151 files, 9 stages) |
+| `07_reports/output_inventory.md` | Auto-generated file inventory (183 files, 11 stages) |
 | `05_tools/00_permanent/` | Core repo tools (validate, fix, build data, inventory) |
 | `05_tools/01_bootstrap/` | One-time setup: `install_*.R`, `check_*.R`, `snapshot_renv.R` |
 | `05_tools/02_diagnostic/` | Debugging: `check_bad_dates.R`, `fast_eda.R`, etc. |
@@ -52,7 +52,14 @@ Stages: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`,
 | `06_docs/archival_plan.md` | Zenodo/FAIR archival workflow |
 | `06_docs/data_availability_statement.md` | Manuscript boilerplate |
 
-## Pipeline Status (as of 2026-02-23, end of session 6)
+## Pipeline Status (as of 2026-02-23, end of session 7)
+
+### Session 7 — clean-rebuild verification + final audit closeout (2026-02-23)
+
+- Full `tar_destroy` + `run_all.R` clean rebuild confirmed: **all 14 targets passed** in 20m 12.9s
+- Verified all publication quality audit plan items complete (figure DPI, naming, deduplication)
+- Output inventory regenerated: **183 files** across all stages (up from 151 after new behaviormap + operational outputs)
+- Repo validation: `[OK]`
 
 ### Changes applied (session 6 — publication quality audit)
 
@@ -91,9 +98,9 @@ Full pipeline `run_all.R` executed; all 14 targets now complete successfully. Bu
 - **`08_integrated_analysis.R`**: `library(network)` masks `ggplot2::margin` — fixed with `ggplot2::margin(8,8,8,8)` explicit namespace; same dplyr+tidyr rebinding block added
 - **`03_src/01_R/pipeline_runtime.R`**: `sink(split=TRUE)` crashes in MSYS2/bash Rscript — wrapped in `tryCatch` with fallback to `split=FALSE` then silent skip
 
-## Pipeline Status (as of 2026-02-23, end of session 6)
+## Pipeline Status (as of 2026-02-23, end of session 7)
 
-### All stages passing (full pipeline run — session 6)
+### All stages passing (full clean rebuild confirmed — session 7)
 
 | Stage | Status | Output |
 |-------|--------|--------|

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Verified (session 7 — 2026-02-23, clean-rebuild confirmation)
+- Full `tar_destroy` + `run_all.R` clean rebuild: all 14 targets completed in 20m 12.9s (exit 0)
+- All stages: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`, `behaviormap`, `tiger_prey`, `tiger_human`, `extensions`, `bayesian`, `operational` — all passing
+- Publication quality audit plan fully verified complete across sessions 6–7
+- Output inventory regenerated: 183 files across 11 stages
+- Repo validation: `[OK]`
+
 ### Added (session 6 — 2026-02-23, publication quality audit)
 - Scripts 09, 10, 11: global `theme_set(theme_bw(base_size=12))` added for publication-standard plots
 - Script 11 (`tiger_human`): `overlapPlot` (base-R, res=200) replaced with ggplot KDE ribbon plot at 300 DPI; scatter (base-R, res=150) replaced with ggplot + lm smooth at 300 DPI

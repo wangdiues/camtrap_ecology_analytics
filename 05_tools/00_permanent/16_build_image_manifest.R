@@ -4,7 +4,7 @@
 # species subdir, and image count in 02_data/04_raw/images/.
 #
 # USAGE (from repo root):
-#   Rscript scripts/build_image_manifest.R
+#   Rscript 05_tools/00_permanent/16_build_image_manifest.R
 
 setwd("F:/camtrap_ecology_analytics")
 
