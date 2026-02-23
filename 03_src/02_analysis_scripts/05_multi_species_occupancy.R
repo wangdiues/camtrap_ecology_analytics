@@ -51,7 +51,7 @@ theme_set(
       panel.grid.major = element_line(color = "grey85", linewidth = 0.4),
       strip.background = element_rect(fill = "grey95", color = "grey70"),
       strip.text       = element_text(size = 10, face = "bold"),
-      plot.margin      = margin(8, 8, 8, 8)
+      plot.margin      = ggplot2::margin(8, 8, 8, 8)
     )
 )
 

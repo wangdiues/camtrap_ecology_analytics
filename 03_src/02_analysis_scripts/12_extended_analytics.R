@@ -13,6 +13,16 @@ suppressPackageStartupMessages({
   library(tidyr)
 })
 
+# Reassert dplyr verbs — MASS::select (loaded by stage_phase5) masks dplyr::select
+select    <- dplyr::select
+filter    <- dplyr::filter
+mutate    <- dplyr::mutate
+arrange   <- dplyr::arrange
+summarise <- dplyr::summarise
+group_by  <- dplyr::group_by
+ungroup   <- dplyr::ungroup
+left_join <- dplyr::left_join
+
 output_dir <- file.path(cfg$paths$results_dir, "extended")
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 

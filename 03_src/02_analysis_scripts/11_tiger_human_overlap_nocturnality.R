@@ -140,8 +140,8 @@ x <- dat_tiger$time_rad
 y <- dat_human$time_rad
 
 est_type <- ifelse(length(x) > 75 & length(y) > 75, "Dhat4", "Dhat1")
-overlap_val <- overlapEst(x, y, type = est_type)
-ci <- bootstrap(x, y, nb = 999, type = est_type)
+overlap_val <- overlap::overlapEst(x, y, type = est_type)
+ci <- overlap::bootstrap(x, y, nb = 999, type = est_type)
 
 overlap_results <- tibble(
   species1   = "Tiger",
@@ -160,10 +160,10 @@ write.csv(overlap_results,
 
 # Activity overlap plot — ggplot at 300 DPI
 xgrid     <- seq(0, 2 * pi, length.out = 512)
-bw_tiger  <- getBandWidth(x)
-bw_human  <- getBandWidth(y)
-kd_tiger  <- densityFit(x, xgrid, bw_tiger)
-kd_human  <- densityFit(y, xgrid, bw_human)
+bw_tiger  <- overlap::getBandWidth(x)
+bw_human  <- overlap::getBandWidth(y)
+kd_tiger  <- overlap::densityFit(x, xgrid, bw_tiger)
+kd_human  <- overlap::densityFit(y, xgrid, bw_human)
 
 hours <- xgrid / (2 * pi) * 24
 
