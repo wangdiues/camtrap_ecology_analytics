@@ -28,7 +28,8 @@ RSCRIPT="/c/Program Files/R/R-4.4.0/bin/Rscript.exe"
 
 Stages: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`,
 `behaviormap`, `tiger_prey`, `tiger_human`, `extensions`, `bayesian`, `operational`,
-`community_ecology`, `spatial_disturbance`, `temporal_behaviour`, `community_structure`
+`community_ecology`, `spatial_disturbance`, `temporal_behaviour`, `community_structure`,
+`synthesis`
 
 ## Key Files
 
@@ -99,9 +100,9 @@ Full pipeline `run_all.R` executed; all 14 targets now complete successfully. Bu
 - **`08_integrated_analysis.R`**: `library(network)` masks `ggplot2::margin` — fixed with `ggplot2::margin(8,8,8,8)` explicit namespace; same dplyr+tidyr rebinding block added
 - **`03_src/01_R/pipeline_runtime.R`**: `sink(split=TRUE)` crashes in MSYS2/bash Rscript — wrapped in `tryCatch` with fallback to `split=FALSE` then silent skip
 
-## Pipeline Status (as of 2026-02-24, end of session 9)
+## Pipeline Status (as of 2026-02-24, end of session 10)
 
-### All stages passing + three new stages added
+### All stages passing — 14 analysis stages complete
 
 | Stage | Status | Output |
 |-------|--------|--------|
@@ -115,9 +116,55 @@ Full pipeline `run_all.R` executed; all 14 targets now complete successfully. Bu
 | `tiger_human` | **passing** | 2 PNGs, 2 CSVs in `08_results/tiger_human/` |
 | `extensions` | **passing** | 10 CSVs in `08_results/extended/` |
 | `community_ecology` | **passing** | 12 PNGs, 5 CSVs in `08_results/community_ecology/` |
-| `spatial_disturbance` | **passing** | 2 PNGs, 1 CSV in `08_results/spatial_disturbance/` |
+| `spatial_disturbance` | **passing** | 6 PNGs, 4 CSVs in `08_results/spatial_disturbance/` |
 | `temporal_behaviour` | **passing** | 4 PNGs, 3 CSVs in `08_results/temporal_behaviour/` |
-| `community_structure` | **passing** | 5 PNGs, 4 CSVs in `08_results/community_structure/` |
+| `community_structure` | **passing** | 6 PNGs, 5 CSVs in `08_results/community_structure/` |
+| `synthesis` | **passing** | 7 PNGs, 8 CSVs in `08_results/synthesis/` |
+
+### Session 10 changes (2026-02-24)
+
+**Script 20 bug fixes (4 sections were silently failing):**
+- `st_zm()` applied to all 5 GeoPackage layers at load time — road_network and
+  building_footprints have XYM geometry; GEOS rejected all `st_distance()` calls
+- Riparian buffer OOM (`std::bad_alloc`): `st_buffer(st_union(streams+rivers))` replaced
+  with `min_dist_to(...) < 500m` threshold — equivalent classification, zero memory overhead
+- All 6 sections now complete: disturbance gradient (road + building), water distance,
+  riparian corridor (68 in / 81 outside 500m buffer), road crossing hotspots (20 stations),
+  conflict risk map
+
+**Script 22 fix — `nmds_envfit_results.csv` now saved:**
+- `ef_df` (envfit vectors, r², p-values) was computed but never written to disk;
+  one `write_csv()` line added; re-run now includes `dist_road_m` from script 20 as
+  an envfit predictor
+
+**New stage: `synthesis` (`03_src/02_analysis_scripts/23_synthesis.R`):**
+- Depends on: `spatial_disturbance`, `temporal_behaviour`, `community_structure`,
+  `community_ecology`, `extensions`, `bayesian`, `behaviormap`
+- **Section 1** — master station table: 149 stations × 25 columns (all metrics merged)
+- **Section 2** — enhanced conservation priority map: composite z-score
+  (richness + tiger RAI + prey RAI − BEWS − conflict risk);
+  top station: RMNP_075_Gayhati (score 15.56)
+- **Section 3** — environmental correlates heatmap: 10 predictors × 7 diversity metrics;
+  11/70 pairs significant (p<0.05)
+- **Section 4** — occupancy vs RAI scatter: 4 species (Barking Deer, Gaur, Sambar,
+  Asian Elephant); colour = dynamic occupancy stability
+- **Section 5** — 11×11 station-level metric correlation matrix
+  (richness, RAI, BEWS, distances, trap_nights)
+- **Section 6** — BEWS × species richness + BEWS × conflict risk scatters;
+  BEWS vs occupancy stability by species
+- **Section 7** — species summary Table 1: 73 spp × 17 columns
+  (occupancy ψ, detection p, RAI, Dhat4, dynamic stability, Bayesian posteriors)
+- **Section 8** — occupancy stability landscape: colonisation vs extinction bubble chart
+  + per-guild boxplot; ungulates most stable guild (13 species, 4 guilds)
+
+**Species name normalisation in script 23:**
+- `occupancy_model_results.csv` uses "Sambar Deer" / "Elephant"; RAI matrix uses
+  "Sambar" / "Asian Elephant" — coalesce map added so all 4 modelled species join correctly
+
+**Pipeline runner note (carry-forward):**
+- `run_stage.R` via `tar_make(names=...)` returns "empty pipeline" for stages not yet in
+  the targets cache when cache is partially stale — use `run_stage()` directly via a tmp
+  script as a reliable workaround for standalone execution
 
 ### Session 9 changes (2026-02-24)
 
@@ -143,12 +190,7 @@ Full pipeline `run_all.R` executed; all 14 targets now complete successfully. Bu
 **Bug fix in `22_community_structure.R` Section 5:**
 - `dat_indep` already carries `latitude`/`longitude` from raw data; removed redundant
   `left_join(station_effort)` which created `latitude.x`/`latitude.y` column conflicts
-  causing silent KDE failure (caught by tryCatch but message went to stderr only)
-
-**Pipeline runner note:**
-- `run_stage.R` via `tar_make(names=...)` returns "empty pipeline" for new stages not yet in
-  targets cache if the cache is partially stale — use the `run_stage()` function directly
-  (via a tmp script) as a reliable workaround for standalone stage execution
+  causing silent KDE failure
 
 ### Session 8 changes (2026-02-23)
 
@@ -281,4 +323,4 @@ git add renv.lock && git commit -m "Update renv.lock"
 - Do not change model thresholds, filter cutoffs, or detection parameters without explicit user instruction
 - Do not suppress warnings or errors silently (`tryCatch` without logging is forbidden)
 - All figures and tables must be script-derived — no manual edits to output files
-- `set.seed(42)` already added to: `03_occupancy_models.R`, `04_activity_temporal_models.R`, `tiger_prey_risk_windows.R`, `tiger_human_overlap_nocturnality.R`, `20_spatial_disturbance.R`, `21_temporal_behaviour.R`, `22_community_structure.R`
+- `set.seed(42)` already added to: `03_occupancy_models.R`, `04_activity_temporal_models.R`, `tiger_prey_risk_windows.R`, `tiger_human_overlap_nocturnality.R`, `20_spatial_disturbance.R`, `21_temporal_behaviour.R`, `22_community_structure.R`, `23_synthesis.R`
