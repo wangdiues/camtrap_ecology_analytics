@@ -196,19 +196,19 @@ if (!file.exists(gpkg_path)) {
   stop(sprintf("GeoPackage not found: %s", gpkg_path))
 }
 
-road_net <- st_read(gpkg_path, layer = "road_network", quiet = TRUE)
-buildings <- st_read(gpkg_path, layer = "building_footprints", quiet = TRUE)
-water_src <- st_read(gpkg_path, layer = "water_sources", quiet = TRUE)
-streams <- st_read(gpkg_path, layer = "streams", quiet = TRUE)
-rivers <- st_read(gpkg_path, layer = "major_rivers", quiet = TRUE)
+road_net  <- st_read(gpkg_path, layer = "road_network",       quiet = TRUE) %>% st_zm()
+buildings <- st_read(gpkg_path, layer = "building_footprints", quiet = TRUE) %>% st_zm()
+water_src <- st_read(gpkg_path, layer = "water_sources",       quiet = TRUE) %>% st_zm()
+streams   <- st_read(gpkg_path, layer = "streams",             quiet = TRUE) %>% st_zm()
+rivers    <- st_read(gpkg_path, layer = "major_rivers",        quiet = TRUE) %>% st_zm()
 
 # Transform all layers + stations to UTM 46N for distance in metres
-stn_utm <- st_transform(stations_sf, 32646)
-road_utm <- st_transform(road_net, 32646)
-bldg_utm <- st_transform(buildings, 32646)
-water_src_utm <- st_transform(water_src, 32646)
-streams_utm <- st_transform(streams, 32646)
-rivers_utm <- st_transform(rivers, 32646)
+stn_utm       <- st_transform(stations_sf, 32646)
+road_utm      <- st_transform(road_net,    32646)
+bldg_utm      <- st_transform(buildings,   32646)
+water_src_utm <- st_transform(water_src,   32646)
+streams_utm   <- st_transform(streams,     32646)
+rivers_utm    <- st_transform(rivers,      32646)
 
 # Helper: memory-efficient minimum distance using st_nearest_feature()
 # Avoids materialising huge N×M distance matrices that cause segfaults
@@ -461,14 +461,10 @@ tryCatch(
   {
     cat("\n[20] Section 4: Riparian corridor analysis...\n")
 
-    # Merge streams + rivers in UTM
+    # Classify stations by nearest-distance to water lines (avoids OOM st_union + st_buffer)
     water_lines_utm <- bind_rows(streams_utm, rivers_utm)
-
-    # Buffer 500 m around water lines
-    riparian_buf <- st_buffer(st_union(water_lines_utm), 500)
-
-    # Classify each station
-    in_riparian <- lengths(st_intersects(stn_utm, riparian_buf)) > 0
+    dist_to_waterline_m <- min_dist_to(stn_utm, water_lines_utm)
+    in_riparian <- dist_to_waterline_m < 500
 
     # Species richness per station
     stn_richness <- dat_indep %>%

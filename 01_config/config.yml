@@ -66,6 +66,9 @@ stages:
   community_structure:
     scripts:
       - 22_community_structure.R
+  synthesis:
+    scripts:
+      - 23_synthesis.R
 
 
 # Optional manual tools — NOT pipeline stages; run interactively when needed:

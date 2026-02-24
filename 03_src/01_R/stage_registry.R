@@ -15,7 +15,8 @@ ct_stage_map <- function() {
     community_ecology = "stage_community_ecology",
     spatial_disturbance = "stage_spatial_disturbance",
     temporal_behaviour = "stage_temporal_behaviour",
-    community_structure = "stage_community_structure"
+    community_structure = "stage_community_structure",
+    synthesis = "stage_synthesis"
   )
 }
 

@@ -251,6 +251,7 @@ tryCatch(
                 stringsAsFactors = FALSE
             )
             sig_vectors <- ef_df %>% filter(p_value < 0.05)
+            write_csv(ef_df, file.path(out_dir, "nmds_envfit_results.csv"))
         }
 
         stress_label <- sprintf("Stress = %.3f", nmds$stress)

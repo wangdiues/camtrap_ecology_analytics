@@ -39,7 +39,12 @@ stage_deps <- list(
   community_ecology = "stage_clean_validate",
   spatial_disturbance = "stage_clean_validate",
   temporal_behaviour = "stage_clean_validate",
-  community_structure = "stage_clean_validate"
+  community_structure = "stage_clean_validate",
+  synthesis = c(
+    "stage_spatial_disturbance", "stage_temporal_behaviour",
+    "stage_community_structure", "stage_community_ecology",
+    "stage_extensions", "stage_bayesian", "stage_behaviormap"
+  )
 )
 
 make_stage_target <- function(stage_name, upstream_targets = character(0)) {
