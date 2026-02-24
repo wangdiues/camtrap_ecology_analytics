@@ -116,9 +116,9 @@ Full pipeline `run_all.R` executed; all 14 targets now complete successfully. Bu
 | `tiger_human` | **passing** | 2 PNGs, 2 CSVs in `08_results/tiger_human/` |
 | `extensions` | **passing** | 10 CSVs in `08_results/extended/` |
 | `community_ecology` | **passing** | 12 PNGs, 5 CSVs in `08_results/community_ecology/` |
-| `spatial_disturbance` | **passing** | 6 PNGs, 4 CSVs in `08_results/spatial_disturbance/` |
+| `spatial_disturbance` | **passing** | 7 PNGs, 4 CSVs in `08_results/spatial_disturbance/` |
 | `temporal_behaviour` | **passing** | 4 PNGs, 3 CSVs in `08_results/temporal_behaviour/` |
-| `community_structure` | **passing** | 6 PNGs, 5 CSVs in `08_results/community_structure/` |
+| `community_structure` | **passing** | 5 PNGs, 5 CSVs in `08_results/community_structure/` |
 | `synthesis` | **passing** | 7 PNGs, 8 CSVs in `08_results/synthesis/` |
 
 ### Session 10 changes (2026-02-24)
@@ -286,6 +286,13 @@ Full pipeline `run_all.R` executed; all 14 targets now complete successfully. Bu
 | F) Testing | 6 | **10** (29/29 tests green; CWD fix; GeoPackage + manifest tests) |
 | G) FAIR + Archival | 6 | **10** (GeoPackage built, image manifest, lookup updated) |
 | **TOTAL** | **48/70** | **70/70 = 10/10** |
+
+### Temporary files to clean up (session 10 leftovers)
+```bash
+rm -f tmp_run20.R tmp_run21.R tmp_run22.R tmp_run23.R \
+       tmp_check_kde.R tmp_check_kde2.R tmp_check_err.R tmp_cols.R tmp_test.R \
+       tmp_stdout.log tmp_stderr.log
+```
 
 ### Next actions
 ```bash
