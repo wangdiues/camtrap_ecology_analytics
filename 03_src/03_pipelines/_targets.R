@@ -44,6 +44,9 @@ stage_deps <- list(
     "stage_spatial_disturbance", "stage_temporal_behaviour",
     "stage_community_structure", "stage_community_ecology",
     "stage_extensions", "stage_bayesian", "stage_behaviormap"
+  ),
+  advanced_models = c(
+    "stage_synthesis", "stage_phase3", "stage_community_ecology"
   )
 )
 

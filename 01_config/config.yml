@@ -69,6 +69,9 @@ stages:
   synthesis:
     scripts:
       - 23_synthesis.R
+  advanced_models:
+    scripts:
+      - 24_advanced_models.R
 
 
 # Optional manual tools — NOT pipeline stages; run interactively when needed:
