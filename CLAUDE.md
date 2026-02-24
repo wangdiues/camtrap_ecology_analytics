@@ -42,7 +42,7 @@ Stages: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`,
 | `03_src/01_R/pipeline_runtime.R` | Config loading, execution, logging, artifact management |
 | `08_results/pipeline/stage_execution_log.csv` | Per-stage status/error log (check after runs) |
 | `07_reports/pipeline/` | sessionInfo snapshots + error logs (written per-stage) |
-| `07_reports/output_inventory.md` | Auto-generated file inventory (183 files, 11 stages) |
+| `07_reports/output_inventory.md` | Auto-generated file inventory (263 files, 15 stages) |
 | `05_tools/00_permanent/` | Core repo tools (validate, fix, build data, inventory) |
 | `05_tools/01_bootstrap/` | One-time setup: `install_*.R`, `check_*.R`, `snapshot_renv.R` |
 | `05_tools/02_diagnostic/` | Debugging: `check_bad_dates.R`, `fast_eda.R`, etc. |
