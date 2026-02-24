@@ -76,21 +76,34 @@ dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
 cat("=== 25: MARK-RECAPTURE (SECR) ===\n")
 
+# Shared species colour + label maps used throughout all sections
+sp_colours <- c(tiger = "#D73027", common_leopard = "#4575B4", elephant = "#1A9850")
+sp_labels  <- c(tiger = "Tiger",   common_leopard = "Common Leopard",
+                elephant = "Asian Elephant")
+
 # ==============================================================================
 # SECTION 1 — LOAD ANNOTATIONS + STATION COVARIATES
 # ==============================================================================
 
-annot_path <- file.path(cfg$paths$interim_dir,
-                        "individual_id_annotation_template.csv")
+# Primary source: auto_id output (tiger + leopard + elephant after Python pipeline).
+# Fallback: human-reviewed template copy.
+auto_id_path <- file.path(out_dir, "auto_id", "auto_id_annotation.csv")
+annot_path   <- file.path(cfg$paths$interim_dir,
+                          "individual_id_annotation_template.csv")
 
-if (!file.exists(annot_path)) {
+if (file.exists(auto_id_path)) {
+  cat(sprintf("[25] Reading annotations from auto_id output: %s\n", auto_id_path))
+  annot_raw <- read_csv(auto_id_path, show_col_types = FALSE)
+} else if (file.exists(annot_path)) {
+  cat(sprintf("[25] Reading annotations from template: %s\n", annot_path))
+  annot_raw <- read_csv(annot_path, show_col_types = FALSE)
+} else {
   stop(paste0(
-    "[25] Annotation file not found: ", annot_path, "\n",
-    "      Please fill individual_id_annotation_template.csv and re-run."
+    "[25] No annotation file found.\n",
+    "      Run: python 05_tools/02_diagnostic/extract_individual_ids.py\n",
+    "      or fill: ", annot_path
   ))
 }
-
-annot_raw <- read_csv(annot_path, show_col_types = FALSE)
 
 # Check individual_id column is filled
 n_total    <- nrow(annot_raw)
@@ -161,9 +174,9 @@ tryCatch({
   # Recapture frequency histogram
   p_freq <- ggplot(ind_freq, aes(x = n_stations, fill = species)) +
     geom_histogram(binwidth = 1, color = "white", alpha = 0.85) +
-    facet_wrap(~species, scales = "free_y") +
-    scale_fill_manual(values = c(tiger = "#D73027", common_leopard = "#4575B4"),
-                      guide = "none") +
+    facet_wrap(~species, scales = "free_y",
+               labeller = labeller(species = sp_labels)) +
+    scale_fill_manual(values = sp_colours, guide = "none") +
     labs(
       title    = "Individual Recapture Frequency",
       subtitle = "Number of stations where each individual was detected",
@@ -174,13 +187,14 @@ tryCatch({
   ggsave(file.path(out_dir, "individual_recapture_frequency.png"),
          p_freq, width = 9, height = 5, dpi = 300)
 
-  cat(sprintf("[25]   Tiger: %d individuals at %d stations\n",
-              sum(sp_summary$species == "tiger", na.rm = TRUE) * 0 +  # placeholder
-              ind_freq %>% filter(species == "tiger") %>% nrow(),
-              sp_summary$n_stations[sp_summary$species == "tiger"]))
-  cat(sprintf("[25]   Leopard: %d individuals at %d stations\n",
-              ind_freq %>% filter(species == "common_leopard") %>% nrow(),
-              sp_summary$n_stations[sp_summary$species == "common_leopard"]))
+  for (sp_i in sp_summary$species) {
+    lbl <- sp_labels[sp_i]
+    if (is.na(lbl)) lbl <- sp_i
+    cat(sprintf("[25]   %-20s %d individuals at %d stations\n",
+                paste0(lbl, ":"),
+                sum(ind_freq$species == sp_i),
+                sp_summary$n_stations[sp_summary$species == sp_i]))
+  }
   cat("[25]   Saved: species_summary.csv + individual_detection_summary.csv\n")
 }, error = function(e) message(sprintf("[25] Section 2 ERROR: %s", conditionMessage(e))))
 
@@ -242,6 +256,19 @@ fit_secr_species <- function(sp_name, occasion_days = 7) {
   rownames(traps_df) <- stn_coords$station
   traps_obj <- read.traps(data = traps_df, detector = "proximity")
 
+  # Drop detections at stations with no coordinates (not in stn_coords / traps_obj)
+  # This prevents "failed to match capture locations to detector sites" from make.capthist
+  sp_indep <- sp_indep %>% filter(station %in% stn_coords$station)
+  if (nrow(sp_indep) == 0) {
+    message(sprintf("[25]   %s: no detections remain after coordinate filter", sp_name))
+    return(NULL)
+  }
+  n_coord_dropped <- n_distinct(sp_annot$station) - n_distinct(sp_indep$station)
+  if (n_coord_dropped > 0) {
+    message(sprintf("[25]   %s: dropped %d station(s) with no coordinates",
+                    sp_name, n_coord_dropped))
+  }
+
   # Build capture matrix: rows = individual, cols = occasion, cell = station name or 0
   # secr capthist format: list of matrices (one per session) or single matrix
   individuals <- sort(unique(sp_indep$individual_id))
@@ -273,9 +300,14 @@ fit_secr_species <- function(sp_name, occasion_days = 7) {
               sp_name, length(individuals), n_occ, nrow(sp_indep)))
 
   # Habitat mask: trapbuffer with species-appropriate scale
-  # Tiger sigma ~5-10 km → buffer 4×sigma = 30 km
-  # Leopard sigma ~2-5 km → buffer 4×sigma = 15 km
-  buf_m <- if (grepl("tiger", sp_name, ignore.case = TRUE)) 30000 else 15000
+  # Tiger     sigma ~5-10 km → buffer 4×sigma = 30 km
+  # Leopard   sigma ~2-5 km  → buffer 4×sigma = 15 km
+  # Elephant  sigma ~10-25km → buffer 4×sigma = 50 km (wide-ranging herds)
+  buf_m <- dplyr::case_when(
+    grepl("tiger",    sp_name, ignore.case = TRUE) ~ 30000,
+    grepl("elephant", sp_name, ignore.case = TRUE) ~ 50000,
+    TRUE ~ 15000
+  )
   mask_obj <- tryCatch(
     make.mask(traps_obj, buffer = buf_m, type = "trapbuffer", spacing = 2000),
     error = function(e) NULL
@@ -307,7 +339,7 @@ fit_secr_species <- function(sp_name, occasion_days = 7) {
 }
 
 secr_results <- list()
-for (sp in c("tiger", "common_leopard")) {
+for (sp in c("tiger", "common_leopard", "elephant")) {
   tryCatch({
     cat(sprintf("\n[25] Section 3: Fitting SECR for %s...\n", sp))
     res <- fit_secr_species(sp)
@@ -400,12 +432,8 @@ tryCatch({
         geom_col(alpha = 0.85, width = 0.5) +
         geom_errorbar(aes(ymin = D_lo_95_per_100km2, ymax = D_hi_95_per_100km2),
                       width = 0.15, linewidth = 0.8) +
-        scale_fill_manual(
-          values = c(tiger = "#D73027", common_leopard = "#4575B4"),
-          labels = c(tiger = "Tiger", common_leopard = "Common Leopard"),
-          guide = "none"
-        ) +
-        scale_x_discrete(labels = c(tiger = "Tiger", common_leopard = "Common Leopard")) +
+        scale_fill_manual(values = sp_colours, labels = sp_labels, guide = "none") +
+        scale_x_discrete(labels = sp_labels) +
         labs(
           title    = "SECR Density Estimates — South Central Bhutan 2022",
           subtitle = "Half-normal detection function; bars = 95% CI; D in individuals/100 km²",
@@ -435,7 +463,8 @@ tryCatch({
 
   for (sp in names(secr_results)) {
     res <- secr_results[[sp]]
-    sp_label <- ifelse(sp == "tiger", "Tiger", "Common Leopard")
+    sp_label <- sp_labels[sp]
+    if (is.na(sp_label)) sp_label <- sp
 
     sp_indep <- res$sp_indep %>%
       left_join(station_effort %>% select(station, latitude, longitude), by = "station")
@@ -527,11 +556,7 @@ tryCatch({
       p_detfn <- ggplot(det_fn_df, aes(x = distance_m / 1000, y = detection_prob,
                                         color = species)) +
         geom_line(linewidth = 1.2) +
-        scale_color_manual(
-          values = c(tiger = "#D73027", common_leopard = "#4575B4"),
-          labels = c(tiger = "Tiger", common_leopard = "Common Leopard"),
-          name = "Species"
-        ) +
+        scale_color_manual(values = sp_colours, labels = sp_labels, name = "Species") +
         scale_y_continuous(limits = c(0, 1), labels = percent_format()) +
         labs(
           title    = "SECR Detection Function — Half-Normal",
@@ -604,11 +629,8 @@ tryCatch({
       )) +
         geom_col(alpha = 0.85, width = 0.5) +
         geom_errorbar(width = 0.15, linewidth = 0.8) +
-        scale_fill_manual(
-          values = c(tiger = "#D73027", common_leopard = "#4575B4"),
-          guide = "none"
-        ) +
-        scale_x_discrete(labels = c(tiger = "Tiger", common_leopard = "Common Leopard")) +
+        scale_fill_manual(values = sp_colours, guide = "none") +
+        scale_x_discrete(labels = sp_labels) +
         labs(
           title    = "SECR Movement Scale (σ) — Half-Normal Detection",
           subtitle = "σ = distance where detection probability drops to g₀/e; bars = 95% CI",

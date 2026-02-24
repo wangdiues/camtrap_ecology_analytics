@@ -50,7 +50,7 @@ ANNOT_IN     = PROJECT_ROOT / "02_data" / "02_interim" / "individual_id_annotati
 OUT_DIR      = PROJECT_ROOT / "08_results" / "mark_recapture" / "auto_id"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-TARGET_SPECIES = ["tiger", "common_leopard"]
+TARGET_SPECIES = ["tiger", "common_leopard", "elephant"]
 
 # Feature extraction settings
 THUMB_SIZE   = (200, 150)   # thumbnail size for HTML report
@@ -60,6 +60,21 @@ THUMB_SIZE   = (200, 150)   # thumbnail size for HTML report
 EXPECTED_INDIVIDUALS = {
     "tiger":          10,   # ~3-5/100km², study area ~1500km² → 8-12 likely
     "common_leopard": 18,   # higher density → 15-22 likely
+    "elephant":       40,   # Asian elephant herds in S-C Bhutan; ~30-50 likely
+}
+
+# Directory name aliases (handles typos in raw image folders)
+SPECIES_DIR_ALIASES = {
+    "elephant": ["elephant", "elephants"],
+}
+
+# Max images sampled per station (per species) for large datasets.
+# Elephants trigger cameras in herds → 69k images; subsample to keep runtime tractable.
+# Set 0 to use all images.
+MAX_PER_STATION_DEFAULT = {
+    "tiger":          0,    # 1329 images — use all
+    "common_leopard": 0,    # 2045 images — use all
+    "elephant":       15,   # 92 stations × 15 = ~1380 images, ~5 min runtime
 }
 
 # DBSCAN fallback settings (used if --method dbscan)
@@ -286,19 +301,35 @@ def write_html_report(species: str, image_paths: list, labels: np.ndarray,
 # ── Main pipeline ─────────────────────────────────────────────────────────────
 
 def process_species(species: str, eps: float, min_samples: int,
-                    method: str = "agglomerative", k_override: int = 0) -> dict:
+                    method: str = "agglomerative", k_override: int = 0,
+                    max_per_station: int = -1) -> dict:
     """Run full pipeline for one species. Returns {image_path: individual_id}."""
-    prefix = "TIGER" if species == "tiger" else "LEO"
+    prefix_map = {"tiger": "TIGER", "common_leopard": "LEO", "elephant": "ELEP"}
+    prefix = prefix_map.get(species, species.upper()[:5])
     k_ind  = k_override if k_override > 0 else EXPECTED_INDIVIDUALS.get(species, 10)
 
-    # Gather all image paths for this species
+    # Per-station image cap: use CLI override if provided, else species default
+    if max_per_station < 0:
+        cap = MAX_PER_STATION_DEFAULT.get(species, 0)
+    else:
+        cap = max_per_station
+
+    # Directory name aliases (e.g. "elephants" typo)
+    sp_dirs = SPECIES_DIR_ALIASES.get(species, [species])
+
+    # Gather image paths, applying per-station cap
+    import random as _random
+    _random.seed(42)
     img_paths = []
     for stn_dir in sorted(IMG_ROOT.iterdir()):
-        sp_dir = stn_dir / species
-        if not sp_dir.is_dir():
-            continue
-        for f in sorted(sp_dir.glob("*.jpg")):
-            img_paths.append(f)
+        stn_imgs = []
+        for sp_dir_name in sp_dirs:
+            sp_dir = stn_dir / sp_dir_name
+            if sp_dir.is_dir():
+                stn_imgs.extend(sorted(sp_dir.glob("*.jpg")))
+        if cap > 0 and len(stn_imgs) > cap:
+            stn_imgs = _random.sample(stn_imgs, cap)
+        img_paths.extend(sorted(stn_imgs))
 
     print(f"\n{'='*60}")
     print(f"Species: {species}  |  Images: {len(img_paths)}  |  k={k_ind}")
@@ -388,8 +419,62 @@ def process_species(species: str, eps: float, min_samples: int,
     return id_map
 
 
+def _parse_elephant_row(img_path_abs: Path, species: str,
+                        ind_id: str, fieldnames: list) -> dict:
+    """
+    Build a CSV row dict for an image that has no template entry.
+    Parses filename convention: STATION-YYYY-MM-DD_HH-MM-SS-CAMERA_ID.jpg
+    Returns a dict with all fieldnames, filling blanks for unknown fields.
+    """
+    import re
+    fname = img_path_abs.name                   # e.g. PWS_001_Chakamari-2022-03-31_14-43-15-CA700701.jpg
+    station = img_path_abs.parent.parent.name   # e.g. PWS_001_Chakamari (two levels up from file)
+
+    # Relative image path (project-root-relative, forward slashes)
+    try:
+        rel = img_path_abs.relative_to(PROJECT_ROOT)
+        rel_path = str(rel).replace("\\", "/")
+    except ValueError:
+        rel_path = str(img_path_abs).replace("\\", "/")
+
+    # Parse date / time / camera from filename
+    # Pattern: ANYTHING-YYYY-MM-DD_HH-MM-SS-CAMERA.jpg
+    m = re.search(r"-(\d{4}-\d{2}-\d{2})_(\d{2})-(\d{2})-(\d{2})-(.+)\.jpg$",
+                  fname, re.IGNORECASE)
+    if m:
+        date_str   = m.group(1)                 # YYYY-MM-DD
+        time_str   = f"{m.group(2)}:{m.group(3)}:{m.group(4)}"   # HH:MM:SS
+        camera_id  = m.group(5)
+    else:
+        date_str  = ""
+        time_str  = ""
+        camera_id = ""
+
+    row = {fn: "" for fn in fieldnames}
+    row["image_path"]    = rel_path
+    row["station"]       = station
+    row["species"]       = species
+    row["date"]          = date_str
+    row["time"]          = time_str
+    row["camera_id"]     = camera_id
+    row["individual_id.x"] = ""
+    row["flank_visible"] = ""
+    row["image_quality"] = "AUTO-ID PROVISIONAL"
+    row["notes"]         = "AUTO-ID provisional — review HTML report"
+    row["burst_group"]   = ""
+    row["individual_id.y"] = ind_id
+    row["individual_id"]   = ind_id
+    return row
+
+
 def update_annotation_csv(id_maps: dict) -> None:
-    """Merge auto IDs back into annotation CSV and write to auto_id/."""
+    """Merge auto IDs back into annotation CSV and write to auto_id/.
+
+    For species already present in the template (tiger, common_leopard):
+      updates existing rows' individual_id column.
+    For NEW species not in the template (elephant):
+      appends new rows generated from the found image paths.
+    """
     if not ANNOT_IN.exists():
         print(f"\nAnnotation template not found: {ANNOT_IN}")
         return
@@ -397,23 +482,44 @@ def update_annotation_csv(id_maps: dict) -> None:
     rows = []
     with open(ANNOT_IN, newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
-        fieldnames = reader.fieldnames or []
+        fieldnames = list(reader.fieldnames or [])
         for row in reader:
             rows.append(row)
 
+    # Ensure individual_id columns exist in fieldnames
+    for col in ("individual_id.y", "individual_id"):
+        if col not in fieldnames:
+            fieldnames.append(col)
+
+    # Species present in the template
+    template_species = set(r.get("species", "") for r in rows)
+
+    # Step 1: update existing rows (tiger / common_leopard)
     updated = 0
     for row in rows:
         img_path = row.get("image_path", "").replace("\\", "/")
         species  = row.get("species", "")
         if species not in id_maps:
             continue
-        # Try to match path (normalize slashes)
+        fname = img_path.split("/")[-1]
         for raw_path, ind_id in id_maps[species].items():
-            if raw_path.replace("\\", "/").endswith(img_path.split("/")[-1]) or \
-               img_path.replace("\\", "/") == raw_path.replace("\\", "/"):
-                row["individual_id"] = ind_id
+            rp = raw_path.replace("\\", "/")
+            if rp.endswith(fname) or rp == img_path:
+                row["individual_id.y"] = ind_id
+                row["individual_id"]   = ind_id
                 updated += 1
                 break
+
+    # Step 2: append rows for species NOT in the template (e.g. elephant)
+    appended = 0
+    for species, path_id_map in id_maps.items():
+        if species in template_species:
+            continue
+        print(f"  Appending {len(path_id_map)} rows for new species: {species}")
+        for raw_path, ind_id in path_id_map.items():
+            new_row = _parse_elephant_row(Path(raw_path), species, ind_id, fieldnames)
+            rows.append(new_row)
+            appended += 1
 
     out_csv = OUT_DIR / "auto_id_annotation.csv"
     with open(out_csv, "w", newline="", encoding="utf-8") as f:
@@ -422,7 +528,8 @@ def update_annotation_csv(id_maps: dict) -> None:
         writer.writerows(rows)
 
     print(f"\nAnnotation CSV written: {out_csv}")
-    print(f"  Rows updated with auto-ID: {updated}/{len(rows)}")
+    print(f"  Rows updated (existing species): {updated}/{len(rows) - appended}")
+    print(f"  Rows appended (new species):     {appended}")
     print(f"\nNEXT STEPS:")
     print(f"  1. Open the HTML review reports in a browser:")
     for sp in id_maps:
@@ -452,6 +559,8 @@ def main():
                         help=f"DBSCAN eps distance threshold (default: {EPS_DEFAULT})")
     parser.add_argument("--min-samples", type=int, default=MIN_SAMPLES_DEFAULT,
                         help=f"DBSCAN min_samples (default: {MIN_SAMPLES_DEFAULT})")
+    parser.add_argument("--max-per-station", type=int, default=-1,
+                        help="Max images sampled per station (0=all, -1=species default)")
     args = parser.parse_args()
 
     species_list = TARGET_SPECIES if args.species == "all" else [args.species]
@@ -464,13 +573,16 @@ def main():
         print(f"  k        : {args.k if args.k > 0 else 'auto (EXPECTED_INDIVIDUALS)'}")
     else:
         print(f"  DBSCAN   : eps={args.eps}, min_samples={args.min_samples}")
+    cap_str = str(args.max_per_station) if args.max_per_station >= 0 else "species default"
+    print(f"  Station cap: {cap_str}")
     print(f"  Output   : {OUT_DIR}")
     print("=" * 60)
 
     id_maps = {}
     for sp in species_list:
         id_map = process_species(sp, eps=args.eps, min_samples=args.min_samples,
-                                 method=args.method, k_override=args.k)
+                                 method=args.method, k_override=args.k,
+                                 max_per_station=args.max_per_station)
         if id_map:
             id_maps[sp] = id_map
 
