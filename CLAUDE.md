@@ -29,7 +29,7 @@ RSCRIPT="/c/Program Files/R/R-4.4.0/bin/Rscript.exe"
 Stages: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`,
 `behaviormap`, `tiger_prey`, `tiger_human`, `extensions`, `bayesian`, `operational`,
 `community_ecology`, `spatial_disturbance`, `temporal_behaviour`, `community_structure`,
-`synthesis`
+`synthesis`, `advanced_models`
 
 ## Key Files
 
@@ -53,6 +53,60 @@ Stages: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`,
 | `RELEASE.md` | SemVer guide + Zenodo deposit checklist |
 | `06_docs/archival_plan.md` | Zenodo/FAIR archival workflow |
 | `06_docs/data_availability_statement.md` | Manuscript boilerplate |
+
+## Pipeline Status (as of 2026-02-24, end of session 10)
+
+### Session 10 — advanced_models stage (2026-02-24)
+
+**New stage: `advanced_models` (`03_src/02_analysis_scripts/24_advanced_models.R`)**
+
+| Section | Analysis | Key Result |
+|---------|----------|------------|
+| 2 | Two-species occupancy (unmarked `occu`) | Tiger RAI negatively affects Gaur occupancy (p<0.05); 5 focal species fitted |
+| 3 | N-mixture abundance (`pcount`, K=50) | Barking Deer per-station E[N] + spatial map; Sambar/Gaur numerically unstable |
+| 4 | Moran's I spatial autocorrelation (spdep k=5 kNN) | species_richness, wildlife_RAI, BEWS: positive clustering (p<0.05) |
+| 5 | Detection-corrected richness (ψ × (1−p)^K) | +0.14 expected false absences per station |
+| 6 | Greedy station optimisation (SAC) | 12 stations → 90% coverage; 15 stations → 95% (of 149 total) |
+| 7 | Temporal co-occurrence network (igraph, Dhat4 > 0.75) | 41 species, 201 edges; Indian Peafowl most connected (degree=17) |
+
+Outputs: 7 PNGs + 8 CSVs in `08_results/advanced_models/`
+
+**Bug fixes applied during session 10:**
+- `@AIC` slot used instead of `AIC()` generic for `unmarkedFitPCount` (avoids logLik dispatch error)
+- `as.numeric(mt$estimate["Expected/Variance"])` strips named vector row names that break `data.frame()` in spdep Moran results
+- `zero.policy = TRUE` + explicit row names on coords for `nb2listw` / `moran.test`
+
+**Stage pipeline table (complete):**
+
+| Stage | Status | Output |
+|-------|--------|--------|
+| `clean_validate` | **passing** | canonical data, detection histories |
+| `phase2` | **passing** | 22 PNGs, 8 CSVs in `08_results/phase2/` |
+| `phase3` | **passing** | 84 PNGs, 24 CSVs in `08_results/phase3/` |
+| `phase4` | **passing** | 6 PNGs, 9 CSVs, 1 RDS in `08_results/phase4/` |
+| `phase5` | **passing** | 8 PNGs, 9 CSVs, 1 RDS in `08_results/phase5/` |
+| `behaviormap` | **passing** | 2 PNGs, 1 CSV in `08_results/behaviormap/` |
+| `tiger_prey` | **passing** | 1 PNG, 6 CSVs in `08_results/tiger_prey/` |
+| `tiger_human` | **passing** | 2 PNGs, 2 CSVs in `08_results/tiger_human/` |
+| `extensions` | **passing** | 10 CSVs in `08_results/extended/` |
+| `community_ecology` | **passing** | 12 PNGs, 5 CSVs in `08_results/community_ecology/` |
+| `spatial_disturbance` | **passing** | 7 PNGs, 5 CSVs in `08_results/spatial_disturbance/` |
+| `temporal_behaviour` | **passing** | 4 PNGs, 4 CSVs in `08_results/temporal_behaviour/` |
+| `community_structure` | **passing** | 5 PNGs, 5 CSVs in `08_results/community_structure/` |
+| `synthesis` | **passing** | 7 PNGs, 5 CSVs in `08_results/synthesis/` |
+| `advanced_models` | **passing** | 7 PNGs, 8 CSVs in `08_results/advanced_models/` |
+
+**Analyses NOT implemented (feasibility constraints):**
+- **Dynamic occupancy** — single-year (2022) data; multi-season models require ≥2 survey years
+- **Species Distribution Models (SDMs)** — requires environmental raster stack beyond current GeoPackage
+- **Habitat connectivity (least-cost paths)** — requires resistance surface + circuit-theory tools (circuitscape)
+
+**Tmp script cleanup (run when desired):**
+```bash
+rm F:/camtrap_ecology_analytics/tmp_*.R F:/camtrap_ecology_analytics/tmp_*.log
+```
+
+---
 
 ## Pipeline Status (as of 2026-02-23, end of session 7)
 
