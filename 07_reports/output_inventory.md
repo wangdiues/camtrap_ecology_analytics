@@ -1,6 +1,26 @@
 # Output Inventory
 
-_Generated 2026-02-23 — 183 files in `08_results/`_
+_Generated 2026-02-24 — 263 files in `08_results/`_
+
+## advanced_models
+
+| File | Type | Size (KB) | Modified |
+|---|---|---|---|
+| `advanced_models/detection_corrected_richness.csv` | CSV | 7.6 | 2026-02-24 |
+| `advanced_models/detection_corrected_richness.png` | PNG | 157.2 | 2026-02-24 |
+| `advanced_models/moran_autocorrelation.png` | PNG | 77 | 2026-02-24 |
+| `advanced_models/moran_spatial_autocorrelation.csv` | CSV | 0.7 | 2026-02-24 |
+| `advanced_models/nmixture_abundance_estimates.csv` | CSV | 18.8 | 2026-02-24 |
+| `advanced_models/nmixture_abundance_map.png` | PNG | 369.2 | 2026-02-24 |
+| `advanced_models/nmixture_abundance_per_station.png` | PNG | 121.8 | 2026-02-24 |
+| `advanced_models/station_optimisation_curve.png` | PNG | 151.3 | 2026-02-24 |
+| `advanced_models/station_optimisation_order.csv` | CSV | 0.9 | 2026-02-24 |
+| `advanced_models/temporal_cooccurrence_network.png` | PNG | 885.1 | 2026-02-24 |
+| `advanced_models/temporal_network_centrality.csv` | CSV | 2.4 | 2026-02-24 |
+| `advanced_models/temporal_network_edges.csv` | CSV | 9.5 | 2026-02-24 |
+| `advanced_models/two_species_occ_aic_table.csv` | CSV | 0 | 2026-02-24 |
+| `advanced_models/two_species_occ_tiger_coefs.csv` | CSV | 0.3 | 2026-02-24 |
+| `advanced_models/two_species_occ_tiger_effect.png` | PNG | 89.8 | 2026-02-24 |
 
 ## audit_primary
 
@@ -25,9 +45,11 @@ _Generated 2026-02-23 — 183 files in `08_results/`_
 
 | File | Type | Size (KB) | Modified |
 |---|---|---|---|
-| `behaviormap/behaviormap_bews_map.png` | PNG | 124 | 2026-02-23 |
-| `behaviormap/behaviormap_bews_scores.png` | PNG | 74.1 | 2026-02-23 |
-| `behaviormap/behaviormap_station_metrics.csv` | CSV | 21.6 | 2026-02-23 |
+| `behaviormap/behaviormap_bews_map.png` | PNG | 137.3 | 2026-02-23 |
+| `behaviormap/behaviormap_bews_map_with_aoi.png` | PNG | 352.5 | 2026-02-23 |
+| `behaviormap/behaviormap_bews_scores.png` | PNG | 983.8 | 2026-02-23 |
+| `behaviormap/behaviormap_bews_scores_with_aoi.png` | PNG | 1734.6 | 2026-02-23 |
+| `behaviormap/behaviormap_station_metrics.csv` | CSV | 23.9 | 2026-02-23 |
 
 ## clean_validate
 
@@ -37,6 +59,41 @@ _Generated 2026-02-23 — 183 files in `08_results/`_
 | `clean_validate/data_validation_results.csv` | CSV | 0.1 | 2026-02-23 |
 | `clean_validate/drop_log.csv` | CSV | 0.7 | 2026-02-23 |
 | `clean_validate/species_name_changes.csv` | CSV | 0 | 2026-02-23 |
+
+## community_ecology
+
+| File | Type | Size (KB) | Modified |
+|---|---|---|---|
+| `community_ecology/activity_overlap_heatmap.png` | PNG | 524 | 2026-02-23 |
+| `community_ecology/activity_overlap_matrix.csv` | CSV | 33.6 | 2026-02-23 |
+| `community_ecology/lulc_guild_rai_barplot.png` | PNG | 128.2 | 2026-02-23 |
+| `community_ecology/lulc_guild_rai_table.csv` | CSV | 0.9 | 2026-02-23 |
+| `community_ecology/mesopredator_activity_overlap_comparison.png` | PNG | 64.8 | 2026-02-23 |
+| `community_ecology/mesopredator_tiger_dhole_scatter.png` | PNG | 151.5 | 2026-02-23 |
+| `community_ecology/mesopredator_tiger_leopard_scatter.png` | PNG | 155.9 | 2026-02-23 |
+| `community_ecology/phenological_heatmap.png` | PNG | 187.5 | 2026-02-23 |
+| `community_ecology/rai_heatmap.png` | PNG | 1363.6 | 2026-02-23 |
+| `community_ecology/rai_heatmap_top20.png` | PNG | 1072.4 | 2026-02-23 |
+| `community_ecology/rai_heatmap_top20_panel_A.png` | PNG | 834.1 | 2026-02-23 |
+| `community_ecology/rai_heatmap_top20_panel_B.png` | PNG | 837.4 | 2026-02-23 |
+| `community_ecology/rai_matrix.csv` | CSV | 51.3 | 2026-02-23 |
+| `community_ecology/species_accumulation.csv` | CSV | 11 | 2026-02-23 |
+| `community_ecology/species_accumulation_curve.png` | PNG | 135.1 | 2026-02-23 |
+
+## community_structure
+
+| File | Type | Size (KB) | Modified |
+|---|---|---|---|
+| `community_structure/indicator_species_table.csv` | CSV | 0.3 | 2026-02-24 |
+| `community_structure/nmds_envfit_results.csv` | CSV | 0.3 | 2026-02-24 |
+| `community_structure/nmds_scores.csv` | CSV | 9.4 | 2026-02-24 |
+| `community_structure/nmds_station_ordination.png` | PNG | 338.3 | 2026-02-24 |
+| `community_structure/prey_adequacy_tiger_scatter.png` | PNG | 190.9 | 2026-02-24 |
+| `community_structure/prey_tiger_station_table.csv` | CSV | 8.5 | 2026-02-24 |
+| `community_structure/species_cooccurrence_network.png` | PNG | 271.1 | 2026-02-24 |
+| `community_structure/species_cooccurrence_pairs.csv` | CSV | 51.2 | 2026-02-24 |
+| `community_structure/station_clusters_map.png` | PNG | 307.3 | 2026-02-24 |
+| `community_structure/tiger_spatial_use_kde.png` | PNG | 227.4 | 2026-02-24 |
 
 ## eda
 
@@ -95,9 +152,11 @@ _Generated 2026-02-23 — 183 files in `08_results/`_
 | `phase2/figures/richness_vs_effort.png` | PNG | 343.3 | 2026-02-23 |
 | `phase2/figures/seasonal_activity_patterns.png` | PNG | 219.7 | 2026-02-23 |
 | `phase2/figures/spatial_distribution_stations.png` | PNG | 388 | 2026-02-23 |
+| `phase2/figures/spatial_distribution_stations_with_aoi.png` | PNG | 952.9 | 2026-02-23 |
 | `phase2/figures/species_abundance_distribution.png` | PNG | 190.9 | 2026-02-23 |
 | `phase2/figures/species_accumulation_curves.png` | PNG | 244.6 | 2026-02-23 |
 | `phase2/figures/species_spatial_distributions.png` | PNG | 634.1 | 2026-02-23 |
+| `phase2/figures/species_spatial_distributions_with_aoi.png` | PNG | 1617.7 | 2026-02-23 |
 | `phase2/figures/temporal_overlap_matrix.png` | PNG | 177.8 | 2026-02-23 |
 | `phase2/tables/spatial_patterns_summary.csv` | CSV | 7.8 | 2026-02-23 |
 | `phase2/tables/species_modeling_recommendations.csv` | CSV | 9.1 | 2026-02-23 |
@@ -207,13 +266,16 @@ _Generated 2026-02-23 — 183 files in `08_results/`_
 | File | Type | Size (KB) | Modified |
 |---|---|---|---|
 | `phase5/figures/biodiversity_hotspots_map.png` | PNG | 485.1 | 2026-02-23 |
+| `phase5/figures/biodiversity_hotspots_map_with_aoi.png` | PNG | 1123.4 | 2026-02-23 |
 | `phase5/figures/conservation_priority_ranking.png` | PNG | 163.6 | 2026-02-23 |
 | `phase5/figures/environmental_correlation_matrix.png` | PNG | 106.4 | 2026-02-23 |
 | `phase5/figures/environmental_layers.png` | PNG | 225.6 | 2026-02-23 |
+| `phase5/figures/environmental_layers_with_aoi.png` | PNG | 1340.5 | 2026-02-23 |
 | `phase5/figures/multicriteria_decision_matrix.png` | PNG | 167.1 | 2026-02-23 |
 | `phase5/figures/priority_vs_uncertainty.png` | PNG | 168.1 | 2026-02-23 |
 | `phase5/figures/spatial_autocorrelation_by_species.png` | PNG | 114.8 | 2026-02-23 |
 | `phase5/figures/spatial_conservation_priorities.png` | PNG | 381.2 | 2026-02-23 |
+| `phase5/figures/spatial_conservation_priorities_with_aoi.png` | PNG | 1125.8 | 2026-02-23 |
 | `phase5/models/species_distribution_models.rds` | RDS | 4468.5 | 2026-02-23 |
 | `phase5/tables/biodiversity_hotspots_analysis.csv` | CSV | 10.3 | 2026-02-23 |
 | `phase5/tables/conservation_prioritization_results.csv` | CSV | 11.9 | 2026-02-23 |
@@ -231,7 +293,55 @@ _Generated 2026-02-23 — 183 files in `08_results/`_
 | File | Type | Size (KB) | Modified |
 |---|---|---|---|
 | `pipeline/evaluation_results.md` | MD | 29.1 | 2026-02-22 |
-| `pipeline/stage_execution_log.csv` | CSV | 14.7 | 2026-02-23 |
+| `pipeline/stage_execution_log.csv` | CSV | 16.4 | 2026-02-24 |
+
+## spatial_disturbance
+
+| File | Type | Size (KB) | Modified |
+|---|---|---|---|
+| `spatial_disturbance/conflict_risk_map.png` | PNG | 367.7 | 2026-02-24 |
+| `spatial_disturbance/conflict_risk_scores.csv` | CSV | 21.7 | 2026-02-24 |
+| `spatial_disturbance/disturbance_building_megafauna.png` | PNG | 272.2 | 2026-02-24 |
+| `spatial_disturbance/disturbance_gradient_road.png` | PNG | 602.3 | 2026-02-24 |
+| `spatial_disturbance/riparian_corridor_richness.png` | PNG | 78.6 | 2026-02-24 |
+| `spatial_disturbance/road_crossing_hotspots.png` | PNG | 233.8 | 2026-02-24 |
+| `spatial_disturbance/road_crossing_stations.csv` | CSV | 1.8 | 2026-02-24 |
+| `spatial_disturbance/station_disturbance_metrics.csv` | CSV | 19.5 | 2026-02-24 |
+| `spatial_disturbance/station_water_distance.csv` | CSV | 16.8 | 2026-02-24 |
+| `spatial_disturbance/water_distance_boxplot.png` | PNG | 85.5 | 2026-02-24 |
+| `spatial_disturbance/water_distance_ungulate_scatter.png` | PNG | 248.1 | 2026-02-24 |
+
+## synthesis
+
+| File | Type | Size (KB) | Modified |
+|---|---|---|---|
+| `synthesis/bews_occupancy_stability_table.csv` | CSV | 1.4 | 2026-02-24 |
+| `synthesis/bews_vs_ecology_metrics.png` | PNG | 401.3 | 2026-02-24 |
+| `synthesis/bews_vs_occupancy_stability.png` | PNG | 188 | 2026-02-24 |
+| `synthesis/conservation_priority_enhanced.csv` | CSV | 33.7 | 2026-02-24 |
+| `synthesis/conservation_priority_map.png` | PNG | 397.2 | 2026-02-24 |
+| `synthesis/environmental_correlates.csv` | CSV | 5.2 | 2026-02-24 |
+| `synthesis/environmental_correlates_heatmap.png` | PNG | 252.6 | 2026-02-24 |
+| `synthesis/master_station_table.csv` | CSV | 48.9 | 2026-02-24 |
+| `synthesis/occupancy_stability_by_guild.csv` | CSV | 1.1 | 2026-02-24 |
+| `synthesis/occupancy_stability_landscape.png` | PNG | 305.8 | 2026-02-24 |
+| `synthesis/occupancy_vs_rai.csv` | CSV | 0.3 | 2026-02-24 |
+| `synthesis/occupancy_vs_rai_scatter.png` | PNG | 146.3 | 2026-02-24 |
+| `synthesis/species_summary_table1.csv` | CSV | 7.8 | 2026-02-24 |
+| `synthesis/station_metric_correlation_matrix.png` | PNG | 326.7 | 2026-02-24 |
+| `synthesis/station_metric_correlations.csv` | CSV | 5.1 | 2026-02-24 |
+
+## temporal_behaviour
+
+| File | Type | Size (KB) | Modified |
+|---|---|---|---|
+| `temporal_behaviour/conditional_diel_activity.png` | PNG | 521.9 | 2026-02-24 |
+| `temporal_behaviour/conditional_diel_overlap_table.csv` | CSV | 0.5 | 2026-02-24 |
+| `temporal_behaviour/diel_guild_partitioning.png` | PNG | 255 | 2026-02-24 |
+| `temporal_behaviour/moon_phase_correlation.csv` | CSV | 0.4 | 2026-02-24 |
+| `temporal_behaviour/moon_phase_detections.png` | PNG | 562.7 | 2026-02-24 |
+| `temporal_behaviour/seasonal_community_shift_heatmap.png` | PNG | 235.4 | 2026-02-24 |
+| `temporal_behaviour/seasonal_rai_comparison.csv` | CSV | 4.6 | 2026-02-24 |
 
 ## tiger_human
 
