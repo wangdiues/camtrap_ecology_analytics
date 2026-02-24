@@ -56,6 +56,21 @@ theme_set(
     )
 )
 
+# Helper: safely extract parameter from secr predict() output.
+# In secr >= 4.6, predict() returns a single data.frame (rows = parameters);
+# in older versions it returned a named list of data.frames.
+secr_param <- function(ests, param, col = "estimate") {
+  if (is.data.frame(ests)) {
+    # New format: rows named "D", "g0", "sigma" (or by position)
+    rn <- trimws(rownames(ests))
+    idx <- which(rn == param)
+    if (length(idx) == 0) idx <- switch(param, D = 1L, g0 = 2L, sigma = 3L)
+    as.numeric(ests[idx, col])
+  } else if (is.list(ests) && !is.null(ests[[param]])) {
+    as.numeric(ests[[param]][[col]])
+  } else NA_real_
+}
+
 out_dir <- file.path(cfg$paths$results_dir, "mark_recapture")
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
@@ -182,12 +197,20 @@ fit_secr_species <- function(sp_name, occasion_days = 7) {
     return(NULL)
   }
 
-  # Define occasions (weekly windows)
-  all_dates  <- sp_annot$date_dt
-  min_date   <- min(all_dates, na.rm = TRUE)
-  max_date   <- max(all_dates, na.rm = TRUE)
+  # Define occasions (weekly windows) — clamp to sensible survey window
+  all_dates <- sp_annot$date_dt
+  all_dates <- all_dates[!is.na(all_dates) &
+                           all_dates >= as.Date("2020-01-01") &
+                           all_dates <= as.Date("2025-12-31")]
+  if (length(all_dates) == 0) {
+    message(sprintf("[25]   %s: no valid dates found", sp_name)); return(NULL)
+  }
+  min_date   <- min(all_dates)
+  max_date   <- max(all_dates)
   occ_breaks <- seq(min_date, max_date + occasion_days, by = occasion_days)
   n_occ      <- length(occ_breaks) - 1
+  cat(sprintf("[25]   %s date range: %s to %s → %d occasions\n",
+              sp_name, min_date, max_date, n_occ))
 
   # Apply independence filter: one detection per individual per station per occasion
   sp_indep <- sp_annot %>%
@@ -249,10 +272,20 @@ fit_secr_species <- function(sp_name, occasion_days = 7) {
   cat(sprintf("[25]   %s: %d individuals, %d occasions, %d detections\n",
               sp_name, length(individuals), n_occ, nrow(sp_indep)))
 
+  # Habitat mask: trapbuffer with species-appropriate scale
+  # Tiger sigma ~5-10 km → buffer 4×sigma = 30 km
+  # Leopard sigma ~2-5 km → buffer 4×sigma = 15 km
+  buf_m <- if (grepl("tiger", sp_name, ignore.case = TRUE)) 30000 else 15000
+  mask_obj <- tryCatch(
+    make.mask(traps_obj, buffer = buf_m, type = "trapbuffer", spacing = 2000),
+    error = function(e) NULL
+  )
+
   # Fit null SECR model (half-normal detection function)
   # sigma in metres; D in individuals / hectare (convert later)
   m_null <- tryCatch(
     secr.fit(capthist_obj,
+             mask     = mask_obj,
              model    = list(D ~ 1, g0 ~ 1, sigma ~ 1),
              detectfn = "HN",        # half-normal
              trace    = FALSE,
@@ -304,10 +337,10 @@ tryCatch({
       if (is.null(ests)) next
 
       # D is in individuals/hectare; convert to /100km²
-      D_ha    <- ests$D["estimate"]
-      D_se_ha <- ests$D["SE.estimate"]
-      D_lo_ha <- ests$D["lcl"]
-      D_hi_ha <- ests$D["ucl"]
+      D_ha    <- secr_param(ests, "D", "estimate")
+      D_se_ha <- secr_param(ests, "D", "SE.estimate")
+      D_lo_ha <- secr_param(ests, "D", "lcl")
+      D_hi_ha <- secr_param(ests, "D", "ucl")
 
       D_per100km2    <- D_ha    * 10000
       D_se_per100km2 <- D_se_ha * 10000
@@ -315,7 +348,7 @@ tryCatch({
       D_hi_per100km2 <- D_hi_ha * 10000
 
       # Survey area (convex hull of station coordinates + sigma buffer)
-      sigma_m <- ests$sigma["estimate"]
+      sigma_m <- secr_param(ests, "sigma", "estimate")
       stn_sf  <- res$stn_coords %>%
         st_as_sf(coords = c("x", "y"), crs = 32646)
       survey_area_ha <- tryCatch({
@@ -339,12 +372,12 @@ tryCatch({
         D_lo_95_per_100km2 = round(D_lo_per100km2, 4),
         D_hi_95_per_100km2 = round(D_hi_per100km2, 4),
         sigma_m            = round(sigma_m, 1),
-        g0                 = round(ests$g0["estimate"], 4),
+        g0                 = round(secr_param(ests, "g0", "estimate"), 4),
         survey_area_ha     = round(survey_area_ha, 1),
         N_est              = round(N_est, 1),
         N_lo_95            = round(N_lo, 1),
         N_hi_95            = round(N_hi, 1),
-        AIC                = round(AIC(m), 2),
+        AIC                = round(as.numeric(AIC(m)$AIC), 2),
         stringsAsFactors   = FALSE
       )
 
@@ -474,8 +507,8 @@ tryCatch({
       ests <- tryCatch(predict(res$model), error = function(e) NULL)
       if (is.null(ests)) next
 
-      g0    <- ests$g0["estimate"]
-      sigma <- ests$sigma["estimate"]
+      g0    <- secr_param(ests, "g0",    "estimate")
+      sigma <- secr_param(ests, "sigma", "estimate")
 
       # Half-normal detection function: g(d) = g0 * exp(-d²/(2σ²))
       d_seq <- seq(0, sigma * 4, length.out = 200)
@@ -532,9 +565,9 @@ tryCatch({
       ests <- tryCatch(predict(res$model), error = function(e) NULL)
       if (is.null(ests)) next
 
-      sigma_m <- ests$sigma["estimate"]
-      sigma_lo <- ests$sigma["lcl"]
-      sigma_hi <- ests$sigma["ucl"]
+      sigma_m  <- secr_param(ests, "sigma", "estimate")
+      sigma_lo <- secr_param(ests, "sigma", "lcl")
+      sigma_hi <- secr_param(ests, "sigma", "ucl")
 
       # Effective Detection Radius (EDR) = sigma × sqrt(2π) / 2 for HN
       edr_m <- sigma_m * sqrt(2 * pi) / 2
@@ -548,9 +581,9 @@ tryCatch({
         sigma_hi_m     = round(sigma_hi, 1),
         EDR_m          = round(edr_m, 1),
         MMDM_proxy_km  = round(mmdm_proxy_km, 2),
-        g0             = round(ests$g0["estimate"], 4),
-        g0_lo          = round(ests$g0["lcl"], 4),
-        g0_hi          = round(ests$g0["ucl"], 4),
+        g0             = round(secr_param(ests, "g0", "estimate"), 4),
+        g0_lo          = round(secr_param(ests, "g0", "lcl"), 4),
+        g0_hi          = round(secr_param(ests, "g0", "ucl"), 4),
         stringsAsFactors = FALSE
       )
 
