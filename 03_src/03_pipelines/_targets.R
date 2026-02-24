@@ -47,6 +47,9 @@ stage_deps <- list(
   ),
   advanced_models = c(
     "stage_synthesis", "stage_phase3", "stage_community_ecology"
+  ),
+  mark_recapture = c(
+    "stage_clean_validate"
   )
 )
 

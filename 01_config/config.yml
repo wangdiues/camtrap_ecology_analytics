@@ -72,6 +72,9 @@ stages:
   advanced_models:
     scripts:
       - 24_advanced_models.R
+  mark_recapture:
+    scripts:
+      - 25_mark_recapture.R
 
 
 # Optional manual tools — NOT pipeline stages; run interactively when needed:

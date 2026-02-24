@@ -17,7 +17,8 @@ ct_stage_map <- function() {
     temporal_behaviour = "stage_temporal_behaviour",
     community_structure = "stage_community_structure",
     synthesis = "stage_synthesis",
-    advanced_models = "stage_advanced_models"
+    advanced_models = "stage_advanced_models",
+    mark_recapture  = "stage_mark_recapture"
   )
 }
 
