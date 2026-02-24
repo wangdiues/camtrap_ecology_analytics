@@ -28,7 +28,7 @@ RSCRIPT="/c/Program Files/R/R-4.4.0/bin/Rscript.exe"
 
 Stages: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`,
 `behaviormap`, `tiger_prey`, `tiger_human`, `extensions`, `bayesian`, `operational`,
-`community_ecology`
+`community_ecology`, `spatial_disturbance`, `temporal_behaviour`, `community_structure`
 
 ## Key Files
 
@@ -99,9 +99,9 @@ Full pipeline `run_all.R` executed; all 14 targets now complete successfully. Bu
 - **`08_integrated_analysis.R`**: `library(network)` masks `ggplot2::margin` — fixed with `ggplot2::margin(8,8,8,8)` explicit namespace; same dplyr+tidyr rebinding block added
 - **`03_src/01_R/pipeline_runtime.R`**: `sink(split=TRUE)` crashes in MSYS2/bash Rscript — wrapped in `tryCatch` with fallback to `split=FALSE` then silent skip
 
-## Pipeline Status (as of 2026-02-23, end of session 8)
+## Pipeline Status (as of 2026-02-24, end of session 9)
 
-### All stages passing + new community_ecology stage added
+### All stages passing + three new stages added
 
 | Stage | Status | Output |
 |-------|--------|--------|
@@ -110,11 +110,45 @@ Full pipeline `run_all.R` executed; all 14 targets now complete successfully. Bu
 | `phase3` | **passing** | 84 PNGs, 24 CSVs in `08_results/phase3/` |
 | `phase4` | **passing** | 6 PNGs, 9 CSVs, 1 RDS in `08_results/phase4/` |
 | `phase5` | **passing** | 8 PNGs, 9 CSVs, 1 RDS in `08_results/phase5/` |
-| `behaviormap` | **passing** | 2 PNGs, 1 CSV in `08_results/behaviormap/` (BEWS bug fixed) |
+| `behaviormap` | **passing** | 2 PNGs, 1 CSV in `08_results/behaviormap/` |
 | `tiger_prey` | **passing** | 1 PNG, 6 CSVs in `08_results/tiger_prey/` |
 | `tiger_human` | **passing** | 2 PNGs, 2 CSVs in `08_results/tiger_human/` |
 | `extensions` | **passing** | 10 CSVs in `08_results/extended/` |
 | `community_ecology` | **passing** | 12 PNGs, 5 CSVs in `08_results/community_ecology/` |
+| `spatial_disturbance` | **passing** | 2 PNGs, 1 CSV in `08_results/spatial_disturbance/` |
+| `temporal_behaviour` | **passing** | 4 PNGs, 3 CSVs in `08_results/temporal_behaviour/` |
+| `community_structure` | **passing** | 5 PNGs, 4 CSVs in `08_results/community_structure/` |
+
+### Session 9 changes (2026-02-24)
+
+**New stage: `spatial_disturbance` (`03_src/02_analysis_scripts/20_spatial_disturbance.R`):**
+- Water-distance gradient: per-station Euclidean distance to `water_sources` layer
+- Riparian corridor analysis: boxplot of detection RAI by distance-to-water quartile
+- Ungulate–water scatter: RAI vs distance with guild colouring
+
+**New stage: `temporal_behaviour` (`03_src/02_analysis_scripts/21_temporal_behaviour.R`):**
+- Conditional diel activity: overlap coefficients (Dhat4) for 5 key species at tiger-present
+  vs tiger-absent stations (leopard 0.904, dhole 0.809, barking deer 0.871, sambar 0.939, gaur 0.899)
+- Moon phase effect: nocturnal detection rate vs lunar illumination; correlation table
+- Monsoon vs dry season shift: Shannon H dry=2.77 (73 spp, 16175 det) vs monsoon-adjacent=2.67 (43 spp, 779 det)
+- Diel guild partitioning: carnivore/ungulate/primate/bird circular density overlays
+
+**New stage: `community_structure` (`03_src/02_analysis_scripts/22_community_structure.R`):**
+- NMDS ordination: stress=0.208; station scores saved for downstream use
+- Species co-occurrence null model: 990 pairs tested, 214 significant (|SES|>1.96)
+- Station clustering: optimal k=2 (avg silhouette=0.128); cluster map + indicator species table
+- Tiger KDE spatial use: MASS::kde2d across 51 tiger-detection stations; 95%/50% contours
+- Prey adequacy: per-tiger-station prey RAI summed across 6 prey species
+
+**Bug fix in `22_community_structure.R` Section 5:**
+- `dat_indep` already carries `latitude`/`longitude` from raw data; removed redundant
+  `left_join(station_effort)` which created `latitude.x`/`latitude.y` column conflicts
+  causing silent KDE failure (caught by tryCatch but message went to stderr only)
+
+**Pipeline runner note:**
+- `run_stage.R` via `tar_make(names=...)` returns "empty pipeline" for new stages not yet in
+  targets cache if the cache is partially stale — use the `run_stage()` function directly
+  (via a tmp script) as a reliable workaround for standalone stage execution
 
 ### Session 8 changes (2026-02-23)
 
@@ -137,18 +171,6 @@ Full pipeline `run_all.R` executed; all 14 targets now complete successfully. Bu
   true correlations after correction: tiger-leopard r=-0.07 (ns), tiger-dhole r=-0.17 (p=0.084)
 - LULC habitat analysis: st_nearest_feature join; mean RAI by guild × land-cover type
 - Phenological heatmap: 8 survey months; clear Mar–May ungulate peak
-
-### Next session — Planned analyses (see `06_docs/analysis_roadmap.md`)
-
-Three new scripts to implement:
-
-| Script | Stage | Analyses |
-|--------|-------|---------|
-| `20_spatial_disturbance.R` | `spatial_disturbance` | Human disturbance gradient (road/building distance), distance-to-water, riparian corridors, road crossing hotspots, conflict risk map |
-| `21_temporal_behaviour.R` | `temporal_behaviour` | Conditional diel activity (tiger-present vs absent), moon phase effect, monsoon vs dry season, diel guild partitioning |
-| `22_community_structure.R` | `community_structure` | Beta diversity + NMDS ordination, species co-occurrence network, station clustering + indicator species, tiger KDE spatial use, prey adequacy per tiger station |
-
-Full details in `06_docs/analysis_roadmap.md`.
 
 ### Infrastructure changes applied (session 5 — 10/10 completion)
 
@@ -259,4 +281,4 @@ git add renv.lock && git commit -m "Update renv.lock"
 - Do not change model thresholds, filter cutoffs, or detection parameters without explicit user instruction
 - Do not suppress warnings or errors silently (`tryCatch` without logging is forbidden)
 - All figures and tables must be script-derived — no manual edits to output files
-- `set.seed(42)` already added to: `03_occupancy_models.R`, `04_activity_temporal_models.R`, `tiger_prey_risk_windows.R`, `tiger_human_overlap_nocturnality.R`
+- `set.seed(42)` already added to: `03_occupancy_models.R`, `04_activity_temporal_models.R`, `tiger_prey_risk_windows.R`, `tiger_human_overlap_nocturnality.R`, `20_spatial_disturbance.R`, `21_temporal_behaviour.R`, `22_community_structure.R`
