@@ -90,7 +90,8 @@ data <- data %>%
     temp_proxy = sin(2 * pi * (julian_day - 80) / 365)  # Peak in summer
   )
 
-# Select species with sufficient data for activity analysis (>200 detections)
+# Activity analysis: >= 200 detections for kernel density estimation.
+# Sufficient for 24-hour bandwidth kernel estimation of diel activity patterns.
 species_counts <- data %>%
   count(Species, sort = TRUE)
 
@@ -545,6 +546,10 @@ activity_classification <- data.frame(
   Activity_Type = sapply(activity_patterns, function(x) {
     primary_peak <- x$peak_times[1]
     if(is.na(primary_peak)) return("Unknown")
+    # Activity classification thresholds based on circular peak hour.
+    # 05:00-09:00 Dawn, 09:00-17:00 Diurnal, 17:00-21:00 Dusk, else Nocturnal.
+    # These are standard simplified boundaries; continuous kernel density
+    # overlap (Dhat4) provides more nuanced species comparisons.
     if(primary_peak >= 5 & primary_peak <= 9) return("Dawn Active")
     else if(primary_peak >= 9 & primary_peak <= 17) return("Diurnal")
     else if(primary_peak >= 17 & primary_peak <= 21) return("Dusk Active")

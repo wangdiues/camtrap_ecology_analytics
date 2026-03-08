@@ -4,13 +4,16 @@
 
 init_pipeline_logging <- function(cfg) {
   log_cfg_path <- "01_config/logging.yml"
-  if (!file.exists(log_cfg_path) || !requireNamespace("yaml", quietly = TRUE)) {
-    return(invisible(NULL))
+  if (!requireNamespace("yaml", quietly = TRUE)) {
+    stop("Package 'yaml' is required for pipeline logging.", call. = FALSE)
+  }
+  if (!file.exists(log_cfg_path)) {
+    stop(sprintf("Configuration file '%s' not found.", log_cfg_path), call. = FALSE)
   }
   log_cfg <- yaml::read_yaml(log_cfg_path)$logging
   if (!isTRUE(log_cfg$write_to_file)) return(invisible(NULL))
 
-  log_path <- log_cfg$file_path %||% "logs/pipeline.log"
+  log_path <- log_cfg$file_path %||% "09_logs/pipeline.log"
   dir.create(dirname(log_path), recursive = TRUE, showWarnings = FALSE)
 
   # Append-mode sink: messages go to file AND console.

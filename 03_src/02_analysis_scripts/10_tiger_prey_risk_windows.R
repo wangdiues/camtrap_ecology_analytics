@@ -239,6 +239,11 @@ dat_prey  <- dat_indep %>% filter(species %in% prey_species)
 # Run overlap for each prey separately
 overlap_results <- map_dfr(prey_species, function(pr) {
   prey_df <- dat_prey %>% filter(species == pr)
+  # Ridout & Linkie (2009) recommend >= 75 detections for reliable overlap
+
+  if (nrow(prey_df) >= 20 && nrow(prey_df) < 75) {
+    warning(sprintf("Species %s has %d detections (<75) -- overlap estimate may be unreliable", pr, nrow(prey_df)))
+  }
   if (nrow(dat_tiger) < 20 | nrow(prey_df) < 20) {
     return(tibble(
       predator = tiger_name,

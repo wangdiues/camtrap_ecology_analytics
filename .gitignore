@@ -42,6 +42,10 @@ outputs_*/
 *.jpeg
 
 # Logs — keep directory structure, ignore log content
-logs/*.log
+09_logs/*.log
+
+# Temporary debug files
+tmp_*.R
+tmp_*.log
 
 # Keep documentation assets tracked explicitly if needed by removing patterns above.

@@ -132,6 +132,13 @@ dat_indep <- dat_indep %>%
 dat_tiger <- dat_indep %>% filter(is_tiger)
 dat_human <- dat_indep %>% filter(is_human)
 
+# Ridout & Linkie (2009) recommend >= 75 detections for reliable overlap
+if (nrow(dat_tiger) < 75) {
+  warning(sprintf("Tiger has %d detections (<75) -- overlap estimate may be unreliable", nrow(dat_tiger)))
+}
+if (nrow(dat_human) < 75) {
+  warning(sprintf("Human has %d detections (<75) -- overlap estimate may be unreliable", nrow(dat_human)))
+}
 if (nrow(dat_tiger) < 20 | nrow(dat_human) < 20) {
   warning("Low number of tiger or human events for robust overlap analysis.")
 }

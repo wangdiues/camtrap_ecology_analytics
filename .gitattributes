@@ -1,0 +1,17 @@
+# Ensure R scripts use LF line endings
+*.R text eol=lf
+*.qmd text eol=lf
+
+# Ensure shell scripts use LF line endings
+*.sh text eol=lf
+Makefile text eol=lf
+
+# YAML and Markdown
+*.yml text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf
+
+# Git LFS for large binary files (enable when git lfs is installed)
+# *.tif filter=lfs diff=lfs merge=lfs -text
+# *.tiff filter=lfs diff=lfs merge=lfs -text
+# *.rds filter=lfs diff=lfs merge=lfs -text

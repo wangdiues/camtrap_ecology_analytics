@@ -70,7 +70,7 @@ jobs:
         with:
           name: ci-failure-artifacts
           path: |
-            logs/
+            09_logs/
             08_results/pipeline/
             07_reports/pipeline/
           retention-days: 7
