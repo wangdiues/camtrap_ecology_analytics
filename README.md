@@ -1,6 +1,7 @@
 # camtrap_ecology_analytics
 
 [![CI](https://github.com/wangdiues/camtrap_ecology_analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/wangdiues/camtrap_ecology_analytics/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 Camera-trap ecology analytics workflow for South-Central Bhutan.
 
@@ -93,7 +94,7 @@ Rscript 05_tools/00_permanent/12_finalize_lockfile.R
 Rscript 05_tools/00_permanent/15_verify_determinism.R
 ```
 
-Supported stage names: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`, `behaviormap`, `tiger_prey`, `tiger_human`, `extensions`, `bayesian`, `operational`.
+Supported stage names: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`, `behaviormap`, `tiger_prey`, `tiger_human`, `extensions`, `bayesian`, `operational`, `community_ecology`, `spatial_disturbance`, `temporal_behaviour`, `community_structure`, `synthesis`, `advanced_models`, `mark_recapture`.
 
 ## Expected Outputs
 
@@ -108,6 +109,15 @@ Supported stage names: `clean_validate`, `covariates`, `phase2`, `phase3`, `phas
 | `tiger_prey` | 1 PNG | 6 CSVs | — | Risk windows, prey sequences |
 | `tiger_human` | 2 PNGs | 2 CSVs | — | Tiger-human overlap, nocturnality |
 | `extensions` | — | 10 CSVs | — | Priority ranking, extended analytics |
+| `bayesian` | — | 4 CSVs | — | Beta-binomial posteriors, sensitivity |
+| `operational` | — | 5 CSVs | — | Quality gates, alerts, uncertainty |
+| `community_ecology` | 12 PNGs | 5 CSVs | — | RAI heatmap, accumulation, overlap |
+| `spatial_disturbance` | 7 PNGs | 5 CSVs | — | Water distance, road crossings |
+| `temporal_behaviour` | 4 PNGs | 4 CSVs | — | Diel shifts, moon phase, monsoon |
+| `community_structure` | 5 PNGs | 5 CSVs | — | NMDS, co-occurrence, KDE |
+| `synthesis` | 7 PNGs | 8 CSVs | — | Master table, conservation priority |
+| `advanced_models` | 7 PNGs | 8 CSVs | — | N-mixture, Moran's I, SAC |
+| `mark_recapture` | — | 2 CSVs | 1 RDS | SECR density estimates |
 
 Run `Rscript 05_tools/00_permanent/08_build_output_inventory.R` to regenerate a full inventory at `07_reports/output_inventory.md`.
 
@@ -123,3 +133,21 @@ Raw image directory names in `02_data/04_raw/images/` reflect original field nam
 - Project guideline integration docs: `06_docs/camera_trap_project_guideline.md`.
 - Local dependency install policy: use `renv` with `use.cache(FALSE)` so packages stay inside this repo.
 - Do **not** use `plan(multisession)` inside analysis scripts — `crew` already provides stage-level parallelism; nested workers hang on Windows.
+
+## Docker
+
+```bash
+docker build -t camtrap_ecology_analytics:latest .
+docker compose up
+```
+
+To add new data while running in Docker:
+1. Copy data to `02_data/` on host (not inside container)
+2. Restart container: `docker compose down && docker compose up`
+
+## Data Access
+
+For data access requests, contact:
+- **Primary:** Wangdi
+- **Data use agreement:** Required for commercial use
+- See `06_docs/data_availability_statement.md` for full details

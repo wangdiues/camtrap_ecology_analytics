@@ -9,7 +9,7 @@ abstract: >
   spatiotemporal overlap studies.
 version: "0.1.0"
 date-released: 2026-02-19
-license: "Proprietary"
+license: "MIT"
 repository-code: "https://github.com/wangdiues/camtrap_ecology_analytics"
 keywords:
   - camera-trap
