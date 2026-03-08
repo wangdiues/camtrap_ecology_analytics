@@ -298,10 +298,10 @@ cat("MCMC settings: ", n_batch * batch_length, "iterations,", n_burn, "burn-in,"
 
 # Validate array dimensions before passing to msPGOcc
 stopifnot(
-  "y must be 3D array" = length(dim(ms_data$y)) == 3,
-  "y dim 1 = n_stations" = dim(ms_data$y)[1] == length(all_stations),
-  "y dim 2 = n_occasions" = dim(ms_data$y)[2] == n_occasions,
-  "y dim 3 = n_species" = dim(ms_data$y)[3] == length(species_list)
+  "y must be 3D array"   = length(dim(ms_data$y)) == 3,
+  "y dim 1 = n_stations" = dim(ms_data$y)[1] == ms_data$n_stations,
+  "y dim 2 = n_occasions" = dim(ms_data$y)[2] == ms_data$n_occasions,
+  "y dim 3 = n_species"  = dim(ms_data$y)[3] == ms_data$n_species
 )
 
 # Fit community occupancy model
