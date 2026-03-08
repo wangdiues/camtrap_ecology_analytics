@@ -18,7 +18,7 @@ Before tagging a release:
 
 - [ ] All pipeline stages pass: `"$RSCRIPT" run_all.R`
 - [ ] Repository validation passes: `"$RSCRIPT" 05_tools/00_permanent/01_validate_repo.R`
-- [ ] All tests pass: `"$RSCRIPT" 04_tests/testthat.R`
+- [ ] All tests pass: `"$RSCRIPT" 04_tests/test-00-testthat.R`
 - [ ] `renv.lock` is up-to-date: `"$RSCRIPT" -e "renv::snapshot(prompt=FALSE)"`
 - [ ] `CHANGELOG.md` has an entry for this version (move from `[Unreleased]` to `[X.Y.Z]`)
 - [ ] `CITATION.cff` `version:` and `date-released:` fields are updated

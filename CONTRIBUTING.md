@@ -22,7 +22,7 @@ renv::restore(prompt = FALSE)
 3. Run the test suite:
 
 ```bash
-Rscript 04_tests/testthat.R
+Rscript 04_tests/test-00-testthat.R
 ```
 
 4. Validate repository integrity:
@@ -44,7 +44,7 @@ git checkout -b feature/my-change main
 3. Run the test suite and repo validation:
 
 ```bash
-Rscript 04_tests/testthat.R
+Rscript 04_tests/test-00-testthat.R
 Rscript 05_tools/00_permanent/01_validate_repo.R
 ```
 
@@ -101,7 +101,7 @@ Rscript -e "setwd('F:/camtrap_ecology_analytics'); source('03_src/01_R/pipeline_
 ## Testing
 
 - Test files live in `04_tests/` and use the `testthat` framework.
-- Run all tests: `Rscript 04_tests/testthat.R`
+- Run all tests: `Rscript 04_tests/test-00-testthat.R`
 - When adding a new test file, follow the naming convention `test-NN-description.R`.
 - Tests should set and restore the working directory using `on.exit(setwd(old_wd))`.
 
@@ -122,7 +122,7 @@ Prefix the summary with a verb: `Add`, `Fix`, `Update`, `Remove`, `Refactor`.
 
 Before submitting a pull request, verify:
 
-- [ ] All tests pass (`Rscript 04_tests/testthat.R`)
+- [ ] All tests pass (`Rscript 04_tests/test-00-testthat.R`)
 - [ ] Repo validation passes (`Rscript 05_tools/00_permanent/01_validate_repo.R`)
 - [ ] No temporary files (`tmp_*.R`, `tmp_*.log`) are included
 - [ ] `CHANGELOG.md` is updated with a summary of changes

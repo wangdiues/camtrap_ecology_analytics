@@ -125,7 +125,8 @@ station_bio_22 <- if (file.exists(bio_path_22)) {
   NULL
 }
 
-# Trap-nights per station
+# Trap-nights per station — setup→retrieval span (primary) + detection span (cross-check)
+# See 06_docs/known_limitations.md (Trap night calculation).
 station_effort <- dat %>%
     distinct(station, setup_date, retrieval_date, latitude, longitude) %>%
     mutate(
@@ -136,6 +137,18 @@ station_effort <- dat %>%
         trap_nights     = pmax(as.numeric(retrieval_final - setup_final), 1)
     ) %>%
     select(station, latitude, longitude, setup_final, retrieval_final, trap_nights)
+
+# Add operational_days (first→last detection) as conservative effort cross-check
+op_days_22 <- dat %>%
+    group_by(station) %>%
+    summarise(
+        first_detection  = as.Date(min(dt, na.rm = TRUE)),
+        last_detection   = as.Date(max(dt, na.rm = TRUE)),
+        operational_days = pmax(as.numeric(last_detection - first_detection) + 1, 1),
+        .groups = "drop"
+    )
+station_effort <- station_effort %>%
+    left_join(op_days_22, by = "station")
 
 # Independent detections (20-min threshold)
 dat_indep <- dat %>%

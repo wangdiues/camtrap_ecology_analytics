@@ -33,7 +33,7 @@ schemas <- c(
 invisible(lapply(schemas, assert_non_empty))
 
 tests <- c(
-  "04_tests/testthat.R",
+  "04_tests/test-00-testthat.R",
   "04_tests/test-01-architecture.R",
   "04_tests/test-02-data-contracts.R",
   "04_tests/test-03-cleaning-rules.R",

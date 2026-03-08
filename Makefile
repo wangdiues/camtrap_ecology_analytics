@@ -22,7 +22,7 @@ stage:
 
 ## Run all tests
 test:
-	$(RSCRIPT) 04_tests/testthat.R
+	$(RSCRIPT) 04_tests/test-00-testthat.R
 
 ## Run repository integrity validation
 validate:

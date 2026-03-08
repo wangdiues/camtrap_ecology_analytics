@@ -9,7 +9,7 @@ Sys.setenv(CAMTRAP_PROJ_ROOT = normalizePath("."))
 
 test_files <- sort(list.files(
   "04_tests",
-  pattern    = "^test-.*\\.[Rr]$",
+  pattern    = "^test-[0-9][1-9].*\\.[Rr]$",  # test-01…test-99; excludes this runner (test-00-*)
   full.names = TRUE
 ))
 

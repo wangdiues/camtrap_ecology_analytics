@@ -112,6 +112,11 @@ if (length(unmapped) > 0) message(sprintf("[19] %d species not in lookup: %s",
   length(unmapped), paste(head(unmapped, 5), collapse = ", ")))
 
 # Trap-nights per station (date-swap correction for inverted dates)
+# PRIMARY metric: setup → retrieval span (assumes continuous operation).
+# ALTERNATIVE: operational_days = first → last detection date (more conservative;
+#   avoids crediting effort during camera failures, SD swaps, battery deaths).
+#   Both are reported; trap_nights is used for RAI to be consistent with prior stages.
+#   See 06_docs/known_limitations.md (Trap night calculation).
 station_effort <- dat %>%
   distinct(station, setup_date, retrieval_date, latitude, longitude) %>%
   mutate(
@@ -119,11 +124,29 @@ station_effort <- dat %>%
     retrieval_dt  = to_date_flexible(retrieval_date),
     setup_final   = pmin(setup_dt, retrieval_dt, na.rm = TRUE),
     retrieval_final = pmax(setup_dt, retrieval_dt, na.rm = TRUE),
-    # Trap nights: total span from setup to retrieval (camera failures unquantified).
-    # See 06_docs/known_limitations.md for discussion of this assumption.
     trap_nights   = pmax(as.numeric(retrieval_final - setup_final), 1)
   ) %>%
   select(station, latitude, longitude, setup_final, retrieval_final, trap_nights)
+
+# Compute operational_days (first→last detection) as cross-check
+operational_days_df <- dat %>%
+  group_by(station) %>%
+  summarise(
+    first_detection   = as.Date(min(dt, na.rm = TRUE)),
+    last_detection    = as.Date(max(dt, na.rm = TRUE)),
+    operational_days  = as.numeric(last_detection - first_detection) + 1,
+    .groups = "drop"
+  )
+station_effort <- station_effort %>%
+  left_join(operational_days_df, by = "station") %>%
+  mutate(
+    operational_days = pmax(operational_days, 1, na.rm = TRUE),
+    # Flag stations where detection span < 50% of setup→retrieval span (possible long gaps)
+    effort_flag = operational_days < 0.5 * trap_nights
+  )
+n_flagged <- sum(station_effort$effort_flag, na.rm = TRUE)
+if (n_flagged > 0)
+  message(sprintf("[19] %d stations: detection span < 50%% of setup-retrieval span (possible camera gaps)", n_flagged))
 
 n_swapped <- dat %>%
   distinct(station, setup_date, retrieval_date) %>%
