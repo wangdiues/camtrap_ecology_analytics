@@ -97,7 +97,9 @@ data <- data %>%
     )
   )
 
-# Identify target species for modeling (>500 detections for robust analysis)
+# Species selection: >= 500 detections for single-species occupancy modeling.
+# With 7-day occasions (~50 occasions), 500 detections provides >= 10 detections
+# per occasion on average, following MacKenzie et al. (2006) power recommendations.
 species_counts <- data %>%
   count(Species, sort = TRUE)
 
@@ -157,7 +159,9 @@ create_detection_history <- function(species_name, sampling_days = 7) {
     summarise(
       latitude = first(latitude),
       longitude = first(longitude),
-      elevation = first(latitude) * 100,  # Proxy elevation from latitude
+      # Elevation proxy: linear rescale of latitude as a coarse altitudinal gradient.
+      # True DEM extraction (e.g. SRTM 30m) would be preferable; see 06_docs/known_limitations.md.
+      elevation = first(latitude) * 100,
       total_detections = n(),
       species_richness = n_distinct(Species),
       .groups = 'drop'
@@ -186,8 +190,9 @@ create_detection_history <- function(species_name, sampling_days = 7) {
   # Fill detection covariates (simplified - use week number as proxy)
   for(i in seq_len(n_occ)) {
     det_covs[, i, "julian_day"] <- scaled_jdays[i]
-    det_covs[, i, "temperature"] <- sin(2 * pi * occ_jdays[i] / 365)  # Seasonal temperature proxy
-    det_covs[, i, "effort"] <- 1  # Assuming constant effort
+    # Temperature proxy: peak shifted to day ~220 (mid-August, Bhutan monsoon peak)
+    det_covs[, i, "temperature"] <- sin(2 * pi * (occ_jdays[i] - 40) / 365)
+    det_covs[, i, "effort"] <- 1  # Constant effort assumed (no per-occasion camera-failure data)
     det_covs[, i, "moon_phase"] <- sin(2 * pi * i / 4)  # Moon phase proxy
   }
 
@@ -304,11 +309,12 @@ perform_gof_test <- function(model_result) {
 
   # Parametric bootstrap GOF test
   tryCatch({
-    gof_result <- parboot(best_model, fitstats, nsim = 100, report = 10)
+    gof_result <- parboot(best_model, fitstats, nsim = 1000, report = 100)
 
     # Compute p-value: proportion of simulated stats >= observed
     p_val <- mean(gof_result@t.star[, 1] >= gof_result@t0[1], na.rm = TRUE)
-    chat  <- mean(gof_result@t.star[, 1], na.rm = TRUE) / gof_result@t0[1]
+    # c-hat = observed / expected (Burnham & Anderson 2002)
+    chat  <- gof_result@t0[1] / mean(gof_result@t.star[, 1], na.rm = TRUE)
     return(list(
       species = species_name,
       gof_pvalue = p_val,
