@@ -41,4 +41,15 @@ tests <- c(
 )
 invisible(lapply(tests, assert_non_empty))
 
+# Check output sizes (warn on bloated files)
+output_files <- list.files("08_results", pattern = "\\.(png|csv|rds)$",
+                           recursive = TRUE, full.names = TRUE)
+if (length(output_files) > 0) {
+  sizes <- file.info(output_files)$size
+  large_png <- output_files[grepl("\\.png$", output_files) & sizes > 5 * 1024 * 1024]
+  large_csv <- output_files[grepl("\\.csv$", output_files) & sizes > 10 * 1024 * 1024]
+  if (length(large_png) > 0) cat(sprintf("[WARN] %d PNG(s) > 5MB\n", length(large_png)))
+  if (length(large_csv) > 0) cat(sprintf("[WARN] %d CSV(s) > 10MB\n", length(large_csv)))
+}
+
 cat("[OK] repository validation passed\n")

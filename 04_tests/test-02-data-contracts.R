@@ -71,3 +71,28 @@ test_that("station coordinates show spatial spread across study area", {
   expect_gt(sd(stations$latitude),  0.001)
   expect_gt(sd(stations$longitude), 0.001)
 })
+
+test_that("coordinates have at least 4 decimal places of precision", {
+  p <- resolve_cleaned_path()
+  skip_if(is.na(p), "No cleaned data file available.")
+  dat <- read_csv(p, show_col_types = FALSE)
+  skip_if(!all(c("latitude", "longitude") %in% names(dat)), "lat/lon columns absent.")
+  stations <- unique(dat[, c("station", "latitude", "longitude")])
+  stations <- stations[!is.na(stations$latitude) & !is.na(stations$longitude), ]
+  skip_if(nrow(stations) == 0, "No stations with coordinates.")
+  # Count decimal places by converting to character and measuring digits after "."
+  decimal_places <- function(x) {
+    s <- format(x, scientific = FALSE, trim = TRUE)
+    ifelse(grepl("\\.", s),
+           nchar(sub("^[^.]*\\.", "", s)),
+           0L)
+  }
+  lat_dp <- decimal_places(stations$latitude)
+  lon_dp <- decimal_places(stations$longitude)
+  expect_true(all(lat_dp >= 4),
+    info = sprintf("Latitude precision < 4 dp at %d station(s); min dp = %d",
+                   sum(lat_dp < 4), min(lat_dp)))
+  expect_true(all(lon_dp >= 4),
+    info = sprintf("Longitude precision < 4 dp at %d station(s); min dp = %d",
+                   sum(lon_dp < 4), min(lon_dp)))
+})
