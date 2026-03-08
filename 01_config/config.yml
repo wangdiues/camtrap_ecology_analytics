@@ -77,6 +77,17 @@ stages:
       - 25_mark_recapture.R
 
 
+# Script numbering convention:
+#   01-14: Core pipeline stages (executed by targets)
+#   15-16: Manual tools, not pipeline stages (run interactively)
+#   17-18: Reserved (unused)
+#   19-25: Additional pipeline stages (added in sessions 8-10)
+#
+# Output directory naming convention:
+#   phase2-phase5:  historic numbered names (exploratory, occupancy, community, spatial)
+#   All other stages: descriptive names matching stage keys in this config
+#   All outputs written under cfg$paths$results_dir (08_results/)
+#
 # Optional manual tools — NOT pipeline stages; run interactively when needed:
 #   15_extract_external_covariates.R  — extract raster covariates for stations (manual)
 #   16_extract_gee_covariates.py      — Google Earth Engine covariate extraction (manual)

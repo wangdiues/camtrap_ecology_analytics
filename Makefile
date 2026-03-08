@@ -2,10 +2,11 @@
 ## Usage: make <target>
 ## All R commands use the repo-local renv library.
 
-RSCRIPT := "C:/Program Files/R/R-4.4.0/bin/Rscript.exe"
+RSCRIPT := $(shell which Rscript 2>/dev/null || echo "C:/Program Files/R/R-4.4.0/bin/Rscript.exe")
 
 .PHONY: all pipeline stage test validate inventory \
-        docker-build docker-run gpkg determinism \
+        docker-build docker-run gpkg determinism determinism-quick \
+        preflight benchmark hash \
         snapshot lockfile clean-cache help
 
 ## Default: run full pipeline
@@ -59,6 +60,22 @@ docker-build:
 ## Run pipeline in Docker container
 docker-run:
 	docker compose up
+
+## Quick determinism check on a single stage: make determinism-quick STAGE=phase2
+determinism-quick:
+	$(RSCRIPT) 05_tools/00_permanent/21_verify_determinism_quick.R $(STAGE)
+
+## Preflight environment check
+preflight:
+	$(RSCRIPT) 05_tools/00_permanent/19_preflight_check.R
+
+## Hash input data files
+hash:
+	$(RSCRIPT) 05_tools/00_permanent/20_input_data_hashing.R
+
+## Run pipeline benchmark with per-stage timings
+benchmark:
+	$(RSCRIPT) 05_tools/00_permanent/22_benchmark_pipeline.R
 
 ## Show available targets
 help:
