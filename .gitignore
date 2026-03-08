@@ -49,3 +49,7 @@ tmp_*.R
 tmp_*.log
 
 # Keep documentation assets tracked explicitly if needed by removing patterns above.
+
+# Legacy phase directories (outputs moved to named stage directories)
+08_results/phase3/legacy_artifacts/
+08_results/community_ecology/*.lnk
