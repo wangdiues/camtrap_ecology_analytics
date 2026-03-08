@@ -123,8 +123,11 @@ data <- data %>%
 cat("\n=== STEP 7.1: SELECTING SPECIES SUBSET ===\n")
 
 # Select species for community modeling based on:
-# 1. Sufficient detections (>300)
-# 2. Adequate spatial coverage (>15 stations)
+# 1. Sufficient detections (>=300): hierarchical shrinkage in msPGOcc handles sparse
+#    data better than single-species models, but >300 ensures identifiable parameters.
+# 2. Adequate spatial coverage (>=15 stations, ~10%): following MacKenzie et al. (2006)
+#    recommendation that occupancy be estimable only when species is detected at >10%
+#    of sites.
 # 3. Ecological relevance (mix of habitat types, body sizes)
 
 species_summary <- data %>%
@@ -260,8 +263,22 @@ create_multispecies_detection_history <- function(species_list, sampling_period 
   det_covs$temperature <- matrix(rep(temp_proxy, n_stations),
                                 nrow = n_stations, ncol = n_occasions, byrow = TRUE)
 
-  # Survey effort (assume constant)
-  det_covs$effort <- matrix(1, nrow = n_stations, ncol = n_occasions)
+  # Survey effort: station-varying scaled trap nights (setup → retrieval span).
+  # Effort is constant across occasions within a station; per-occasion failure data
+  # (SD swaps, battery deaths) are unavailable. See 06_docs/known_limitations.md.
+  tn_raw_ms <- data %>%
+    group_by(station) %>%
+    summarise(
+      s = suppressWarnings(min(as.Date(setup_date),     na.rm = TRUE)),
+      r = suppressWarnings(max(as.Date(retrieval_date), na.rm = TRUE)),
+      .groups = "drop"
+    ) %>%
+    mutate(tn = pmax(as.numeric(r - s), 1))
+  tn_vec_ms <- tn_raw_ms$tn[match(all_stations, tn_raw_ms$station)]
+  tn_vec_ms[is.na(tn_vec_ms)] <- median(tn_vec_ms, na.rm = TRUE)
+  tn_scaled_ms <- tn_vec_ms / max(tn_vec_ms, na.rm = TRUE)  # rescale to [0, 1]
+  det_covs$effort <- matrix(rep(tn_scaled_ms, n_occasions),
+                            nrow = n_stations, ncol = n_occasions)
 
   return(list(
     y = det_history,
