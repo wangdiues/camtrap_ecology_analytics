@@ -24,8 +24,8 @@ library(scales)
 library(patchwork)
 
 # ── Output directories ─────────────────────────────────────────────────────────
-fig_dir <- file.path(cfg$paths$results_dir, "phase2", "figures")
-tbl_dir <- file.path(cfg$paths$results_dir, "phase2", "tables")
+fig_dir <- file.path(cfg$paths$results_dir, "exploratory", "figures")
+tbl_dir <- file.path(cfg$paths$results_dir, "exploratory", "tables")
 dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(tbl_dir, recursive = TRUE, showWarnings = FALSE)
 

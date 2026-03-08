@@ -101,10 +101,10 @@ Supported stage names: `clean_validate`, `covariates`, `phase2`, `phase3`, `phas
 | Stage | Figures | Tables | Models | Key output |
 |---|---|---|---|---|
 | `clean_validate` | — | 2 CSVs | — | `drop_log.csv`, detection histories |
-| `phase2` | 22 PNGs | 8 CSVs | — | Species summaries, accumulation curves |
-| `phase3` | 84 PNGs | 24 CSVs | — | Occupancy estimates, activity overlaps |
-| `phase4` | 6 PNGs | 9 CSVs | 1 RDS | Community networks, priority scores |
-| `phase5` | 8 PNGs | 9 CSVs | 1 RDS | Spatial models, vulnerability index |
+| `phase2` → `exploratory/` | 22 PNGs | 8 CSVs | — | Species summaries, accumulation curves |
+| `phase3` → `occupancy_activity/` | 84 PNGs | 24 CSVs | — | Occupancy estimates, activity overlaps |
+| `phase4` → `community_models/` | 6 PNGs | 9 CSVs | 1 RDS | Community networks, priority scores |
+| `phase5` → `spatial_analysis/` | 8 PNGs | 9 CSVs | 1 RDS | Spatial models, vulnerability index |
 | `behaviormap` | — | 1 CSV | — | `behaviormap_station_metrics.csv` |
 | `tiger_prey` | 1 PNG | 6 CSVs | — | Risk windows, prey sequences |
 | `tiger_human` | 2 PNGs | 2 CSVs | — | Tiger-human overlap, nocturnality |

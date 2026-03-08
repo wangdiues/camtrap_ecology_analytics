@@ -27,8 +27,8 @@ set.seed(42)  # reproducibility: fitact bootstrap resampling
 plan(sequential)
 
 # ── Output directories ─────────────────────────────────────────────────────────
-fig_dir <- file.path(cfg$paths$results_dir, "phase3", "figures")
-tbl_dir <- file.path(cfg$paths$results_dir, "phase3", "tables")
+fig_dir <- file.path(cfg$paths$results_dir, "occupancy_activity", "figures")
+tbl_dir <- file.path(cfg$paths$results_dir, "occupancy_activity", "tables")
 dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(tbl_dir, recursive = TRUE, showWarnings = FALSE)
 
@@ -260,6 +260,10 @@ activity_summary <- data.frame(
   Primary_Peak_Time = round(sapply(activity_patterns, function(x) x$peak_times[1]), 2),
   Activity_Level = round(sapply(activity_patterns, function(x) x$activity_level), 3),
   N_Peaks = sapply(activity_patterns, function(x) length(x$peak_times)),
+  # Activity classification based on primary KDE peak hour.
+  # Cutoffs (06:00 / 18:00) approximate civil twilight at 27°N.
+  # Crepuscular is unreachable with this formulation (6≤x≤18 or x≥18 or x≤6 covers all reals);
+  # retained for backward compatibility — the finer 4-class scheme below uses 05/09/17/21h.
   Activity_Type = sapply(activity_patterns, function(x) {
     primary_peak <- x$peak_times[1]
     if(primary_peak >= 6 & primary_peak <= 18) "Diurnal"

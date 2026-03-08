@@ -3,7 +3,7 @@
 #   1. Shared prep (load all result files, build master station table)
 #   2. Conservation priority map (enhanced composite score)
 #   3. Environmental correlates heatmap (covariates vs diversity metrics)
-#   4. Occupancy vs RAI scatter (per species — phase3 × community_ecology)
+#   4. Occupancy vs RAI scatter (per species — occupancy_activity × community_ecology)
 #   5. Station-level metric correlation matrix
 #   6. BEWS × species richness / occupancy stability
 #   7. Summary species table (manuscript Table 1)
@@ -73,11 +73,11 @@ covariates_path  <- file.path(cfg$paths$data_dir, "02_interim", "covariates",
                                "station_covariates_extracted.csv")
 
 # ---- Species-level inputs ----
-occupancy_path   <- file.path(res_dir, "phase3", "tables", "occupancy_model_results.csv")
+occupancy_path   <- file.path(res_dir, "occupancy_activity", "tables", "occupancy_model_results.csv")
 rai_matrix_path  <- file.path(res_dir, "community_ecology", "rai_matrix.csv")
 dynpxy_path      <- file.path(res_dir, "extended",          "dynamic_occupancy_proxy.csv")
 bayesian_path    <- file.path(res_dir, "bayesian",          "beta_binomial_occupancy_posteriors.csv")
-activity_path    <- file.path(res_dir, "phase3", "tables",  "species_activity_classification.csv")
+activity_path    <- file.path(res_dir, "occupancy_activity", "tables",  "species_activity_classification.csv")
 overlap_path     <- file.path(res_dir, "community_ecology", "activity_overlap_matrix.csv")
 coverage_path    <- file.path(res_dir, "operational",       "species_coverage_classes.csv")
 cond_diel_path   <- file.path(res_dir, "temporal_behaviour","conditional_diel_overlap_table.csv")

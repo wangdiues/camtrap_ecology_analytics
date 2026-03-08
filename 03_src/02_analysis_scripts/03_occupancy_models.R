@@ -24,8 +24,8 @@ set.seed(42)  # reproducibility: parboot parametric bootstrap
 plan(sequential)
 
 # ── Output directories ─────────────────────────────────────────────────────────
-fig_dir <- file.path(cfg$paths$results_dir, "phase3", "figures")
-tbl_dir <- file.path(cfg$paths$results_dir, "phase3", "tables")
+fig_dir <- file.path(cfg$paths$results_dir, "occupancy_activity", "figures")
+tbl_dir <- file.path(cfg$paths$results_dir, "occupancy_activity", "tables")
 dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(tbl_dir, recursive = TRUE, showWarnings = FALSE)
 
@@ -187,13 +187,29 @@ create_detection_history <- function(species_name, sampling_days = 7) {
   occ_jdays  <- yday(date_range[-length(date_range)])
   scaled_jdays <- if (n_occ > 1) as.vector(scale(occ_jdays)) else rep(0, n_occ)
 
-  # Fill detection covariates (simplified - use week number as proxy)
+  # Station-level effort: scaled trap nights (setup → retrieval span).
+  # Effort varies by station but is assumed constant across occasions within a station.
+  # Per-occasion failure data (SD swaps, battery deaths) is unavailable.
+  # See 06_docs/known_limitations.md (Constant detection effort).
+  tn_raw <- data %>%
+    group_by(station) %>%
+    summarise(
+      s = suppressWarnings(min(as.Date(setup_date),    na.rm = TRUE)),
+      r = suppressWarnings(max(as.Date(retrieval_date), na.rm = TRUE)),
+      .groups = "drop"
+    ) %>%
+    mutate(tn = pmax(as.numeric(r - s), 1))
+  tn_vec <- tn_raw$tn[match(all_stations, tn_raw$station)]
+  tn_vec[is.na(tn_vec)] <- median(tn_vec, na.rm = TRUE)  # impute missing with median
+  tn_scaled <- tn_vec / max(tn_vec, na.rm = TRUE)        # rescale to [0, 1]
+
+  # Fill detection covariates
   for(i in seq_len(n_occ)) {
     det_covs[, i, "julian_day"] <- scaled_jdays[i]
     # Temperature proxy: peak shifted to day ~220 (mid-August, Bhutan monsoon peak)
     det_covs[, i, "temperature"] <- sin(2 * pi * (occ_jdays[i] - 40) / 365)
-    det_covs[, i, "effort"] <- 1  # Constant effort assumed (no per-occasion camera-failure data)
-    det_covs[, i, "moon_phase"] <- sin(2 * pi * i / 4)  # Moon phase proxy
+    det_covs[, i, "effort"]      <- tn_scaled  # station-varying: scaled trap nights
+    det_covs[, i, "moon_phase"]  <- sin(2 * pi * i / 4)  # Moon phase proxy
   }
 
   return(list(

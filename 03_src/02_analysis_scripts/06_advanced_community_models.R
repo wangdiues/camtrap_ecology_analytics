@@ -43,9 +43,9 @@ n_cores <- max(1, detectCores() - 1)
 cat("=== PHASE 4: ADVANCED COMMUNITY MODELS ===\n")
 
 # ── Output directories ─────────────────────────────────────────────────────────
-fig_dir <- file.path(cfg$paths$results_dir, "phase4", "figures")
-tbl_dir <- file.path(cfg$paths$results_dir, "phase4", "tables")
-mod_dir <- file.path(cfg$paths$results_dir, "phase4", "models")
+fig_dir <- file.path(cfg$paths$results_dir, "community_models", "figures")
+tbl_dir <- file.path(cfg$paths$results_dir, "community_models", "tables")
+mod_dir <- file.path(cfg$paths$results_dir, "community_models", "models")
 dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(tbl_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(mod_dir, recursive = TRUE, showWarnings = FALSE)
@@ -74,7 +74,7 @@ theme_set(
 
 # Load data and previous results
 data <- read_csv(cfg$paths$cleaned_data_file)
-selected_species <- read_csv(file.path(cfg$paths$results_dir, "phase4", "tables", "selected_community_species.csv"))$Species
+selected_species <- read_csv(file.path(cfg$paths$results_dir, "community_models", "tables", "selected_community_species.csv"))$Species
 
 cat("Advanced modeling for", length(selected_species), "species\n")
 

@@ -62,9 +62,9 @@ ungroup   <- dplyr::ungroup
 left_join <- dplyr::left_join
 
 # ── Output directories ─────────────────────────────────────────────────────────
-fig_dir <- file.path(cfg$paths$results_dir, "phase5", "figures")
-tbl_dir <- file.path(cfg$paths$results_dir, "phase5", "tables")
-mod_dir <- file.path(cfg$paths$results_dir, "phase5", "models")
+fig_dir <- file.path(cfg$paths$results_dir, "spatial_analysis", "figures")
+tbl_dir <- file.path(cfg$paths$results_dir, "spatial_analysis", "tables")
+mod_dir <- file.path(cfg$paths$results_dir, "spatial_analysis", "models")
 dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(tbl_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(mod_dir, recursive = TRUE, showWarnings = FALSE)
@@ -96,7 +96,7 @@ cat("Using", n_cores, "cores for parallel processing\n")
 
 # Load previous results and data
 data <- read_csv(cfg$paths$cleaned_data_file)
-selected_species <- read_csv(file.path(cfg$paths$results_dir, "phase4", "tables", "selected_community_species.csv"))$Species
+selected_species <- read_csv(file.path(cfg$paths$results_dir, "community_models", "tables", "selected_community_species.csv"))$Species
 
 # Create spatial points from camera trap locations
 create_spatial_data <- function() {

@@ -30,9 +30,9 @@ cat("=== PHASE 4: MULTI-SPECIES OCCUPANCY MODELS ===\n")
 cat("Using", n_cores, "cores for parallel processing\n")
 
 # ── Output directories ─────────────────────────────────────────────────────────
-fig_dir <- file.path(cfg$paths$results_dir, "phase4", "figures")
-tbl_dir <- file.path(cfg$paths$results_dir, "phase4", "tables")
-mod_dir <- file.path(cfg$paths$results_dir, "phase4", "models")
+fig_dir <- file.path(cfg$paths$results_dir, "community_models", "figures")
+tbl_dir <- file.path(cfg$paths$results_dir, "community_models", "tables")
+mod_dir <- file.path(cfg$paths$results_dir, "community_models", "models")
 dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(tbl_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(mod_dir, recursive = TRUE, showWarnings = FALSE)

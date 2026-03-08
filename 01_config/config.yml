@@ -84,7 +84,7 @@ stages:
 #   19-25: Additional pipeline stages (added in sessions 8-10)
 #
 # Output directory naming convention:
-#   phase2-phase5:  historic numbered names (exploratory, occupancy, community, spatial)
+#   phase2-phase5:  stage identifiers; output dirs renamed to exploratory/, occupancy_activity/, community_models/, spatial_analysis/
 #   All other stages: descriptive names matching stage keys in this config
 #   All outputs written under cfg$paths$results_dir (08_results/)
 #

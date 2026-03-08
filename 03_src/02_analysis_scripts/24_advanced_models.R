@@ -101,6 +101,8 @@ station_effort <- dat_raw %>%
     retrieval_dt    = to_date_flexible(retrieval_date),
     setup_final     = pmin(setup_dt, retrieval_dt, na.rm = TRUE),
     retrieval_final = pmax(setup_dt, retrieval_dt, na.rm = TRUE),
+    # Trap nights: setup→retrieval span; camera failures unquantified.
+    # See 06_docs/known_limitations.md (Trap night calculation).
     trap_nights     = pmax(as.numeric(retrieval_final - setup_final), 1)
   ) %>%
   select(station, latitude, longitude, setup_final, retrieval_final, trap_nights) %>%
@@ -531,7 +533,7 @@ tryCatch(
   {
     cat("\n[24] Section 5: Detection-corrected species richness...\n")
 
-    occ_path <- file.path(cfg$paths$results_dir, "phase3", "tables",
+    occ_path <- file.path(cfg$paths$results_dir, "occupancy_activity", "tables",
                           "occupancy_model_results.csv")
     if (!file.exists(occ_path)) {
       cat("[24]   occupancy_model_results.csv not found. Skipping.\n")

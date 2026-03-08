@@ -13,7 +13,7 @@ library(lubridate)
 cat("=== GENERATING PHASE 2 SUMMARY TABLES ===\n")
 
 # ── Output directory ───────────────────────────────────────────────────────────
-tbl_dir <- file.path(cfg$paths$results_dir, "phase2", "tables")
+tbl_dir <- file.path(cfg$paths$results_dir, "exploratory", "tables")
 dir.create(tbl_dir, recursive = TRUE, showWarnings = FALSE)
 
 # Each script runs in its own local environment; always load data fresh.

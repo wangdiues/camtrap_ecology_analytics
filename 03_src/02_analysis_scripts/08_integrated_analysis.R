@@ -58,8 +58,8 @@ across    <- dplyr::across
 pivot_longer <- tidyr::pivot_longer
 
 # ── Output directories ─────────────────────────────────────────────────────────
-fig_dir <- file.path(cfg$paths$results_dir, "phase5", "figures")
-tbl_dir <- file.path(cfg$paths$results_dir, "phase5", "tables")
+fig_dir <- file.path(cfg$paths$results_dir, "spatial_analysis", "figures")
+tbl_dir <- file.path(cfg$paths$results_dir, "spatial_analysis", "tables")
 dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(tbl_dir, recursive = TRUE, showWarnings = FALSE)
 
@@ -125,27 +125,27 @@ results <- list(
   data = safe_load(cfg$paths$cleaned_data_file, "Cleaned camera trap data"),
   
   # Phase 2: Exploratory analysis
-  station_summary = safe_load(file.path(cfg$paths$results_dir, "phase2", "tables", "top_20_stations_summary.csv"), "Station summary"),
-  species_summary = safe_load(file.path(cfg$paths$results_dir, "phase2", "tables", "species_summary_table.csv"), "Species summary"),
-  activity_classification = safe_load(file.path(cfg$paths$results_dir, "phase3", "tables", "species_activity_classification.csv"), "Activity classification"),
+  station_summary = safe_load(file.path(cfg$paths$results_dir, "exploratory", "tables", "top_20_stations_summary.csv"), "Station summary"),
+  species_summary = safe_load(file.path(cfg$paths$results_dir, "exploratory", "tables", "species_summary_table.csv"), "Species summary"),
+  activity_classification = safe_load(file.path(cfg$paths$results_dir, "occupancy_activity", "tables", "species_activity_classification.csv"), "Activity classification"),
 
   # Phase 3: Single-species models
-  occupancy_results = safe_load(file.path(cfg$paths$results_dir, "phase3", "tables", "occupancy_model_results.csv"), "Occupancy model results"),
-  circular_stats = safe_load(file.path(cfg$paths$results_dir, "phase3", "tables", "circular_activity_statistics.csv"), "Circular activity statistics"),
-  temporal_overlap = safe_load(file.path(cfg$paths$results_dir, "phase3", "tables", "temporal_overlap_matrix.csv"), "Temporal overlap matrix"),
+  occupancy_results = safe_load(file.path(cfg$paths$results_dir, "occupancy_activity", "tables", "occupancy_model_results.csv"), "Occupancy model results"),
+  circular_stats = safe_load(file.path(cfg$paths$results_dir, "occupancy_activity", "tables", "circular_activity_statistics.csv"), "Circular activity statistics"),
+  temporal_overlap = safe_load(file.path(cfg$paths$results_dir, "occupancy_activity", "tables", "temporal_overlap_matrix.csv"), "Temporal overlap matrix"),
 
   # Phase 4: Community models
-  community_species = safe_load(file.path(cfg$paths$results_dir, "phase4", "tables", "selected_community_species.csv"), "Selected community species"),
-  cooccurrence_matrix = safe_load(file.path(cfg$paths$results_dir, "phase4", "tables", "jaccard_similarity_matrix.csv"), "Co-occurrence matrix"),
-  abundance_summary = safe_load(file.path(cfg$paths$results_dir, "phase4", "tables", "abundance_data_summary.csv"), "Abundance summary"),
-  dynamic_summary = safe_load(file.path(cfg$paths$results_dir, "phase4", "tables", "dynamic_occupancy_summary.csv"), "Dynamic occupancy summary"),
-  species_traits = safe_load(file.path(cfg$paths$results_dir, "phase4", "tables", "comprehensive_species_traits.csv"), "Species traits"),
+  community_species = safe_load(file.path(cfg$paths$results_dir, "community_models", "tables", "selected_community_species.csv"), "Selected community species"),
+  cooccurrence_matrix = safe_load(file.path(cfg$paths$results_dir, "community_models", "tables", "jaccard_similarity_matrix.csv"), "Co-occurrence matrix"),
+  abundance_summary = safe_load(file.path(cfg$paths$results_dir, "community_models", "tables", "abundance_data_summary.csv"), "Abundance summary"),
+  dynamic_summary = safe_load(file.path(cfg$paths$results_dir, "community_models", "tables", "dynamic_occupancy_summary.csv"), "Dynamic occupancy summary"),
+  species_traits = safe_load(file.path(cfg$paths$results_dir, "community_models", "tables", "comprehensive_species_traits.csv"), "Species traits"),
 
   # Phase 5: Spatial analysis
-  spatial_autocorr = safe_load(file.path(cfg$paths$results_dir, "phase5", "tables", "spatial_autocorrelation_results.csv"), "Spatial autocorrelation"),
-  hotspots = safe_load(file.path(cfg$paths$results_dir, "phase5", "tables", "biodiversity_hotspots_analysis.csv"), "Biodiversity hotspots"),
-  corridor_analysis = safe_load(file.path(cfg$paths$results_dir, "phase5", "tables", "corridor_analysis_results.csv"), "Corridor analysis"),
-  sdm_models = safe_load(file.path(cfg$paths$results_dir, "phase5", "models", "species_distribution_models.rds"), "Species distribution models")
+  spatial_autocorr = safe_load(file.path(cfg$paths$results_dir, "spatial_analysis", "tables", "spatial_autocorrelation_results.csv"), "Spatial autocorrelation"),
+  hotspots = safe_load(file.path(cfg$paths$results_dir, "spatial_analysis", "tables", "biodiversity_hotspots_analysis.csv"), "Biodiversity hotspots"),
+  corridor_analysis = safe_load(file.path(cfg$paths$results_dir, "spatial_analysis", "tables", "corridor_analysis_results.csv"), "Corridor analysis"),
+  sdm_models = safe_load(file.path(cfg$paths$results_dir, "spatial_analysis", "models", "species_distribution_models.rds"), "Species distribution models")
 )
 
 # Count successful loads
