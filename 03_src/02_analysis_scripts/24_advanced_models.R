@@ -243,7 +243,11 @@ tryCatch(
 
     if (length(results_2sp) > 0) {
       coef_df <- bind_rows(lapply(results_2sp, `[[`, "coef")) %>%
-        filter(grepl("tiger", parameter, ignore.case = TRUE))
+        filter(grepl("tiger", parameter, ignore.case = TRUE)) %>%
+        mutate(
+          p_adj = p.adjust(p_value, method = "holm"),
+          sig_adj = ifelse(p_adj < 0.05, "p < 0.05 (adj)", "ns")
+        )
       aic_df  <- bind_rows(lapply(results_2sp, `[[`, "aic"))
 
       write_csv(coef_df, file.path(out_dir, "two_species_occ_tiger_coefs.csv"))

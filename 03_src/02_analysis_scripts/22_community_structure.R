@@ -187,6 +187,15 @@ tryCatch(
         set.seed(42)
         nmds <- metaMDS(bc_dist, k = 2, trymax = 100, trace = FALSE)
 
+        cat(sprintf("[22]   NMDS stress: %.4f\n", nmds$stress))
+        if (nmds$stress > 0.3) {
+          warning("NMDS stress > 0.3 -- ordination NOT interpretable; increase k or review data")
+        } else if (nmds$stress > 0.2) {
+          warning("NMDS stress > 0.2 -- interpret ordination with caution")
+        }
+        write_csv(data.frame(stress = nmds$stress, k = 2, trymax = 100),
+                  file.path(out_dir, "nmds_stress.csv"))
+
         nmds_scores <- data.frame(
             station = rownames(nmds$points),
             NMDS1 = nmds$points[, 1],

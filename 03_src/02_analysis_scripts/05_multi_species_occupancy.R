@@ -296,7 +296,16 @@ n_chains <- 3
 cat("Fitting community occupancy model...\n")
 cat("MCMC settings: ", n_batch * batch_length, "iterations,", n_burn, "burn-in,", n_thin, "thinning\n")
 
+# Validate array dimensions before passing to msPGOcc
+stopifnot(
+  "y must be 3D array" = length(dim(ms_data$y)) == 3,
+  "y dim 1 = n_stations" = dim(ms_data$y)[1] == length(all_stations),
+  "y dim 2 = n_occasions" = dim(ms_data$y)[2] == n_occasions,
+  "y dim 3 = n_species" = dim(ms_data$y)[3] == length(species_list)
+)
+
 # Fit community occupancy model
+# Note: msPGOcc may fail with spOccupancy >= 1.0; see 06_docs/known_limitations.md
 tryCatch({
   comm_occ_model <- msPGOcc(
     occ.formula = ~ lat_std + elev_std + habitat_quality,
@@ -340,17 +349,47 @@ tryCatch({
       n.chains = 2
     )
   }, error = function(e2) {
-    cat("❌ Simplified model also failed:", e2$message, "\n")
+    warning("msPGOcc failed -- using simplified model. See 06_docs/known_limitations.md")
+    cat("Simplified model also failed:", e2$message, "\n")
     cat("Continuing without community occupancy model.\n")
   })
 })
 
-# Model summary
+# Model summary and MCMC diagnostics
 if(exists("comm_occ_model")) {
   summary(comm_occ_model)
 
   # Save model object
   saveRDS(comm_occ_model, file.path(mod_dir, "community_occupancy_model.rds"))
+
+  # MCMC diagnostics: trace plots
+  tryCatch({
+    png(file.path(fig_dir, "mcmc_trace_plots.png"), width = 2400, height = 1600, res = 300)
+    plot(comm_occ_model, type = "trace")
+    dev.off()
+    cat("MCMC trace plots saved\n")
+  }, error = function(e) {
+    message(sprintf("[warn] Trace plot generation failed: %s", e$message))
+  })
+
+  # R-hat (Gelman-Rubin) diagnostic
+  tryCatch({
+    if (requireNamespace("coda", quietly = TRUE)) {
+      rhat_vals <- comm_occ_model$rhat
+      if (!is.null(rhat_vals)) {
+        rhat_df <- data.frame(
+          parameter = names(unlist(rhat_vals)),
+          rhat = as.numeric(unlist(rhat_vals)),
+          stringsAsFactors = FALSE
+        )
+        write.csv(rhat_df, file.path(tbl_dir, "mcmc_rhat_diagnostics.csv"), row.names = FALSE)
+        n_converged <- sum(rhat_df$rhat < 1.1, na.rm = TRUE)
+        cat(sprintf("R-hat: %d/%d parameters converged (< 1.1)\n", n_converged, nrow(rhat_df)))
+      }
+    }
+  }, error = function(e) {
+    message(sprintf("[warn] R-hat extraction failed: %s", e$message))
+  })
 }
 
 # ================================================================================

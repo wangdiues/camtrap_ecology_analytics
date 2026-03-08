@@ -119,6 +119,8 @@ station_effort <- dat %>%
     retrieval_dt  = to_date_flexible(retrieval_date),
     setup_final   = pmin(setup_dt, retrieval_dt, na.rm = TRUE),
     retrieval_final = pmax(setup_dt, retrieval_dt, na.rm = TRUE),
+    # Trap nights: total span from setup to retrieval (camera failures unquantified).
+    # See 06_docs/known_limitations.md for discussion of this assumption.
     trap_nights   = pmax(as.numeric(retrieval_final - setup_final), 1)
   ) %>%
   select(station, latitude, longitude, setup_final, retrieval_final, trap_nights)
@@ -157,6 +159,8 @@ det_long <- dat_indep %>%
   count(station, Species_can, name = "detections") %>%
   left_join(station_effort %>% select(station, trap_nights), by = "station") %>%
   filter(!is.na(trap_nights)) %>%
+  # RAI = detections per 100 trap-nights (scaling convention, NOT a percentage).
+  # Values can exceed 100 (e.g., RAI=150 means 1.5 detections per trap-night).
   mutate(RAI = detections / trap_nights * 100)
 
 cat(sprintf("[19] Shared prep complete: %d stations, %d canonical species\n",
@@ -186,6 +190,8 @@ tryCatch({
   rai_mat <- as.matrix(rai_wide %>% select(-station))
   rownames(rai_mat) <- rai_wide$station
   if (nrow(rai_mat) > 1) {
+    # Ward.D2 with Euclidean distance: minimizes within-cluster variance.
+    # Appropriate for ecological community data (Legendre & Legendre 2012).
     hc <- hclust(dist(rai_mat), method = "ward.D2")
     stn_order <- rownames(rai_mat)[hc$order]
   } else {
