@@ -218,7 +218,7 @@ noct_station <- dat_tiger_indep %>%
     nocturnality_raw = night_events / tiger_events,
     .groups = "drop"
   ) %>%
-  filter(tiger_events >= 5)
+  filter(tiger_events >= 5)  # >= 5 tiger events minimum for stable nocturnality ratio
 
 # Join with human station metrics
 noct_station <- noct_station %>%

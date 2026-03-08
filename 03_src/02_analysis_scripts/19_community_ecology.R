@@ -395,7 +395,9 @@ tryCatch({
 tryCatch({
   cat("\n[19] Section 4: Pairwise activity overlap matrix...\n")
 
-  # Species with >= 20 independent detections
+  # Species with >= 20 independent detections for activity overlap estimation.
+  # Ridout & Linkie (2009) recommend >= 75 for Dhat4; >= 20 used here as minimum
+  # for the LULC guild heatmap (Dhat1 estimator applied when n < 75).
   sp_counts <- dat_indep %>%
     count(Species_can, sort = TRUE) %>%
     filter(n >= 20)

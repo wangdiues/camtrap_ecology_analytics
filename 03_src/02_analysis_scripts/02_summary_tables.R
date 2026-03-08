@@ -206,7 +206,9 @@ spatial_summary <- data %>%
   ) %>%
   arrange(desc(hotspot_score))
 
-# Identify biodiversity hotspots (top quartile for both richness and detections)
+# Identify biodiversity hotspots: hotspot_score is the sum of 0/1 flags for
+# being in the top quartile on each of 10 metrics (max = 10). Score >= 7 means
+# a station ranks in the top 25% on at least 7 of 10 metrics simultaneously.
 hotspots <- spatial_summary %>%
   filter(hotspot_score >= 7) %>%
   select(station, latitude, longitude, species_richness, total_detections, hotspot_score)

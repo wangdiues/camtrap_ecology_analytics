@@ -193,17 +193,19 @@ tryCatch(
           y        = dh,
           siteCovs = sc %>% select(lat_std, lon_std, tiger_std, tiger_present, tn_std)
         ),
-        error = function(e) NULL
+        error = function(e) { message(sprintf("[24] unmarkedFrameOccu failed for species: %s", e$message)); NULL }
       )
       if (is.null(umf)) return(NULL)
 
       # Null model
-      m_null <- tryCatch(occu(~ tn_std ~ 1, data = umf), error = function(e) NULL)
+      m_null  <- tryCatch(occu(~ tn_std ~ 1,                            data = umf),
+                          error = function(e) { message(sprintf("[24] m_null failed: %s",  e$message)); NULL })
       # Tiger covariate model
-      m_tiger <- tryCatch(occu(~ tn_std ~ tiger_std, data = umf), error = function(e) NULL)
+      m_tiger <- tryCatch(occu(~ tn_std ~ tiger_std,                    data = umf),
+                          error = function(e) { message(sprintf("[24] m_tiger failed: %s", e$message)); NULL })
       # Full spatial model
       m_full  <- tryCatch(occu(~ tn_std ~ tiger_std + lat_std + lon_std, data = umf),
-                          error = function(e) NULL)
+                          error = function(e) { message(sprintf("[24] m_full failed: %s",  e$message)); NULL })
 
       if (is.null(m_null) || is.null(m_tiger)) return(NULL)
 
