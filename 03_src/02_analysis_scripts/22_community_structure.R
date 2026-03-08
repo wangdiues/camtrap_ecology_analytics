@@ -115,6 +115,16 @@ dat <- dat_raw %>%
         guild       = coalesce(guild_map[Species], "Unknown")
     )
 
+# Join WorldClim bioclimatic covariates for climate-gradient analyses
+bio_path_22 <- file.path(cfg$paths$interim_dir, "station_bioclim.csv")
+station_bio_22 <- if (file.exists(bio_path_22)) {
+  read_csv(bio_path_22, show_col_types = FALSE) %>%
+    select(station, bio1, bio12, bio15)
+} else {
+  cat("[22] station_bioclim.csv not found — bioclim envfit vectors will be skipped\n")
+  NULL
+}
+
 # Trap-nights per station
 station_effort <- dat %>%
     distinct(station, setup_date, retrieval_date, latitude, longitude) %>%
@@ -222,6 +232,17 @@ tryCatch(
                 left_join(dist_metrics %>% select(station, dist_road_m), by = "station")
         }
 
+        # Add WorldClim bioclim vectors (bio1=temp, bio12=precip, bio15=precip seasonality)
+        if (!is.null(station_bio_22)) {
+            env_df <- env_df %>%
+                left_join(station_bio_22, by = "station") %>%
+                mutate(
+                    bio1  = ifelse(is.na(bio1),  median(bio1,  na.rm = TRUE), bio1),
+                    bio12 = ifelse(is.na(bio12), median(bio12, na.rm = TRUE), bio12),
+                    bio15 = ifelse(is.na(bio15), median(bio15, na.rm = TRUE), bio15)
+                )
+        }
+
         # Match order to NMDS scores
         env_df <- env_df %>%
             filter(station %in% nmds_scores$station) %>%
@@ -229,7 +250,8 @@ tryCatch(
 
         # Build environmental matrix (numeric only)
         env_cols <- intersect(
-            c("latitude", "longitude", "trap_nights", "dist_road_m"),
+            c("latitude", "longitude", "trap_nights", "dist_road_m",
+              "bio1", "bio12", "bio15"),
             names(env_df)
         )
         env_mat <- env_df %>% select(all_of(env_cols))

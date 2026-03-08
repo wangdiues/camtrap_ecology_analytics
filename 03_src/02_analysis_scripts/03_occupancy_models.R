@@ -67,6 +67,48 @@ cat("=== PHASE 3: SINGLE-SEASON OCCUPANCY MODELS ===\n")
 # Load cleaned data
 data <- read_csv(cfg$paths$cleaned_data_file)
 
+# Join real DEM elevation (12.5 m DRUKREF 03; extracted by 23_extract_dem_elevation.R)
+elev_path <- file.path(dirname(cfg$paths$cleaned_data_file), "station_elevation.csv")
+if (file.exists(elev_path)) {
+  station_elev <- read_csv(elev_path, show_col_types = FALSE)
+  data <- left_join(data, station_elev, by = "station")
+  cat(sprintf("[03] DEM elevation joined: %d stations, range %.0f-%.0f m\n",
+              sum(!is.na(station_elev$elevation_m)),
+              min(station_elev$elevation_m, na.rm = TRUE),
+              max(station_elev$elevation_m, na.rm = TRUE)))
+} else {
+  warning("[03] station_elevation.csv not found — using latitude proxy. Run 23_extract_dem_elevation.R")
+  data$elevation_m <- data$latitude * 100
+}
+
+# Join WorldClim bioclimatic covariates (250 m DRUKREF 03; extracted by 24_extract_bioclim_covariates.R)
+# Key variables used in occupancy models:
+#   bio1  = Annual Mean Temperature (°C)   — site climate suitability
+#   bio12 = Annual Precipitation (mm)       — site climate suitability
+#   bio15 = Precipitation Seasonality (CV)  — detection variability proxy
+bio_path <- file.path(dirname(cfg$paths$cleaned_data_file), "station_bioclim.csv")
+if (file.exists(bio_path)) {
+  station_bio <- read_csv(bio_path, show_col_types = FALSE) %>%
+    select(station, bio1, bio12, bio15)
+  data <- left_join(data, station_bio, by = "station")
+  # Impute the 2 stations outside bioclim extent with column medians
+  data <- data %>%
+    mutate(
+      bio1  = ifelse(is.na(bio1),  median(bio1,  na.rm = TRUE), bio1),
+      bio12 = ifelse(is.na(bio12), median(bio12, na.rm = TRUE), bio12),
+      bio15 = ifelse(is.na(bio15), median(bio15, na.rm = TRUE), bio15)
+    )
+  cat(sprintf("[03] Bioclim joined: bio1 %.1f-%.1f °C | bio12 %.0f-%.0f mm | bio15 %.0f-%.0f CV\n",
+              min(data$bio1, na.rm=TRUE), max(data$bio1, na.rm=TRUE),
+              min(data$bio12, na.rm=TRUE), max(data$bio12, na.rm=TRUE),
+              min(data$bio15, na.rm=TRUE), max(data$bio15, na.rm=TRUE)))
+} else {
+  warning("[03] station_bioclim.csv not found. Run 24_extract_bioclim_covariates.R")
+  data$bio1  <- NA_real_
+  data$bio12 <- NA_real_
+  data$bio15 <- NA_real_
+}
+
 # Add temporal covariates
 data <- data %>%
   mutate(
@@ -159,21 +201,29 @@ create_detection_history <- function(species_name, sampling_days = 7) {
     summarise(
       latitude = first(latitude),
       longitude = first(longitude),
-      # Elevation proxy: linear rescale of latitude as a coarse altitudinal gradient.
-      # True DEM extraction (e.g. SRTM 30m) would be preferable; see 06_docs/known_limitations.md.
-      elevation = first(latitude) * 100,
+      # DEM elevation from 02_data/01_external/dem/dem_bhutan.tif (DRUKREF 03, 12.5 m).
+      # Falls back to latitude*100 proxy if station_elevation.csv is missing.
+      elevation = first(elevation_m),
       total_detections = n(),
       species_richness = n_distinct(Species),
+      # WorldClim bioclimatic covariates (250 m; extracted by 24_extract_bioclim_covariates.R)
+      bio1  = first(bio1),   # Annual Mean Temperature (°C)
+      bio12 = first(bio12),  # Annual Precipitation (mm)
+      bio15 = first(bio15),  # Precipitation Seasonality (CV)
       .groups = 'drop'
     ) %>%
     arrange(match(station, all_stations)) %>%
     mutate(
       # Standardize continuous covariates
-      lat_std = scale(latitude)[,1],
-      lon_std = scale(longitude)[,1],
+      lat_std  = scale(latitude)[,1],
+      lon_std  = scale(longitude)[,1],
       elev_std = scale(elevation)[,1],
-      det_std = scale(log(total_detections + 1))[,1],
-      rich_std = scale(species_richness)[,1]
+      det_std  = scale(log(total_detections + 1))[,1],
+      rich_std = scale(species_richness)[,1],
+      # Standardize bioclim covariates
+      bio1_std  = if (all(is.na(bio1)))  rep(0, n()) else scale(bio1)[,1],
+      bio12_std = if (all(is.na(bio12))) rep(0, n()) else scale(bio12)[,1],
+      bio15_std = if (all(is.na(bio15))) rep(0, n()) else scale(bio15)[,1]
     )
 
   # Create detection covariates (occasion-specific)
@@ -240,13 +290,18 @@ fit_occupancy_models <- function(det_data) {
   cat("\nFitting occupancy models for", species_name, "...\n")
 
   # Create unmarkedFrameOccu object
+  # siteCovs include DEM elevation and WorldClim bioclim variables
+  has_bioclim <- !all(is.na(det_data$site_covariates$bio1_std))
+  site_cov_cols <- c("lat_std", "lon_std", "elev_std", "det_std", "rich_std")
+  if (has_bioclim) site_cov_cols <- c(site_cov_cols, "bio1_std", "bio12_std", "bio15_std")
+
   umf <- unmarkedFrameOccu(
     y = det_data$detection_history,
     siteCovs = det_data$site_covariates %>%
-      select(lat_std, lon_std, elev_std, det_std, rich_std),
+      select(all_of(site_cov_cols)),
     obsCovs = list(
       julian = det_data$detection_covariates[,,"julian_day"],
-      temp = det_data$detection_covariates[,,"temperature"],
+      temp   = det_data$detection_covariates[,,"temperature"],
       effort = det_data$detection_covariates[,,"effort"]
     )
   )
@@ -258,21 +313,37 @@ fit_occupancy_models <- function(det_data) {
   models[["null"]] <- occu(~ 1 ~ 1, data = umf)
 
   # Detection covariates only
-  models[["p_julian"]] <- occu(~ julian ~ 1, data = umf)
-  models[["p_temp"]] <- occu(~ temp ~ 1, data = umf)
-  models[["p_effort"]] <- occu(~ effort ~ 1, data = umf)
-  models[["p_julian_temp"]] <- occu(~ julian + temp ~ 1, data = umf)
+  models[["p_julian"]]      <- occu(~ julian ~ 1,         data = umf)
+  models[["p_temp"]]        <- occu(~ temp ~ 1,           data = umf)
+  models[["p_effort"]]      <- occu(~ effort ~ 1,         data = umf)
+  models[["p_julian_temp"]] <- occu(~ julian + temp ~ 1,  data = umf)
 
-  # Occupancy covariates only
-  models[["psi_lat"]] <- occu(~ 1 ~ lat_std, data = umf)
-  models[["psi_lon"]] <- occu(~ 1 ~ lon_std, data = umf)
-  models[["psi_elev"]] <- occu(~ 1 ~ elev_std, data = umf)
-  models[["psi_rich"]] <- occu(~ 1 ~ rich_std, data = umf)
+  # Occupancy covariates only — terrain + location
+  models[["psi_lat"]]      <- occu(~ 1 ~ lat_std,            data = umf)
+  models[["psi_lon"]]      <- occu(~ 1 ~ lon_std,            data = umf)
+  models[["psi_elev"]]     <- occu(~ 1 ~ elev_std,           data = umf)
+  models[["psi_rich"]]     <- occu(~ 1 ~ rich_std,           data = umf)
   models[["psi_lat_elev"]] <- occu(~ 1 ~ lat_std + elev_std, data = umf)
 
+  # Occupancy covariates — WorldClim climate (fitted only when bioclim available)
+  if (has_bioclim) {
+    models[["psi_temp_clim"]]   <- occu(~ 1 ~ bio1_std,              data = umf)
+    models[["psi_precip"]]      <- occu(~ 1 ~ bio12_std,             data = umf)
+    models[["psi_prec_season"]] <- occu(~ 1 ~ bio15_std,             data = umf)
+    models[["psi_climate"]]     <- occu(~ 1 ~ bio1_std + bio12_std,  data = umf)
+    models[["psi_elev_climate"]]<- occu(~ 1 ~ elev_std + bio1_std + bio12_std, data = umf)
+  }
+
   # Combined models
-  models[["global"]] <- occu(~ julian + temp ~ lat_std + elev_std + rich_std, data = umf)
-  models[["best_p_best_psi"]] <- occu(~ julian + temp ~ lat_std + rich_std, data = umf)
+  if (has_bioclim) {
+    models[["global"]] <- occu(
+      ~ julian + temp ~ lat_std + elev_std + bio1_std + bio12_std + rich_std, data = umf)
+    models[["best_p_best_psi"]] <- occu(
+      ~ julian + temp ~ lat_std + bio1_std + bio12_std, data = umf)
+  } else {
+    models[["global"]]          <- occu(~ julian + temp ~ lat_std + elev_std + rich_std, data = umf)
+    models[["best_p_best_psi"]] <- occu(~ julian + temp ~ lat_std + rich_std,            data = umf)
+  }
 
   # Handle model fitting errors
   fitted_models <- list()

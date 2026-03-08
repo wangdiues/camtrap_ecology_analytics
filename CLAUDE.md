@@ -54,6 +54,26 @@ Stages: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`,
 | `06_docs/archival_plan.md` | Zenodo/FAIR archival workflow |
 | `06_docs/data_availability_statement.md` | Manuscript boilerplate |
 
+## Pipeline Status (as of 2026-03-08, session 11)
+
+### Session 11 — DEM elevation + WorldClim bioclim integration
+
+**DEM elevation (real values, all scripts):**
+- `05_tools/00_permanent/23_extract_dem_elevation.R` → `02_data/02_interim/station_elevation.csv` (149 stations, 64–2552 m)
+- Scripts 03, 05, 06 join this file; fall back to `latitude*100` only if absent
+
+**WorldClim bioclim integration (19 bio vars, 250 m DRUKREF 03):**
+- `05_tools/00_permanent/24_extract_bioclim_covariates.R` → `02_data/02_interim/station_bioclim.csv` (147/149; 2 imputed)
+- Script 03: bio1/bio12/bio15 site covariates; 5 new climate models in AIC table
+- Script 05: bio1/bio12/bio15 in multi-species occupancy site covariates
+- Script 06: bio1/bio12/bio15 in all 3 JSDM site_covariates blocks
+- Script 19 Section 8: 4-panel climate gradient figure + `station_climate_diversity.csv`
+- Script 22 envfit: bio1 r²=0.311\*\*\*, bio12 r²=0.366\*\*\*, bio15 r²=0.075\*\*
+
+**New Makefile targets:** `make elevation`, `make bioclim`
+
+---
+
 ## Pipeline Status (as of 2026-02-24, end of session 10)
 
 ### Session 10 — advanced_models stage (2026-02-24)

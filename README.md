@@ -111,10 +111,10 @@ Supported stage names: `clean_validate`, `covariates`, `phase2`, `phase3`, `phas
 | `extensions` | — | 10 CSVs | — | Priority ranking, extended analytics |
 | `bayesian` | — | 4 CSVs | — | Beta-binomial posteriors, sensitivity |
 | `operational` | — | 5 CSVs | — | Quality gates, alerts, uncertainty |
-| `community_ecology` | 12 PNGs | 5 CSVs | — | RAI heatmap, accumulation, overlap |
+| `community_ecology` | 13 PNGs | 7 CSVs | — | RAI heatmap, accumulation, overlap, **climate gradient** |
 | `spatial_disturbance` | 7 PNGs | 5 CSVs | — | Water distance, road crossings |
 | `temporal_behaviour` | 4 PNGs | 4 CSVs | — | Diel shifts, moon phase, monsoon |
-| `community_structure` | 5 PNGs | 5 CSVs | — | NMDS, co-occurrence, KDE |
+| `community_structure` | 5 PNGs | 5 CSVs | — | NMDS (bio1/bio12 envfit\*\*\*), co-occurrence, KDE |
 | `synthesis` | 7 PNGs | 8 CSVs | — | Master table, conservation priority |
 | `advanced_models` | 7 PNGs | 8 CSVs | — | N-mixture, Moran's I, SAC |
 | `mark_recapture` | — | 2 CSVs | 1 RDS | SECR density estimates |

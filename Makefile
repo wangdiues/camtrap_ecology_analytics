@@ -6,7 +6,7 @@ RSCRIPT := $(shell which Rscript 2>/dev/null || echo "C:/Program Files/R/R-4.4.0
 
 .PHONY: all pipeline stage test validate inventory \
         docker-build docker-run gpkg determinism determinism-quick \
-        preflight benchmark hash \
+        preflight benchmark hash elevation bioclim \
         snapshot lockfile clean-cache help
 
 ## Default: run full pipeline
@@ -76,6 +76,14 @@ hash:
 ## Run pipeline benchmark with per-stage timings
 benchmark:
 	$(RSCRIPT) 05_tools/00_permanent/22_benchmark_pipeline.R
+
+## Extract DEM elevation for all stations → 02_data/02_interim/station_elevation.csv
+elevation:
+	$(RSCRIPT) 05_tools/00_permanent/23_extract_dem_elevation.R
+
+## Extract WorldClim bioclim covariates for all stations → 02_data/02_interim/station_bioclim.csv
+bioclim:
+	$(RSCRIPT) 05_tools/00_permanent/24_extract_bioclim_covariates.R
 
 ## Show available targets
 help:

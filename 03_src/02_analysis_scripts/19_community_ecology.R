@@ -782,5 +782,123 @@ tryCatch({
   message(sprintf("[19] Section 7 ERROR: %s", conditionMessage(e)))
 })
 
+# ==============================================================================
+# SECTION 8 — CLIMATE GRADIENT ANALYSIS (WorldClim bioclim)
+# Shows how species diversity and guild composition vary along
+# temperature (bio1) and precipitation (bio12) gradients.
+# ==============================================================================
+tryCatch({
+  cat("\n[19] Section 8: Climate gradient analysis (bioclim)...\n")
+
+  bio_path_19 <- file.path(cfg$paths$interim_dir, "station_bioclim.csv")
+  if (!file.exists(bio_path_19)) {
+    cat("[19]   station_bioclim.csv not found — run 24_extract_bioclim_covariates.R; skipping.\n")
+    stop("bioclim file missing")
+  }
+
+  station_bio <- read_csv(bio_path_19, show_col_types = FALSE) %>%
+    select(station, bio1, bio12, bio15)
+
+  # Per-station diversity + RAI summary joined to bioclim
+  station_div <- det_long %>%
+    group_by(station) %>%
+    summarise(
+      species_richness = n_distinct(Species_can),
+      total_RAI        = sum(RAI, na.rm = TRUE),
+      .groups = "drop"
+    ) %>%
+    left_join(station_bio, by = "station") %>%
+    filter(!is.na(bio1), !is.na(bio12))
+
+  cat(sprintf("[19]   Stations with bioclim + RAI: %d\n", nrow(station_div)))
+
+  # ── Plot 1: Species richness vs temperature ───────────────────────────────
+  p8a <- ggplot(station_div, aes(x = bio1, y = species_richness)) +
+    geom_point(alpha = 0.6, size = 1.8, colour = "#2166ac") +
+    geom_smooth(method = "loess", se = TRUE, colour = "#d6604d", linewidth = 0.8) +
+    labs(
+      title    = "Species richness along temperature gradient",
+      subtitle = "Annual mean temperature (WorldClim bio1, 1986–2015)",
+      x        = "Annual Mean Temperature (°C)",
+      y        = "Species Richness (station)"
+    )
+
+  # ── Plot 2: Total wildlife RAI vs precipitation ───────────────────────────
+  p8b <- ggplot(station_div, aes(x = bio12, y = log1p(total_RAI))) +
+    geom_point(alpha = 0.6, size = 1.8, colour = "#4dac26") +
+    geom_smooth(method = "loess", se = TRUE, colour = "#b8e186", linewidth = 0.8) +
+    labs(
+      title    = "Wildlife activity along precipitation gradient",
+      subtitle = "Annual precipitation (WorldClim bio12, 1986–2015)",
+      x        = "Annual Precipitation (mm)",
+      y        = "log1p(Total Wildlife RAI)"
+    )
+
+  # ── Plot 3: Guild RAI heatmap across temperature quartiles ────────────────
+  guild_bio <- det_long %>%
+    left_join(
+      lookup %>% distinct(raw_name, .keep_all = TRUE) %>%
+        select(raw_name, functional_group),
+      by = c("Species_can" = "raw_name")
+    ) %>%
+    mutate(guild = coalesce(functional_group, "Unknown")) %>%
+    filter(!guild %in% c("Human", "Domestic", "Unknown")) %>%
+    left_join(station_bio, by = "station") %>%
+    filter(!is.na(bio1)) %>%
+    mutate(temp_quartile = ntile(bio1, 4),
+           temp_label    = paste0("Q", temp_quartile,
+                                  " (", round(bio1, 1), "°C)")) %>%
+    group_by(temp_quartile, guild) %>%
+    summarise(mean_RAI = mean(RAI, na.rm = TRUE), .groups = "drop")
+
+  p8c <- ggplot(guild_bio,
+                aes(x = factor(temp_quartile,
+                               labels = c("Coolest\nQ1","Q2","Q3","Warmest\nQ4")),
+                    y = guild, fill = mean_RAI)) +
+    geom_tile(colour = "white", linewidth = 0.3) +
+    scale_fill_viridis_c(option = "plasma", name = "Mean RAI") +
+    labs(
+      title    = "Guild activity across temperature quartiles",
+      subtitle = "WorldClim bio1 temperature quartiles (149 stations)",
+      x        = "Temperature Quartile",
+      y        = NULL
+    )
+
+  # ── Plot 4: Precipitation seasonality vs detection variability ────────────
+  # Use inter-station CV of total_RAI within bio15 quartiles
+  season_div <- station_div %>%
+    filter(!is.na(bio15)) %>%
+    mutate(prec_season_q = ntile(bio15, 4))
+
+  p8d <- ggplot(season_div, aes(x = bio15, y = species_richness)) +
+    geom_point(alpha = 0.55, size = 1.8, colour = "#762a83") +
+    geom_smooth(method = "lm", se = TRUE, colour = "#af8dc3", linewidth = 0.8) +
+    labs(
+      title    = "Species richness vs precipitation seasonality",
+      subtitle = "WorldClim bio15 (CV of monthly precipitation)",
+      x        = "Precipitation Seasonality (CV)",
+      y        = "Species Richness (station)"
+    )
+
+  p8_combined <- (p8a | p8b) / (p8c | p8d) +
+    plot_annotation(
+      title   = "Community composition along WorldClim climate gradients",
+      caption = "Source: WorldClim bioclim 1986–2015, 250 m (DRUKREF 03)"
+    )
+
+  ggsave(file.path(out_dir, "climate_gradient_community.png"),
+         p8_combined, width = 14, height = 10, dpi = 300)
+
+  # ── Output table: station climate + diversity ─────────────────────────────
+  write_csv(station_div,
+            file.path(out_dir, "station_climate_diversity.csv"))
+
+  cat(sprintf("[19]   Saved: climate_gradient_community.png\n"))
+  cat(sprintf("[19]   Saved: station_climate_diversity.csv (%d rows)\n", nrow(station_div)))
+
+}, error = function(e) {
+  message(sprintf("[19] Section 8 ERROR: %s", conditionMessage(e)))
+})
+
 cat("\n=== 19: COMMUNITY ECOLOGY COMPLETE ===\n")
 cat(sprintf("Outputs written to: %s\n", out_dir))
