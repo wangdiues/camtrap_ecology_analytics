@@ -3,136 +3,122 @@
 [![CI](https://github.com/wangdiues/camtrap_ecology_analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/wangdiues/camtrap_ecology_analytics/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Camera-trap ecology analytics workflow for South-Central Bhutan.
+Camera-trap ecology analysis workflow for south-central Bhutan. The repository contains the full data-processing pipeline, ecological analyses, generated figures and tables, and manuscript assets used to prepare publication outputs.
 
-This repository processes camera-trap detections into cleaned datasets, runs phased ecological analyses, and generates outputs for BehaviorMap and tiger-focused studies.
+## Purpose
 
-## Current Workflow
+This project takes camera-trap detections from raw metadata and derived canonical records through:
 
-The canonical pipeline is orchestrated with `targets`:
+1. cleaning and validation
+2. exploratory summaries
+3. occupancy and temporal analyses
+4. community and spatial analyses
+5. tiger-prey and tiger-human behavioural analyses
+6. synthesis products for manuscripts and conservation prioritization
 
-1. Clean and validate records
-2. Exploratory analysis and summaries
-3. Occupancy and temporal models
-4. Community analyses
-5. Spatial and integrated analyses
-6. BehaviorMap indicators
-7. Tiger-prey and tiger-human analyses
-8. Extended analytics and priority ranking
-9. Bayesian workbench and capability mapping
-10. Operational analytics (quality gates, network, uncertainty inventory, alerts)
+The executable pipeline is anchored in the existing numbered project directories.
 
-## Repository Layout
+## Directory Structure
 
-- `01_config/`: project configuration
-- `02_data/`: raw and intermediate data
-- `03_src/`: source code
-  - `01_R/`: modular stage runners
-  - `02_analysis_scripts/`: stage analysis scripts executed by the stage runner
-  - `03_pipelines/`: `targets` pipeline entrypoint
-- `04_tests/`: validation and smoke tests
-- `05_tools/`: utility scripts
-  - `00_permanent/`: core tools (validate, fix, build data)
-  - `01_bootstrap/`: one-time setup scripts
-  - `02_diagnostic/`: debugging scripts
-  - `03_workarounds/`: temporary pipeline bypasses
-  - `04_inspection/`: interactive result viewers
-- `06_docs/`: architecture and runbook
-- `07_reports/`: generated reports
-- `08_results/`: generated outputs
+### Canonical execution layout
 
-## Quick Start
+- `01_config/`: pipeline configuration and schemas
+- `02_data/`: raw, interim, processed, and audit data products
+- `03_src/`: R/Python source code and `targets` pipeline definition
+- `04_tests/`: testthat and validation scripts
+- `05_tools/`: reproducibility, audit, bootstrap, and diagnostic utilities
+- `06_docs/`: detailed project documentation
+- `07_reports/`: inventories, audits, and manuscript planning/reporting files
+- `08_results/`: canonical analysis outputs written by the pipeline
 
-1. Install dependencies into this repository (repo-local library):
+## Required Software
+
+- R 4.4.x
+- Python 3.13 or compatible environment for optional Python utilities
+- `renv` for repo-local R package restoration
+- Pandoc for manuscript conversion
+- optional: Docker / Docker Compose
+- optional: Google Earth Engine Python dependencies for `16_extract_gee_covariates.py`
+
+## Setup
+
+Run from repository root:
 
 ```powershell
 Rscript -e "install.packages('renv', repos='https://cloud.r-project.org')"
 Rscript -e "renv::consent(TRUE); renv::init(bare=TRUE)"
 Rscript -e "renv::settings$use.cache(FALSE); renv::restore(prompt=FALSE)"
+pip install -r requirements.txt
 ```
 
-2. Run all stages:
+## Reproducible Run Order
+
+1. Validate the environment:
 
 ```powershell
-Rscript run_all.R
+make preflight
 ```
 
-3. Run one stage:
+2. If needed, rebuild the canonical interim inputs from raw metadata:
 
 ```powershell
-Rscript run_stage.R phase3
+Rscript 05_tools/00_permanent/10_build_interim_data.R
+Rscript 05_tools/00_permanent/23_extract_dem_elevation.R
+Rscript 05_tools/00_permanent/24_extract_bioclim_covariates.R
 ```
 
-4. Extract external spatial covariates (station + event join):
+3. Run the full analysis pipeline:
 
 ```powershell
-Rscript run_covariates.R
+make pipeline
 ```
 
-5. Extract time-varying covariates from Google Earth Engine (study-area only):
+4. Rebuild inventories:
 
 ```powershell
-pip install earthengine-api geopandas pandas
-earthengine authenticate
-python 03_src/02_analysis_scripts/16_extract_gee_covariates.py ^
-  --stations-csv 02_data/04_raw/station_metadata/camera_trap_data_cleaned.csv ^
-  --study-area 02_data/01_external/study_area/South_Central_Bhutan.shp ^
-  --start-date 2022-01-01 ^
-  --end-date 2022-12-31 ^
-  --outdir 02_data/02_interim/gee_covariates
+make inventory
 ```
 
-6. Finalize lockfile after dependency resolution:
+5. Optional reproducibility checks:
 
 ```powershell
-Rscript 05_tools/00_permanent/12_finalize_lockfile.R
+make test
+make determinism-quick STAGE=phase3
 ```
 
-7. Verify deterministic rebuild (optional; requires ~2× pipeline runtime):
+## Pipeline Entrypoints
 
-```powershell
-Rscript 05_tools/00_permanent/15_verify_determinism.R
-```
+- `run_all.R`: full `targets` pipeline
+- `run_stage.R <stage>`: run one stage
+- `run_covariates.R`: external covariate extraction wrapper
+- `run_all.R`: full `targets` pipeline
+- `run_stage.R <stage>`: run one stage
+- `run_covariates.R`: external covariate extraction wrapper
 
-Supported stage names: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`, `behaviormap`, `tiger_prey`, `tiger_human`, `extensions`, `bayesian`, `operational`, `community_ecology`, `spatial_disturbance`, `temporal_behaviour`, `community_structure`, `synthesis`, `advanced_models`, `mark_recapture`.
+Supported stages: `clean_validate`, `covariates`, `phase2`, `phase3`, `phase4`, `phase5`, `behaviormap`, `tiger_prey`, `tiger_human`, `extensions`, `bayesian`, `operational`, `community_ecology`, `spatial_disturbance`, `temporal_behaviour`, `community_structure`, `synthesis`, `advanced_models`, `mark_recapture`.
 
-## Expected Outputs
+## Where Outputs Live
 
-| Stage | Figures | Tables | Models | Key output |
-|---|---|---|---|---|
-| `clean_validate` | — | 2 CSVs | — | `drop_log.csv`, detection histories |
-| `phase2` → `exploratory/` | 22 PNGs | 8 CSVs | — | Species summaries, accumulation curves |
-| `phase3` → `occupancy_activity/` | 84 PNGs | 24 CSVs | — | Occupancy estimates, activity overlaps |
-| `phase4` → `community_models/` | 6 PNGs | 9 CSVs | 1 RDS | Community networks, priority scores |
-| `phase5` → `spatial_analysis/` | 8 PNGs | 9 CSVs | 1 RDS | Spatial models, vulnerability index |
-| `behaviormap` | — | 1 CSV | — | `behaviormap_station_metrics.csv` |
-| `tiger_prey` | 1 PNG | 6 CSVs | — | Risk windows, prey sequences |
-| `tiger_human` | 2 PNGs | 2 CSVs | — | Tiger-human overlap, nocturnality |
-| `extensions` | — | 10 CSVs | — | Priority ranking, extended analytics |
-| `bayesian` | — | 4 CSVs | — | Beta-binomial posteriors, sensitivity |
-| `operational` | — | 5 CSVs | — | Quality gates, alerts, uncertainty |
-| `community_ecology` | 13 PNGs | 7 CSVs | — | RAI heatmap, accumulation, overlap, **climate gradient** |
-| `spatial_disturbance` | 7 PNGs | 5 CSVs | — | Water distance, road crossings |
-| `temporal_behaviour` | 4 PNGs | 4 CSVs | — | Diel shifts, moon phase, monsoon |
-| `community_structure` | 5 PNGs | 5 CSVs | — | NMDS (bio1/bio12 envfit\*\*\*), co-occurrence, KDE |
-| `synthesis` | 7 PNGs | 8 CSVs | — | Master table, conservation priority |
-| `advanced_models` | 7 PNGs | 8 CSVs | — | N-mixture, Moran's I, SAC |
-| `mark_recapture` | — | 2 CSVs | 1 RDS | SECR density estimates |
+- Canonical pipeline outputs: `08_results/`
+- Mirrored figures for co-authors: `results/figures/`
+- Mirrored tables for co-authors: `results/tables/`
+- Manuscript plans and working drafts: `07_reports/manuscript/`
+- Mirrored manuscript working directory: `manuscript/`
 
-Run `Rscript 05_tools/00_permanent/08_build_output_inventory.R` to regenerate a full inventory at `07_reports/output_inventory.md`.
+Key documentation:
 
-## Raw Data Naming Conventions
+- [PIPELINE_OVERVIEW.md](PIPELINE_OVERVIEW.md)
+- [RESULTS_INVENTORY.md](RESULTS_INVENTORY.md)
+- [runbook.md](06_docs/runbook.md)
+- [data_dictionary.md](06_docs/data_dictionary.md)
 
-Raw image directory names in `02_data/04_raw/images/` reflect original field naming and are treated as immutable per data governance policy. A naming governance script (`05_tools/00_permanent/06_rename_raw_dirs.ps1`) is available for user-initiated cleanup. It is idempotent and logs all renames to `07_reports/audit/`.
+## Reproducibility Notes
 
-## Notes
-
-- The modular runners in `03_src/01_R/` currently orchestrate stage analyses from `03_src/02_analysis_scripts/`.
-- Output locations and script paths are configured in `01_config/config.yml`.
-- Bayesian course integration docs: `06_docs/bayesian_modeling_ecology_course.md`.
-- Project guideline integration docs: `06_docs/camera_trap_project_guideline.md`.
-- Local dependency install policy: use `renv` with `use.cache(FALSE)` so packages stay inside this repo.
-- Do **not** use `plan(multisession)` inside analysis scripts — `crew` already provides stage-level parallelism; nested workers hang on Windows.
+- Output paths are configured in `01_config/config.yml`.
+- The `targets` pipeline is defined in `03_src/03_pipelines/_targets.R`.
+- Use repo-local `renv`; do not rely on global package state.
+- Do not use nested `future::plan(multisession)` inside stage scripts; `crew` already manages stage-level execution.
+- Raw image directories under `02_data/04_raw/images/` are treated as immutable field assets.
 
 ## Docker
 
@@ -141,13 +127,6 @@ docker build -t camtrap_ecology_analytics:latest .
 docker compose up
 ```
 
-To add new data while running in Docker:
-1. Copy data to `02_data/` on host (not inside container)
-2. Restart container: `docker compose down && docker compose up`
-
 ## Data Access
 
-For data access requests, contact:
-- **Primary:** Wangdi
-- **Data use agreement:** Required for commercial use
-- See `06_docs/data_availability_statement.md` for full details
+See [data_availability_statement.md](06_docs/data_availability_statement.md) for archive and access language.

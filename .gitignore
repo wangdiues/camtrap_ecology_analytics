@@ -22,6 +22,10 @@ renv/library/
 .venv/
 venv/
 
+# Local tool state
+.claude/settings.local.json
+.claude/settings*.local.json
+
 # Build artifacts
 *.tmp
 *.aux
@@ -33,6 +37,7 @@ venv/
 # Data artifacts and bulky media
 data/raw/images/
 02_data/04_raw/station_metadata/*_backup_*.csv
+02_data/04_raw/South Central Bhutan/
 data/interim/
 results/
 outputs_*/
@@ -40,9 +45,13 @@ outputs_*/
 *.png
 *.jpg
 *.jpeg
+07_reports/manuscript/**/*.docx
 
 # Logs — keep directory structure, ignore log content
 09_logs/*.log
+
+# Download request artifacts can include expiring or private access tokens.
+**/wfsrequest.txt
 
 # Temporary debug files
 tmp_*.R

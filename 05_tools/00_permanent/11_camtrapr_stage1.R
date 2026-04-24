@@ -15,10 +15,13 @@
 ################################################################################
 
 # ----------------------------- USER PATHS -------------------------------------
-project_dir  <- "F:/camtrap_ecology_analytics"
-image_root   <- "F:/camtrap_ecology_analytics/02_data/04_raw/images"
-station_xlsx <- "F:/camtrap_ecology_analytics/02_data/04_raw/station_metadata/station_metadata_refined.xlsx"
-exiftool_exe <- "F:/camtrap_ecology_analytics/05_tools/bin/exiftool.exe"
+script_args  <- commandArgs(trailingOnly = FALSE)
+script_file  <- sub("^--file=", "", script_args[grep("^--file=", script_args)])
+script_dir   <- if (length(script_file) > 0) dirname(normalizePath(script_file, winslash = "/")) else getwd()
+project_dir  <- normalizePath(file.path(script_dir, "..", ".."), winslash = "/", mustWork = TRUE)
+image_root   <- file.path(project_dir, "02_data/04_raw/images")
+station_xlsx <- file.path(project_dir, "02_data/04_raw/station_metadata/station_metadata_refined.xlsx")
+exiftool_exe <- file.path(project_dir, "05_tools/bin/exiftool.exe")
 
 out_dir             <- file.path(project_dir, "02_data/03_processed/camtrap_records")
 recordtable_out_dir <- file.path(out_dir, "record_table")

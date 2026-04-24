@@ -43,7 +43,7 @@ determinism:
 
 ## Snapshot current packages into renv.lock
 snapshot:
-	$(RSCRIPT) -e "setwd('F:/camtrap_ecology_analytics'); renv::snapshot(prompt=FALSE)"
+	$(RSCRIPT) -e "renv::snapshot(prompt=FALSE)"
 
 ## Finalize lockfile after dependency changes
 lockfile:
@@ -51,7 +51,7 @@ lockfile:
 
 ## Clear the targets cache
 clean-cache:
-	$(RSCRIPT) -e "setwd('F:/camtrap_ecology_analytics'); targets::tar_destroy(ask=FALSE)"
+	$(RSCRIPT) -e "targets::tar_destroy(ask=FALSE)"
 
 ## Build Docker image
 docker-build:

@@ -8,7 +8,10 @@ stage <- if (length(args) >= 1) args[1] else "phase2"
 
 cat(sprintf("=== Quick Determinism Check: stage '%s' ===\n\n", stage))
 
-setwd("F:/camtrap_ecology_analytics")
+script_args <- commandArgs(trailingOnly = FALSE)
+script_file <- sub("^--file=", "", script_args[grep("^--file=", script_args)])
+script_dir  <- if (length(script_file) > 0) dirname(normalizePath(script_file, winslash = "/")) else getwd()
+setwd(normalizePath(file.path(script_dir, "..", ".."), winslash = "/", mustWork = TRUE))
 source("03_src/01_R/pipeline_runtime.R")
 
 run_and_hash <- function(run_id) {

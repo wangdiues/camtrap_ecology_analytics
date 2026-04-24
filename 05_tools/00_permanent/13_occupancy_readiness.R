@@ -6,7 +6,10 @@
 
 library(dplyr)
 
-project_dir <- "F:/camtrap_ecology_analytics"
+script_args <- commandArgs(trailingOnly = FALSE)
+script_file <- sub("^--file=", "", script_args[grep("^--file=", script_args)])
+script_dir  <- if (length(script_file) > 0) dirname(normalizePath(script_file, winslash = "/")) else getwd()
+project_dir <- normalizePath(file.path(script_dir, "..", ".."), winslash = "/", mustWork = TRUE)
 rds_file    <- file.path(project_dir, "02_data/03_processed/camtrap_records/detection_history/detectionHistory_all_species.rds")
 lookup_file <- file.path(project_dir, "02_data/02_interim/species_lookup.csv")
 out_dir     <- file.path(project_dir, "08_results/eda")

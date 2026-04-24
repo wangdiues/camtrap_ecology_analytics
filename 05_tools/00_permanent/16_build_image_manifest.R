@@ -6,7 +6,10 @@
 # USAGE (from repo root):
 #   Rscript 05_tools/00_permanent/16_build_image_manifest.R
 
-setwd("F:/camtrap_ecology_analytics")
+script_args <- commandArgs(trailingOnly = FALSE)
+script_file <- sub("^--file=", "", script_args[grep("^--file=", script_args)])
+script_dir  <- if (length(script_file) > 0) dirname(normalizePath(script_file, winslash = "/")) else getwd()
+setwd(normalizePath(file.path(script_dir, "..", ".."), winslash = "/", mustWork = TRUE))
 
 images_dir <- "02_data/04_raw/images"
 stations   <- list.dirs(images_dir, full.names = TRUE, recursive = FALSE)

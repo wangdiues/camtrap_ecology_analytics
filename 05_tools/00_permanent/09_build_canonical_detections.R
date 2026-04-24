@@ -10,7 +10,10 @@ library(dplyr)
 
 set.seed(42)
 
-project_dir     <- "F:/camtrap_ecology_analytics"
+script_args <- commandArgs(trailingOnly = FALSE)
+script_file <- sub("^--file=", "", script_args[grep("^--file=", script_args)])
+script_dir  <- if (length(script_file) > 0) dirname(normalizePath(script_file, winslash = "/")) else getwd()
+project_dir <- normalizePath(file.path(script_dir, "..", ".."), winslash = "/", mustWork = TRUE)
 proc_dir        <- file.path(project_dir, "02_data/03_processed/camtrap_records")
 dh_dir          <- file.path(proc_dir, "detection_history")
 lookup_file     <- file.path(project_dir, "02_data/02_interim/species_lookup.csv")

@@ -11,7 +11,10 @@ suppressPackageStartupMessages({
   library(readr)
 })
 
-setwd("F:/camtrap_ecology_analytics")
+script_args <- commandArgs(trailingOnly = FALSE)
+script_file <- sub("^--file=", "", script_args[grep("^--file=", script_args)])
+script_dir  <- if (length(script_file) > 0) dirname(normalizePath(script_file, winslash = "/")) else getwd()
+setwd(normalizePath(file.path(script_dir, "..", ".."), winslash = "/", mustWork = TRUE))
 cat("=== DEM Elevation Extraction ===\n")
 
 # ── Paths ──────────────────────────────────────────────────────────────────────

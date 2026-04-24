@@ -38,7 +38,10 @@ group_by  <- dplyr::group_by
 ungroup   <- dplyr::ungroup
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
-proj_root   <- normalizePath("F:/camtrap_ecology_analytics", mustWork = TRUE)
+script_args <- commandArgs(trailingOnly = FALSE)
+script_file <- sub("^--file=", "", script_args[grep("^--file=", script_args)])
+script_dir  <- if (length(script_file) > 0) dirname(normalizePath(script_file, winslash = "/")) else getwd()
+proj_root   <- normalizePath(file.path(script_dir, "..", ".."), winslash = "/", mustWork = TRUE)
 
 aoi_path    <- file.path(proj_root,
   "02_data/04_raw/South Central Bhutan/South_Central_Bhutan.shp")
