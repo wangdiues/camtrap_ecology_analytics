@@ -34,18 +34,35 @@ venv/
 *.blg
 *.bbl
 
-# Data artifacts and bulky media
-data/raw/images/
-02_data/04_raw/station_metadata/*_backup_*.csv
-02_data/04_raw/South Central Bhutan/
-data/interim/
+# Data — all raw, interim, and external data (not shared; archived to Zenodo separately)
+02_data/
+data/
+
+# Results — pipeline outputs (reproducible from scripts; not shared in git)
+08_results/
 results/
 outputs_*/
+
+# Documentation exports (non-code)
+06_docs/
+
+# Pipeline session logs (verbose; not useful in git)
+07_reports/pipeline/
+
+# Large image media and spatial binary formats
 *.tif
 *.png
 *.jpg
 *.jpeg
-07_reports/manuscript/**/*.docx
+*.npy
+*.gpkg
+*.shp
+*.dbf
+*.shx
+*.prj
+*.sbn
+*.sbx
+*.cpg
 
 # Logs — keep directory structure, ignore log content
 09_logs/*.log
@@ -57,8 +74,5 @@ outputs_*/
 tmp_*.R
 tmp_*.log
 
-# Keep documentation assets tracked explicitly if needed by removing patterns above.
-
-# Legacy phase directories (outputs moved to named stage directories)
-08_results/phase3/legacy_artifacts/
-08_results/community_ecology/*.lnk
+# Tool binaries
+05_tools/bin/

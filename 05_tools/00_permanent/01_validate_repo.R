@@ -18,8 +18,7 @@ critical <- c(
   ".gitignore",
   "LICENSE",
   "CITATION.cff",
-  "06_docs/runbook.md",
-  "06_docs/model_registry.md",
+  # 06_docs/ is excluded from git (archived separately); skip runbook/registry checks
   "HISTORY.md",
   "05_tools/00_permanent/02_check_lockfile.R"
 )

@@ -1,0 +1,6 @@
+species,n_present_stations,n_absent_stations,n_det_present,n_det_absent,Dhat4,interpretation
+Common Leopard,30,42,97,125,0.9035022778713122,high overlap — similar activity
+Dhole,21,38,43,80,0.8090639605901615,moderate overlap — some temporal shift
+Barking Deer,50,95,1086,2082,0.8707189325116212,high overlap — similar activity
+Sambar,47,66,1961,1000,0.9385012076407175,high overlap — similar activity
+Gaur,50,55,1830,755,0.8990765483338857,high overlap — similar activity

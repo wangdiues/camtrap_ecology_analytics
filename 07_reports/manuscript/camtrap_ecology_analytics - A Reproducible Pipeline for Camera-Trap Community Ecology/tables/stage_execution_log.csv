@@ -1,0 +1,182 @@
+"stage","status","started_at","finished_at","duration_sec","scripts","error"
+"build_records","success","2026-02-21 06:11:49 UTC","2026-02-21 06:11:49 UTC",3.09944152832031e-06,NA,NA
+"build_records","success","2026-02-21 06:12:38 UTC","2026-02-21 06:12:38 UTC",4.05311584472656e-06,NA,NA
+"clean_validate","success","2026-02-21 06:12:38 UTC","2026-02-21 06:12:52 UTC",14.1711699962616,NA,NA
+"build_records","success","2026-02-21 07:57:57 UTC","2026-02-21 07:57:57 UTC",5.00679016113281e-06,NA,NA
+"clean_validate","success","2026-02-21 07:57:57 UTC","2026-02-21 07:58:10 UTC",12.7563319206238,NA,NA
+"build_records","success","2026-02-21 11:25:07 UTC","2026-02-21 11:25:07 UTC",5.00679016113281e-06,NA,NA
+"clean_validate","success","2026-02-21 11:25:07 UTC","2026-02-21 11:25:19 UTC",11.3192460536957,NA,NA
+"build_records","success","2026-02-21 13:14:09 UTC","2026-02-21 13:14:09 UTC",6.91413879394531e-06,NA,NA
+"clean_validate","success","2026-02-21 13:14:09 UTC","2026-02-21 13:14:25 UTC",15.9919989109039,NA,NA
+"phase2","error","2026-02-22 11:22:02 UTC","2026-02-22 11:22:35 UTC",33.1772148609161,NA,"Script failed [03_src/02_analysis_scripts/02_summary_tables.R]: no applicable method for 'group_by' applied to an object of class ""function"""
+"phase3","error","2026-02-22 11:22:06 UTC","2026-02-22 11:22:37 UTC",30.8637070655823,NA,"Script failed [03_src/02_analysis_scripts/03_occupancy_models.R]: ℹ In index: 1.
+ℹ With name: Barking Deer.
+Caused by error in `UseMethod()`:
+! no applicable method for 'predict' applied to an object of class ""NULL"""
+"phase2","success","2026-02-22 11:24:23 UTC","2026-02-22 11:24:51 UTC",27.832202911377,"01_exploratory_analysis.R|02_summary_tables.R",NA
+"phase3","success","2026-02-22 11:24:27 UTC","2026-02-22 11:31:31 UTC",424.126829862595,"03_occupancy_models.R|04_activity_temporal_models.R",NA
+"phase2","success","2026-02-22 12:30:44 UTC","2026-02-22 12:31:09 UTC",24.8052310943604,"01_exploratory_analysis.R|02_summary_tables.R",NA
+"phase3","success","2026-02-22 12:31:28 UTC","2026-02-22 12:38:38 UTC",430.239097118378,"03_occupancy_models.R|04_activity_temporal_models.R",NA
+"phase4","error","2026-02-22 13:08:36 UTC","2026-02-22 13:08:49 UTC",13.2872910499573,"","Script failed [03_src/02_analysis_scripts/05_multi_species_occupancy.R]: subscript out of bounds"
+"phase4","error","2026-02-22 13:15:21 UTC","2026-02-22 13:16:15 UTC",53.8961839675903,"","Script failed [03_src/02_analysis_scripts/06_advanced_community_models.R]: ℹ In argument: `time_period = paste(year, quarter, sep = ""_Q"")`.
+Caused by error in `paste()`:
+! cannot coerce type 'closure' to vector of type 'character'"
+"phase4","success","2026-02-22 13:17:50 UTC","2026-02-22 13:18:34 UTC",43.851902961731,"05_multi_species_occupancy.R|06_advanced_community_models.R",NA
+"phase5","error","2026-02-22 13:27:00 UTC","2026-02-22 13:27:46 UTC",45.9782359600067,"","Script failed [03_src/02_analysis_scripts/07_spatial_analysis.R]: ℹ In argument: `lat_std = scale(latitude)[, 1]`.
+Caused by error in `h()`:
+! error in evaluating the argument 'x' in selecting a method for function 'scale': object 'latitude' not found"
+"phase5","error","2026-02-22 13:29:07 UTC","2026-02-22 13:30:21 UTC",73.8756649494171,"","Script failed [03_src/02_analysis_scripts/08_integrated_analysis.R]: ℹ In argument: `occupancy_cv = ifelse(...)`.
+Caused by error:
+! object 'Occupancy_Probability' not found"
+"phase5","error","2026-02-22 13:31:50 UTC","2026-02-22 13:32:53 UTC",63.4909188747406,"","Script failed [03_src/02_analysis_scripts/08_integrated_analysis.R]: ℹ In argument: `site_conservation_priority = +...`.
+Caused by error in `normalize_score()`:
+! could not find function ""normalize_score"""
+"phase5","error","2026-02-22 13:35:26 UTC","2026-02-22 13:36:28 UTC",62.7127048969269,"","Script failed [03_src/02_analysis_scripts/08_integrated_analysis.R]: Length of new attribute value must be 1 or 8, the number of target
+vertices, not 0."
+"phase5","error","2026-02-22 13:38:51 UTC","2026-02-22 13:39:56 UTC",65.4048800468445,"","Script failed [03_src/02_analysis_scripts/08_integrated_analysis.R]: Cannot create a graph object because the adjacency matrix contains NAs."
+"phase5","error","2026-02-22 13:48:59 UTC","2026-02-22 13:50:24 UTC",84.1950500011444,"","Script failed [03_src/02_analysis_scripts/08_integrated_analysis.R]: $ operator is invalid for atomic vectors"
+"phase5","success","2026-02-22 13:52:57 UTC","2026-02-22 13:54:11 UTC",73.9020838737488,"07_spatial_analysis.R|08_integrated_analysis.R",NA
+"behaviormap","success","2026-02-22 13:57:52 UTC","2026-02-22 13:59:04 UTC",72.1870160102844,"09_behaviormap_early_warning.R",NA
+"tiger_prey","error","2026-02-22 13:59:04 UTC","2026-02-22 13:59:09 UTC",4.55995798110962,"","Script failed [03_src/02_analysis_scripts/10_tiger_prey_risk_windows.R]: ℹ In index: 1.
+Caused by error in `bootstrap()`:
+! argument 3 matches multiple formal arguments"
+"tiger_human","error","2026-02-22 13:59:09 UTC","2026-02-22 13:59:12 UTC",2.97937893867493,"","Script failed [03_src/02_analysis_scripts/11_tiger_human_overlap_nocturnality.R]: argument 3 matches multiple formal arguments"
+"extensions","error","2026-02-22 13:59:12 UTC","2026-02-22 13:59:16 UTC",3.88953495025635,"","Script failed [03_src/02_analysis_scripts/12_extended_analytics.R]: The returned data frame cannot contain the original grouping variables:
+station."
+"behaviormap","success","2026-02-22 14:02:15 UTC","2026-02-22 14:03:10 UTC",55.2142250537872,"09_behaviormap_early_warning.R",NA
+"tiger_prey","success","2026-02-22 14:03:10 UTC","2026-02-22 14:09:05 UTC",355.094429969788,"10_tiger_prey_risk_windows.R",NA
+"tiger_human","success","2026-02-22 14:09:06 UTC","2026-02-22 14:09:55 UTC",49.923327922821,"11_tiger_human_overlap_nocturnality.R",NA
+"extensions","success","2026-02-22 14:09:55 UTC","2026-02-22 14:09:59 UTC",3.18207192420959,"12_extended_analytics.R",NA
+"build_records","success","2026-02-23 06:15:15 UTC","2026-02-23 06:15:15 UTC",4.05311584472656e-06,"",NA
+"clean_validate","success","2026-02-23 06:15:15 UTC","2026-02-23 06:15:26 UTC",11.6611540317535,"",NA
+"tiger_prey","success","2026-02-23 06:15:27 UTC","2026-02-23 06:20:30 UTC",303.919517040253,"10_tiger_prey_risk_windows.R",NA
+"behaviormap","success","2026-02-23 06:20:31 UTC","2026-02-23 06:20:58 UTC",27.0079329013824,"09_behaviormap_early_warning.R",NA
+"phase2","success","2026-02-23 06:20:58 UTC","2026-02-23 06:21:14 UTC",16.182953119278,"01_exploratory_analysis.R|02_summary_tables.R",NA
+"phase3","success","2026-02-23 06:21:14 UTC","2026-02-23 06:26:33 UTC",318.464567899704,"03_occupancy_models.R|04_activity_temporal_models.R",NA
+"bayesian","error","2026-02-23 06:26:33 UTC","2026-02-23 06:26:34 UTC",0.930503845214844,"","Script failed [03_src/02_analysis_scripts/13_bayesian_workbench.R]: Can't select columns that don't exist.
+✖ Column `Species` doesn't exist."
+"covariates","success","2026-02-23 06:36:06 UTC","2026-02-23 06:37:00 UTC",54.1812629699707,"",NA
+"tiger_human","success","2026-02-23 06:37:00 UTC","2026-02-23 06:37:41 UTC",40.9974060058594,"11_tiger_human_overlap_nocturnality.R",NA
+"bayesian","success","2026-02-23 06:37:41 UTC","2026-02-23 06:37:44 UTC",2.12790203094482,"13_bayesian_workbench.R",NA
+"phase4","error","2026-02-23 06:37:44 UTC","2026-02-23 06:37:49 UTC",4.97236490249634,"","Script failed [03_src/02_analysis_scripts/05_multi_species_occupancy.R]: arguments imply differing number of rows: 7, 8"
+"phase4","error","2026-02-23 06:40:16 UTC","2026-02-23 06:40:23 UTC",6.79598116874695,"","Script failed [03_src/02_analysis_scripts/06_advanced_community_models.R]: arguments imply differing number of rows: 7, 8"
+"phase4","error","2026-02-23 06:43:13 UTC","2026-02-23 06:43:18 UTC",4.40098690986633,"","Script failed [03_src/02_analysis_scripts/06_advanced_community_models.R]: arguments imply differing number of rows: 7, 8"
+"phase4","success","2026-02-23 06:48:45 UTC","2026-02-23 06:49:07 UTC",22.7503499984741,"05_multi_species_occupancy.R|06_advanced_community_models.R",NA
+"phase5","error","2026-02-23 06:49:08 UTC","2026-02-23 06:49:29 UTC",21.0354480743408,"","Script failed [03_src/02_analysis_scripts/07_spatial_analysis.R]: 8 is not a factor"
+"phase5","error","2026-02-23 07:07:19 UTC","2026-02-23 07:07:59 UTC",39.2803199291229,"","Script failed [03_src/02_analysis_scripts/07_spatial_analysis.R]: unable to find an inherited method for function 'select' for signature 'x = ""data.frame""'"
+"phase5","success","2026-02-23 07:19:36 UTC","2026-02-23 07:20:36 UTC",60.332592010498,"07_spatial_analysis.R|08_integrated_analysis.R",NA
+"extensions","success","2026-02-23 07:20:37 UTC","2026-02-23 07:20:42 UTC",4.89857506752014,"12_extended_analytics.R",NA
+"operational","success","2026-02-23 07:20:42 UTC","2026-02-23 07:20:53 UTC",10.6163740158081,"14_operational_analytics.R",NA
+"build_records","success","2026-02-23 07:54:53 UTC","2026-02-23 07:54:53 UTC",5.96046447753906e-06,"",NA
+"clean_validate","success","2026-02-23 07:54:53 UTC","2026-02-23 07:55:17 UTC",23.1258480548859,"",NA
+"tiger_prey","success","2026-02-23 07:55:17 UTC","2026-02-23 08:00:28 UTC",310.997232198715,"10_tiger_prey_risk_windows.R",NA
+"behaviormap","success","2026-02-23 08:00:28 UTC","2026-02-23 08:01:17 UTC",49.2418558597565,"09_behaviormap_early_warning.R",NA
+"phase2","success","2026-02-23 08:01:17 UTC","2026-02-23 08:01:39 UTC",21.8239049911499,"01_exploratory_analysis.R|02_summary_tables.R",NA
+"phase3","success","2026-02-23 08:01:40 UTC","2026-02-23 08:10:47 UTC",547.310311079025,"03_occupancy_models.R|04_activity_temporal_models.R",NA
+"bayesian","success","2026-02-23 08:10:47 UTC","2026-02-23 08:10:48 UTC",1.40824007987976,"13_bayesian_workbench.R",NA
+"covariates","success","2026-02-23 08:10:48 UTC","2026-02-23 08:12:42 UTC",113.548465013504,"",NA
+"tiger_human","error","2026-02-23 08:12:42 UTC","2026-02-23 08:12:45 UTC",2.52496600151062,"","Script failed [03_src/02_analysis_scripts/11_tiger_human_overlap_nocturnality.R]: unused arguments (nb = 999, type = est_type)"
+"build_records","success","2026-02-23 08:59:41 UTC","2026-02-23 08:59:41 UTC",6.91413879394531e-06,"",NA
+"clean_validate","success","2026-02-23 08:59:41 UTC","2026-02-23 08:59:56 UTC",14.6644082069397,"",NA
+"tiger_prey","success","2026-02-23 08:59:56 UTC","2026-02-23 09:05:16 UTC",319.909741163254,"10_tiger_prey_risk_windows.R",NA
+"behaviormap","success","2026-02-23 09:05:16 UTC","2026-02-23 09:05:43 UTC",27.2952840328217,"09_behaviormap_early_warning.R",NA
+"phase2","success","2026-02-23 09:05:43 UTC","2026-02-23 09:05:55 UTC",11.5053381919861,"01_exploratory_analysis.R|02_summary_tables.R",NA
+"phase3","success","2026-02-23 09:05:55 UTC","2026-02-23 09:13:39 UTC",464.346326112747,"03_occupancy_models.R|04_activity_temporal_models.R",NA
+"bayesian","success","2026-02-23 09:13:39 UTC","2026-02-23 09:13:40 UTC",0.713312864303589,"13_bayesian_workbench.R",NA
+"covariates","success","2026-02-23 09:13:40 UTC","2026-02-23 09:14:55 UTC",75.2040090560913,"",NA
+"tiger_human","success","2026-02-23 09:14:56 UTC","2026-02-23 09:15:42 UTC",46.0193700790405,"11_tiger_human_overlap_nocturnality.R",NA
+"phase4","success","2026-02-23 09:15:42 UTC","2026-02-23 09:16:11 UTC",29.000226020813,"05_multi_species_occupancy.R|06_advanced_community_models.R",NA
+"phase5","error","2026-02-23 09:16:11 UTC","2026-02-23 09:16:33 UTC",21.723160982132,"","Script failed [03_src/02_analysis_scripts/07_spatial_analysis.R]: 8 is not a factor"
+"build_records","success","2026-02-23 09:26:59 UTC","2026-02-23 09:26:59 UTC",5.00679016113281e-06,"",NA
+"clean_validate","success","2026-02-23 09:27:00 UTC","2026-02-23 09:27:14 UTC",13.9891521930695,"",NA
+"tiger_prey","success","2026-02-23 09:27:14 UTC","2026-02-23 09:33:00 UTC",345.647094964981,"10_tiger_prey_risk_windows.R",NA
+"behaviormap","success","2026-02-23 09:33:00 UTC","2026-02-23 09:33:31 UTC",31.3818738460541,"09_behaviormap_early_warning.R",NA
+"phase2","success","2026-02-23 09:33:31 UTC","2026-02-23 09:33:44 UTC",13.1216731071472,"01_exploratory_analysis.R|02_summary_tables.R",NA
+"phase3","success","2026-02-23 09:33:44 UTC","2026-02-23 09:39:51 UTC",366.521468877792,"03_occupancy_models.R|04_activity_temporal_models.R",NA
+"bayesian","success","2026-02-23 09:39:51 UTC","2026-02-23 09:39:52 UTC",0.777972936630249,"13_bayesian_workbench.R",NA
+"covariates","success","2026-02-23 09:39:52 UTC","2026-02-23 09:41:08 UTC",76.1299920082092,"",NA
+"tiger_human","success","2026-02-23 09:41:08 UTC","2026-02-23 09:41:53 UTC",44.5724530220032,"11_tiger_human_overlap_nocturnality.R",NA
+"phase4","success","2026-02-23 09:41:53 UTC","2026-02-23 09:42:19 UTC",26.0634570121765,"05_multi_species_occupancy.R|06_advanced_community_models.R",NA
+"phase5","success","2026-02-23 09:42:19 UTC","2026-02-23 09:43:14 UTC",55.2031509876251,"07_spatial_analysis.R|08_integrated_analysis.R",NA
+"extensions","error","2026-02-23 09:43:15 UTC","2026-02-23 09:43:15 UTC",0.730100870132446,"","Script failed [03_src/02_analysis_scripts/12_extended_analytics.R]: unused arguments (model, term, estimate, std.error, statistic, p.value)"
+"extensions","success","2026-02-23 12:20:35 UTC","2026-02-23 12:20:41 UTC",6.50162410736084,"12_extended_analytics.R",NA
+"operational","success","2026-02-23 12:20:42 UTC","2026-02-23 12:20:48 UTC",6.39813590049744,"14_operational_analytics.R",NA
+"build_records","success","2026-02-23 12:22:49 UTC","2026-02-23 12:22:49 UTC",4.05311584472656e-06,"",NA
+"clean_validate","success","2026-02-23 12:22:49 UTC","2026-02-23 12:23:02 UTC",12.2747988700867,"",NA
+"tiger_prey","success","2026-02-23 12:23:02 UTC","2026-02-23 12:26:58 UTC",236.502990961075,"10_tiger_prey_risk_windows.R",NA
+"behaviormap","success","2026-02-23 12:26:58 UTC","2026-02-23 12:27:37 UTC",38.9740409851074,"09_behaviormap_early_warning.R",NA
+"phase2","success","2026-02-23 12:27:37 UTC","2026-02-23 12:27:52 UTC",14.8118569850922,"01_exploratory_analysis.R|02_summary_tables.R",NA
+"phase3","success","2026-02-23 12:27:52 UTC","2026-02-23 12:37:19 UTC",566.72438287735,"03_occupancy_models.R|04_activity_temporal_models.R",NA
+"bayesian","success","2026-02-23 12:37:19 UTC","2026-02-23 12:37:23 UTC",3.41395497322083,"13_bayesian_workbench.R",NA
+"covariates","success","2026-02-23 12:37:23 UTC","2026-02-23 12:39:39 UTC",135.837262868881,"",NA
+"tiger_human","success","2026-02-23 12:39:39 UTC","2026-02-23 12:40:46 UTC",67.3602290153503,"11_tiger_human_overlap_nocturnality.R",NA
+"phase4","success","2026-02-23 12:40:47 UTC","2026-02-23 12:41:23 UTC",36.4061989784241,"05_multi_species_occupancy.R|06_advanced_community_models.R",NA
+"phase5","success","2026-02-23 12:41:23 UTC","2026-02-23 12:42:45 UTC",81.3337850570679,"07_spatial_analysis.R|08_integrated_analysis.R",NA
+"extensions","success","2026-02-23 12:42:45 UTC","2026-02-23 12:42:49 UTC",3.77531385421753,"12_extended_analytics.R",NA
+"operational","success","2026-02-23 12:42:49 UTC","2026-02-23 12:42:55 UTC",6.0439989566803,"14_operational_analytics.R",NA
+"spatial_disturbance","success","2026-02-24 02:29:30 UTC","2026-02-24 02:35:16 UTC",346.189909934998,"20_spatial_disturbance.R",NA
+"temporal_behaviour","success","2026-02-24 04:19:58 UTC","2026-02-24 04:20:33 UTC",34.9924650192261,"21_temporal_behaviour.R",NA
+"community_structure","success","2026-02-24 04:30:24 UTC","2026-02-24 04:33:36 UTC",191.536026954651,"22_community_structure.R",NA
+"community_structure","success","2026-02-24 04:45:44 UTC","2026-02-24 04:46:35 UTC",50.9872889518738,"22_community_structure.R",NA
+"spatial_disturbance","success","2026-02-24 05:00:24 UTC","2026-02-24 05:07:11 UTC",407.308953046799,"20_spatial_disturbance.R",NA
+"spatial_disturbance","success","2026-02-24 05:19:54 UTC","2026-02-24 05:20:50 UTC",55.6541879177094,"20_spatial_disturbance.R",NA
+"community_structure","success","2026-02-24 05:26:35 UTC","2026-02-24 05:27:20 UTC",45.0086860656738,"22_community_structure.R",NA
+"synthesis","success","2026-02-24 05:27:20 UTC","2026-02-24 05:27:29 UTC",9.107745885849,"23_synthesis.R",NA
+"community_structure","success","2026-02-24 05:28:39 UTC","2026-02-24 05:29:24 UTC",44.5059461593628,"22_community_structure.R",NA
+"synthesis","success","2026-02-24 05:29:24 UTC","2026-02-24 05:29:28 UTC",4.42518401145935,"23_synthesis.R",NA
+"advanced_models","success","2026-02-24 05:55:30 UTC","2026-02-24 05:56:02 UTC",32.7814681529999,"24_advanced_models.R",NA
+"advanced_models","success","2026-02-24 05:59:08 UTC","2026-02-24 05:59:48 UTC",40.1079480648041,"24_advanced_models.R",NA
+"advanced_models","success","2026-02-24 06:01:48 UTC","2026-02-24 06:02:14 UTC",25.7125248908997,"24_advanced_models.R",NA
+"advanced_models","success","2026-02-24 06:02:56 UTC","2026-02-24 06:03:22 UTC",26.1710939407349,"24_advanced_models.R",NA
+"mark_recapture","success","2026-02-24 07:37:14 UTC","2026-02-24 07:37:33 UTC",18.1240470409393,"25_mark_recapture.R",NA
+"mark_recapture","success","2026-02-24 07:40:26 UTC","2026-02-24 07:40:45 UTC",19.2061059474945,"25_mark_recapture.R",NA
+"mark_recapture","success","2026-02-24 07:43:33 UTC","2026-02-24 07:43:50 UTC",17.2208950519562,"25_mark_recapture.R",NA
+"mark_recapture","success","2026-02-24 07:46:11 UTC","2026-02-24 07:46:29 UTC",18.0523672103882,"25_mark_recapture.R",NA
+"mark_recapture","success","2026-02-24 13:32:24 UTC","2026-02-24 13:33:22 UTC",57.8614242076874,"25_mark_recapture.R",NA
+"mark_recapture","success","2026-02-24 13:37:49 UTC","2026-02-24 13:41:26 UTC",217.005844116211,"25_mark_recapture.R",NA
+"temporal_behaviour","success","2026-03-07 09:00:15 UTC","2026-03-07 09:00:34 UTC",19.534481048584,"21_temporal_behaviour.R",NA
+"build_records","success","2026-03-08 05:34:41 UTC","2026-03-08 05:34:41 UTC",4.05311584472656e-06,"",NA
+"clean_validate","success","2026-03-08 05:34:41 UTC","2026-03-08 05:35:02 UTC",21.1814789772034,"",NA
+"tiger_prey","success","2026-03-08 05:35:03 UTC","2026-03-08 05:40:36 UTC",333.657407999039,"10_tiger_prey_risk_windows.R",NA
+"behaviormap","success","2026-03-08 05:40:36 UTC","2026-03-08 05:41:18 UTC",41.628112077713,"09_behaviormap_early_warning.R",NA
+"phase2","success","2026-03-08 05:41:18 UTC","2026-03-08 05:41:36 UTC",17.7458381652832,"01_exploratory_analysis.R|02_summary_tables.R",NA
+"phase3","success","2026-03-08 05:41:36 UTC","2026-03-08 06:55:43 UTC",4446.67572212219,"03_occupancy_models.R|04_activity_temporal_models.R",NA
+"bayesian","success","2026-03-08 06:55:45 UTC","2026-03-08 06:55:48 UTC",2.97272706031799,"13_bayesian_workbench.R",NA
+"temporal_behaviour","success","2026-03-08 06:55:48 UTC","2026-03-08 06:55:54 UTC",5.90211987495422,"21_temporal_behaviour.R",NA
+"community_structure","success","2026-03-08 06:55:54 UTC","2026-03-08 06:57:06 UTC",71.7402369976044,"22_community_structure.R",NA
+"covariates","success","2026-03-08 06:57:06 UTC","2026-03-08 06:58:32 UTC",85.2305870056152,"",NA
+"mark_recapture","success","2026-03-08 06:58:32 UTC","2026-03-08 07:01:23 UTC",171.176289081573,"25_mark_recapture.R",NA
+"community_ecology","success","2026-03-08 07:01:23 UTC","2026-03-08 07:01:56 UTC",32.8141748905182,"19_community_ecology.R",NA
+"tiger_human","success","2026-03-08 07:01:56 UTC","2026-03-08 07:02:47 UTC",50.8661179542542,"11_tiger_human_overlap_nocturnality.R",NA
+"spatial_disturbance","success","2026-03-08 07:02:47 UTC","2026-03-08 07:03:15 UTC",27.9908490180969,"20_spatial_disturbance.R",NA
+"phase4","error","2026-03-08 07:03:15 UTC","2026-03-08 07:03:19 UTC",3.72533988952637,"","Script failed [03_src/02_analysis_scripts/05_multi_species_occupancy.R]: object 'all_stations' not found"
+"phase4","success","2026-03-08 07:33:50 UTC","2026-03-08 07:34:19 UTC",28.8994309902191,"05_multi_species_occupancy.R|06_advanced_community_models.R",NA
+"phase5","success","2026-03-08 07:34:19 UTC","2026-03-08 07:35:24 UTC",64.5660388469696,"07_spatial_analysis.R|08_integrated_analysis.R",NA
+"extensions","success","2026-03-08 07:35:24 UTC","2026-03-08 07:35:28 UTC",4.39713215827942,"12_extended_analytics.R",NA
+"operational","success","2026-03-08 07:35:29 UTC","2026-03-08 07:35:35 UTC",6.53094601631165,"14_operational_analytics.R",NA
+"synthesis","success","2026-03-08 07:35:35 UTC","2026-03-08 07:35:45 UTC",9.81555390357971,"23_synthesis.R",NA
+"advanced_models","success","2026-03-08 07:35:45 UTC","2026-03-08 07:36:20 UTC",34.5379509925842,"24_advanced_models.R",NA
+"build_records","success","2026-03-08 08:20:53 UTC","2026-03-08 08:20:53 UTC",5.00679016113281e-06,"",NA
+"clean_validate","success","2026-03-08 08:20:54 UTC","2026-03-08 08:21:06 UTC",12.1170949935913,"",NA
+"tiger_prey","success","2026-03-08 08:21:06 UTC","2026-03-08 08:24:53 UTC",227.390920162201,"10_tiger_prey_risk_windows.R",NA
+"behaviormap","success","2026-03-08 08:24:53 UTC","2026-03-08 08:25:21 UTC",27.9457609653473,"09_behaviormap_early_warning.R",NA
+"phase2","success","2026-03-08 08:25:21 UTC","2026-03-08 08:25:33 UTC",11.899927854538,"01_exploratory_analysis.R|02_summary_tables.R",NA
+"phase3","success","2026-03-08 08:25:33 UTC","2026-03-08 09:30:34 UTC",3901.07194113731,"03_occupancy_models.R|04_activity_temporal_models.R",NA
+"bayesian","success","2026-03-08 09:30:35 UTC","2026-03-08 09:30:36 UTC",1.32097911834717,"13_bayesian_workbench.R",NA
+"temporal_behaviour","success","2026-03-08 09:30:36 UTC","2026-03-08 09:30:43 UTC",6.60133790969849,"21_temporal_behaviour.R",NA
+"community_structure","success","2026-03-08 09:30:43 UTC","2026-03-08 09:32:00 UTC",77.2513799667358,"22_community_structure.R",NA
+"covariates","success","2026-03-08 09:32:00 UTC","2026-03-08 09:33:41 UTC",101.029922008514,"",NA
+"mark_recapture","success","2026-03-08 09:33:41 UTC","2026-03-08 09:37:21 UTC",219.474479913712,"25_mark_recapture.R",NA
+"community_ecology","success","2026-03-08 09:37:21 UTC","2026-03-08 09:37:57 UTC",35.6455180644989,"19_community_ecology.R",NA
+"tiger_human","success","2026-03-08 09:37:57 UTC","2026-03-08 09:38:51 UTC",53.7015228271484,"11_tiger_human_overlap_nocturnality.R",NA
+"spatial_disturbance","success","2026-03-08 09:38:51 UTC","2026-03-08 09:39:27 UTC",36.0116617679596,"20_spatial_disturbance.R",NA
+"phase4","success","2026-03-08 09:39:27 UTC","2026-03-08 09:40:06 UTC",39.4459071159363,"05_multi_species_occupancy.R|06_advanced_community_models.R",NA
+"phase5","success","2026-03-08 09:40:07 UTC","2026-03-08 09:41:09 UTC",62.8107888698578,"07_spatial_analysis.R|08_integrated_analysis.R",NA
+"extensions","success","2026-03-08 09:41:10 UTC","2026-03-08 09:41:14 UTC",4.40131521224976,"12_extended_analytics.R",NA
+"operational","success","2026-03-08 09:41:14 UTC","2026-03-08 09:41:21 UTC",6.58021998405457,"14_operational_analytics.R",NA
+"synthesis","success","2026-03-08 09:41:21 UTC","2026-03-08 09:41:31 UTC",9.36994791030884,"23_synthesis.R",NA
+"advanced_models","success","2026-03-08 09:41:31 UTC","2026-03-08 09:42:09 UTC",37.94935297966,"24_advanced_models.R",NA
+"phase4","success","2026-03-08 10:17:35 UTC","2026-03-08 10:18:32 UTC",57.8142352104187,"05_multi_species_occupancy.R|06_advanced_community_models.R",NA
+"community_ecology","success","2026-03-08 10:17:46 UTC","2026-03-08 10:18:54 UTC",68.1140341758728,"19_community_ecology.R",NA
+"community_structure","success","2026-03-08 10:17:55 UTC","2026-03-08 10:19:38 UTC",102.269297838211,"22_community_structure.R",NA
+"phase3","success","2026-03-08 10:17:27 UTC","2026-03-08 11:06:03 UTC",2916.27344107628,"03_occupancy_models.R|04_activity_temporal_models.R",NA

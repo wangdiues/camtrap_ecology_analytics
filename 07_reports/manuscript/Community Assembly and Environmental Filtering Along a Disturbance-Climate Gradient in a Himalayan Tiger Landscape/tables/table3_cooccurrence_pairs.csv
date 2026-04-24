@@ -1,0 +1,991 @@
+sp1,sp2,obs,exp,SES,direction
+Asian Elephant,Assamese Macaque,18,18.52,-0.249,negative
+Asian Elephant,Barking Deer,89,89.53,-0.567,negative
+Asian Elephant,Common Leopard,52,44.46,2.679,positive
+Asian Elephant,Common Palm Civet,28,18.52,4.12,positive
+Asian Elephant,Crab-eating Mongoose,34,24.7,3.524,positive
+Asian Elephant,Golden Langur,10,7.41,1.572,positive
+Asian Elephant,Kalij Pheasant,15,17.29,-1.005,negative
+Asian Elephant,Sambar,78,69.77,3.134,positive
+Asian Elephant,Wild Boar,74,67.92,2.349,positive
+Asian Elephant,Gaur,81,64.83,5.773,positive
+Asian Elephant,Goral,8,11.11,-1.62,negative
+Asian Elephant,Domestic Livestock,7,9.26,-1.262,negative
+Asian Elephant,Leopard Cat,48,46.31,0.597,positive
+Asian Elephant,Tiger,49,31.49,6.144,positive
+Asian Elephant,Himalayan Crestless Porcupine,17,14.82,0.994,positive
+Asian Elephant,Red Junglefowl,16,11.11,2.459,positive
+Asian Elephant,Himalayan Serow,26,33.96,-2.705,negative
+Asian Elephant,Indian Peafowl,8,6.17,1.237,positive
+Asian Elephant,Invertebrate,6,5.56,0.249,positive
+Asian Elephant,Dhole,39,36.43,0.941,positive
+Asian Elephant,Large Indian Civet,21,13.58,3.374,positive
+Asian Elephant,Masked Palm Civet,6,3.7,1.935,positive
+Asian Elephant,Monitor Lizard,7,4.32,2.197,positive
+Asian Elephant,Clouded Leopard,12,16.67,-2.009,negative
+Asian Elephant,Marbled Cat,6,16.05,-4.372,negative
+Asian Elephant,Rodent sp.,14,19.14,-2.112,negative
+Asian Elephant,Yellow-throated Marten,26,35.81,-3.336,negative
+Asian Elephant,Asiatic Black Bear,49,45.69,1.165,positive
+Asian Elephant,Black Stork,8,4.94,2.339,positive
+Asian Elephant,Tawny Fish Owl,7,4.32,2.107,positive
+Asian Elephant,Blue Whistling Thrush,7,6.17,0.571,positive
+Asian Elephant,Brush-tailed Porcupine,4,6.79,-1.725,negative
+Asian Elephant,Malayan Giant Squirrel,4,3.7,0.258,positive
+Asian Elephant,Asiatic Golden Cat,10,17.29,-3.226,negative
+Asian Elephant,Bird sp.,48,50.01,-0.675,negative
+Asian Elephant,Squirrel sp.,9,8.03,0.586,positive
+Asian Elephant,Domestic Animal,9,8.03,0.59,positive
+Asian Elephant,Himalayan Palm Civet,11,22.23,-4.63,negative
+Asian Elephant,Porcupine sp.,10,11.11,-0.591,negative
+Asian Elephant,Civet sp.,20,20.38,-0.17,negative
+Asian Elephant,Monkey sp.,5,4.32,0.541,positive
+Asian Elephant,Mongoose sp.,14,11.11,1.522,positive
+Asian Elephant,Asiatic Water Buffalo,7,4.32,2.077,positive
+Asian Elephant,Capped Langur,5,3.09,1.819,positive
+Assamese Macaque,Barking Deer,30,29.19,1.01,positive
+Assamese Macaque,Common Leopard,18,14.5,1.358,positive
+Assamese Macaque,Common Palm Civet,10,6.04,1.995,positive
+Assamese Macaque,Crab-eating Mongoose,15,8.05,3.354,positive
+Assamese Macaque,Golden Langur,6,2.42,2.739,positive
+Assamese Macaque,Kalij Pheasant,10,5.64,2.296,positive
+Assamese Macaque,Sambar,20,22.75,-1.338,negative
+Assamese Macaque,Wild Boar,25,22.15,1.313,positive
+Assamese Macaque,Gaur,15,21.14,-2.692,negative
+Assamese Macaque,Goral,6,3.62,1.46,positive
+Assamese Macaque,Domestic Livestock,5,3.02,1.385,positive
+Assamese Macaque,Leopard Cat,17,15.1,0.748,positive
+Assamese Macaque,Tiger,5,10.27,-2.229,negative
+Assamese Macaque,Himalayan Crestless Porcupine,5,4.83,0.111,positive
+Assamese Macaque,Red Junglefowl,9,3.62,3.239,positive
+Assamese Macaque,Himalayan Serow,16,11.07,2.077,positive
+Assamese Macaque,Indian Peafowl,4,2.01,1.63,positive
+Assamese Macaque,Invertebrate,0,1.81,-1.584,negative
+Assamese Macaque,Dhole,9,11.88,-1.131,negative
+Assamese Macaque,Large Indian Civet,9,4.43,2.619,positive
+Assamese Macaque,Masked Palm Civet,2,1.21,0.852,positive
+Assamese Macaque,Monitor Lizard,2,1.41,0.581,positive
+Assamese Macaque,Clouded Leopard,6,5.44,0.316,positive
+Assamese Macaque,Marbled Cat,2,5.23,-1.697,negative
+Assamese Macaque,Rodent sp.,6,6.24,-0.141,negative
+Assamese Macaque,Yellow-throated Marten,13,11.68,0.552,positive
+Assamese Macaque,Asiatic Black Bear,15,14.9,-0.013,negative
+Assamese Macaque,Black Stork,3,1.61,1.263,positive
+Assamese Macaque,Tawny Fish Owl,5,1.41,3.603,positive
+Assamese Macaque,Blue Whistling Thrush,3,2.01,0.849,positive
+Assamese Macaque,Brush-tailed Porcupine,6,2.21,2.927,positive
+Assamese Macaque,Malayan Giant Squirrel,2,1.21,0.736,positive
+Assamese Macaque,Asiatic Golden Cat,5,5.64,-0.35,negative
+Assamese Macaque,Bird sp.,12,16.31,-1.724,negative
+Assamese Macaque,Squirrel sp.,4,2.62,1.034,positive
+Assamese Macaque,Domestic Animal,2,2.62,-0.46,negative
+Assamese Macaque,Himalayan Palm Civet,11,7.25,1.752,positive
+Assamese Macaque,Porcupine sp.,2,3.62,-1.001,negative
+Assamese Macaque,Civet sp.,2,6.64,-2.302,negative
+Assamese Macaque,Monkey sp.,0,1.41,-1.338,negative
+Assamese Macaque,Mongoose sp.,0,3.62,-2.252,negative
+Assamese Macaque,Asiatic Water Buffalo,0,1.41,-1.327,negative
+Assamese Macaque,Capped Langur,0,1.01,-1.153,negative
+Barking Deer,Common Leopard,69,70.07,-1.027,negative
+Barking Deer,Common Palm Civet,29,29.19,-0.279,negative
+Barking Deer,Crab-eating Mongoose,40,38.93,1.252,positive
+Barking Deer,Golden Langur,12,11.68,0.594,positive
+Barking Deer,Kalij Pheasant,28,27.25,0.939,positive
+Barking Deer,Sambar,111,109.97,1.213,positive
+Barking Deer,Wild Boar,107,107.05,-0.088,negative
+Barking Deer,Gaur,103,102.18,0.916,positive
+Barking Deer,Goral,18,17.52,0.775,positive
+Barking Deer,Domestic Livestock,15,14.6,0.663,positive
+Barking Deer,Leopard Cat,74,72.99,1.083,positive
+Barking Deer,Tiger,50,49.63,0.374,positive
+Barking Deer,Himalayan Crestless Porcupine,24,23.36,0.903,positive
+Barking Deer,Red Junglefowl,18,17.52,0.725,positive
+Barking Deer,Himalayan Serow,54,53.52,0.465,positive
+Barking Deer,Indian Peafowl,10,9.73,0.514,positive
+Barking Deer,Invertebrate,9,8.76,0.521,positive
+Barking Deer,Dhole,57,57.42,-0.41,negative
+Barking Deer,Large Indian Civet,22,21.41,0.826,positive
+Barking Deer,Masked Palm Civet,6,5.84,0.414,positive
+Barking Deer,Monitor Lizard,7,6.81,0.433,positive
+Barking Deer,Clouded Leopard,26,26.28,-0.362,negative
+Barking Deer,Marbled Cat,25,25.3,-0.372,negative
+Barking Deer,Rodent sp.,30,30.17,-0.193,negative
+Barking Deer,Yellow-throated Marten,55,56.44,-1.568,negative
+Barking Deer,Asiatic Black Bear,74,72.01,1.939,positive
+Barking Deer,Black Stork,8,7.79,0.476,positive
+Barking Deer,Tawny Fish Owl,7,6.81,0.462,positive
+Barking Deer,Blue Whistling Thrush,10,9.73,0.554,positive
+Barking Deer,Brush-tailed Porcupine,11,10.7,0.546,positive
+Barking Deer,Malayan Giant Squirrel,6,5.84,0.424,positive
+Barking Deer,Asiatic Golden Cat,27,27.25,-0.312,negative
+Barking Deer,Bird sp.,79,78.83,0.212,positive
+Barking Deer,Squirrel sp.,13,12.65,0.623,positive
+Barking Deer,Domestic Animal,12,12.65,-1.081,negative
+Barking Deer,Himalayan Palm Civet,35,35.03,-0.005,negative
+Barking Deer,Porcupine sp.,18,17.52,0.742,positive
+Barking Deer,Civet sp.,31,32.11,-1.312,negative
+Barking Deer,Monkey sp.,6,6.81,-2.115,negative
+Barking Deer,Mongoose sp.,17,17.52,-0.747,negative
+Barking Deer,Asiatic Water Buffalo,7,6.81,0.45,positive
+Barking Deer,Capped Langur,5,4.87,0.397,positive
+Common Leopard,Common Palm Civet,14,14.5,-0.221,negative
+Common Leopard,Crab-eating Mongoose,25,19.33,2.123,positive
+Common Leopard,Golden Langur,7,5.8,0.747,positive
+Common Leopard,Kalij Pheasant,11,13.53,-1.054,negative
+Common Leopard,Sambar,59,54.6,1.674,positive
+Common Leopard,Wild Boar,58,53.15,1.831,positive
+Common Leopard,Gaur,56,50.74,1.816,positive
+Common Leopard,Goral,6,8.7,-1.357,negative
+Common Leopard,Domestic Livestock,4,7.25,-1.82,negative
+Common Leopard,Leopard Cat,39,36.24,0.977,positive
+Common Leopard,Tiger,30,24.64,1.79,positive
+Common Leopard,Himalayan Crestless Porcupine,13,11.6,0.61,positive
+Common Leopard,Red Junglefowl,11,8.7,1.159,positive
+Common Leopard,Himalayan Serow,23,26.58,-1.194,negative
+Common Leopard,Indian Peafowl,7,4.83,1.413,positive
+Common Leopard,Invertebrate,6,4.35,1.139,positive
+Common Leopard,Dhole,30,28.51,0.509,positive
+Common Leopard,Large Indian Civet,11,10.63,0.157,positive
+Common Leopard,Masked Palm Civet,3,2.9,0.082,positive
+Common Leopard,Monitor Lizard,6,3.38,2.016,positive
+Common Leopard,Clouded Leopard,14,13.05,0.386,positive
+Common Leopard,Marbled Cat,8,12.56,-1.931,negative
+Common Leopard,Rodent sp.,14,14.98,-0.406,negative
+Common Leopard,Yellow-throated Marten,26,28.03,-0.714,negative
+Common Leopard,Asiatic Black Bear,39,35.76,1.013,positive
+Common Leopard,Black Stork,4,3.87,0.095,positive
+Common Leopard,Tawny Fish Owl,3,3.38,-0.229,negative
+Common Leopard,Blue Whistling Thrush,2,4.83,-1.778,negative
+Common Leopard,Brush-tailed Porcupine,4,5.32,-0.786,negative
+Common Leopard,Malayan Giant Squirrel,4,2.9,0.979,positive
+Common Leopard,Asiatic Golden Cat,9,13.53,-1.896,negative
+Common Leopard,Bird sp.,46,39.14,2.312,positive
+Common Leopard,Squirrel sp.,8,6.28,0.944,positive
+Common Leopard,Domestic Animal,11,6.28,2.841,positive
+Common Leopard,Himalayan Palm Civet,14,17.4,-1.323,negative
+Common Leopard,Porcupine sp.,10,8.7,0.618,positive
+Common Leopard,Civet sp.,20,15.95,1.625,positive
+Common Leopard,Monkey sp.,5,3.38,1.262,positive
+Common Leopard,Mongoose sp.,10,8.7,0.647,positive
+Common Leopard,Asiatic Water Buffalo,6,3.38,2.063,positive
+Common Leopard,Capped Langur,2,2.42,-0.387,negative
+Common Palm Civet,Crab-eating Mongoose,20,8.05,5.642,positive
+Common Palm Civet,Golden Langur,6,2.42,2.696,positive
+Common Palm Civet,Kalij Pheasant,6,5.64,0.215,positive
+Common Palm Civet,Sambar,26,22.75,1.501,positive
+Common Palm Civet,Wild Boar,28,22.15,2.661,positive
+Common Palm Civet,Gaur,27,21.14,2.621,positive
+Common Palm Civet,Goral,3,3.62,-0.411,negative
+Common Palm Civet,Domestic Livestock,4,3.02,0.586,positive
+Common Palm Civet,Leopard Cat,15,15.1,-0.016,negative
+Common Palm Civet,Tiger,16,10.27,2.557,positive
+Common Palm Civet,Himalayan Crestless Porcupine,5,4.83,0.056,positive
+Common Palm Civet,Red Junglefowl,11,3.62,4.658,positive
+Common Palm Civet,Himalayan Serow,9,11.07,-0.949,negative
+Common Palm Civet,Indian Peafowl,5,2.01,2.389,positive
+Common Palm Civet,Invertebrate,3,1.81,1.013,positive
+Common Palm Civet,Dhole,12,11.88,0.115,positive
+Common Palm Civet,Large Indian Civet,13,4.43,4.709,positive
+Common Palm Civet,Masked Palm Civet,4,1.21,2.843,positive
+Common Palm Civet,Monitor Lizard,2,1.41,0.491,positive
+Common Palm Civet,Clouded Leopard,4,5.44,-0.762,negative
+Common Palm Civet,Marbled Cat,2,5.23,-1.738,negative
+Common Palm Civet,Rodent sp.,2,6.24,-2.14,negative
+Common Palm Civet,Yellow-throated Marten,13,11.68,0.499,positive
+Common Palm Civet,Asiatic Black Bear,15,14.9,0.068,positive
+Common Palm Civet,Black Stork,6,1.61,3.94,positive
+Common Palm Civet,Tawny Fish Owl,6,1.41,4.554,positive
+Common Palm Civet,Blue Whistling Thrush,3,2.01,0.803,positive
+Common Palm Civet,Brush-tailed Porcupine,2,2.21,-0.179,negative
+Common Palm Civet,Malayan Giant Squirrel,3,1.21,1.755,positive
+Common Palm Civet,Asiatic Golden Cat,1,5.64,-2.493,negative
+Common Palm Civet,Bird sp.,9,16.31,-2.929,negative
+Common Palm Civet,Squirrel sp.,4,2.62,1.06,positive
+Common Palm Civet,Domestic Animal,0,2.62,-1.858,negative
+Common Palm Civet,Himalayan Palm Civet,5,7.25,-1.105,negative
+Common Palm Civet,Porcupine sp.,0,3.62,-2.248,negative
+Common Palm Civet,Civet sp.,0,6.64,-3.282,negative
+Common Palm Civet,Monkey sp.,0,1.41,-1.401,negative
+Common Palm Civet,Mongoose sp.,0,3.62,-2.21,negative
+Common Palm Civet,Asiatic Water Buffalo,0,1.41,-1.327,negative
+Common Palm Civet,Capped Langur,1,1.01,0.017,positive
+Crab-eating Mongoose,Golden Langur,7,3.22,2.556,positive
+Crab-eating Mongoose,Kalij Pheasant,8,7.52,0.179,positive
+Crab-eating Mongoose,Sambar,30,30.34,-0.176,negative
+Crab-eating Mongoose,Wild Boar,36,29.53,2.693,positive
+Crab-eating Mongoose,Gaur,33,28.19,1.88,positive
+Crab-eating Mongoose,Goral,4,4.83,-0.457,negative
+Crab-eating Mongoose,Domestic Livestock,5,4.03,0.545,positive
+Crab-eating Mongoose,Leopard Cat,21,20.13,0.309,positive
+Crab-eating Mongoose,Tiger,21,13.69,2.829,positive
+Crab-eating Mongoose,Himalayan Crestless Porcupine,9,6.44,1.269,positive
+Crab-eating Mongoose,Red Junglefowl,15,4.83,5.75,positive
+Crab-eating Mongoose,Himalayan Serow,14,14.77,-0.289,negative
+Crab-eating Mongoose,Indian Peafowl,8,2.68,3.898,positive
+Crab-eating Mongoose,Invertebrate,3,2.42,0.44,positive
+Crab-eating Mongoose,Dhole,16,15.84,0.09,positive
+Crab-eating Mongoose,Large Indian Civet,16,5.91,5.137,positive
+Crab-eating Mongoose,Masked Palm Civet,5,1.61,3.331,positive
+Crab-eating Mongoose,Monitor Lizard,3,1.88,0.973,positive
+Crab-eating Mongoose,Clouded Leopard,7,7.25,-0.098,negative
+Crab-eating Mongoose,Marbled Cat,4,6.98,-1.426,negative
+Crab-eating Mongoose,Rodent sp.,2,8.32,-2.964,negative
+Crab-eating Mongoose,Yellow-throated Marten,13,15.57,-0.975,negative
+Crab-eating Mongoose,Asiatic Black Bear,18,19.87,-0.648,negative
+Crab-eating Mongoose,Black Stork,7,2.15,3.982,positive
+Crab-eating Mongoose,Tawny Fish Owl,7,1.88,4.344,positive
+Crab-eating Mongoose,Blue Whistling Thrush,3,2.68,0.204,positive
+Crab-eating Mongoose,Brush-tailed Porcupine,4,2.95,0.754,positive
+Crab-eating Mongoose,Malayan Giant Squirrel,2,1.61,0.395,positive
+Crab-eating Mongoose,Asiatic Golden Cat,6,7.52,-0.709,negative
+Crab-eating Mongoose,Bird sp.,15,21.74,-2.429,negative
+Crab-eating Mongoose,Squirrel sp.,5,3.49,0.983,positive
+Crab-eating Mongoose,Domestic Animal,5,3.49,0.95,positive
+Crab-eating Mongoose,Himalayan Palm Civet,7,9.66,-1.135,negative
+Crab-eating Mongoose,Porcupine sp.,1,4.83,-2.142,negative
+Crab-eating Mongoose,Civet sp.,3,8.86,-2.618,negative
+Crab-eating Mongoose,Monkey sp.,1,1.88,-0.772,negative
+Crab-eating Mongoose,Mongoose sp.,0,4.83,-2.732,negative
+Crab-eating Mongoose,Asiatic Water Buffalo,2,1.88,0.092,positive
+Crab-eating Mongoose,Capped Langur,0,1.34,-1.46,negative
+Golden Langur,Kalij Pheasant,2,2.26,-0.214,negative
+Golden Langur,Sambar,9,9.1,-0.05,negative
+Golden Langur,Wild Boar,9,8.86,0.075,positive
+Golden Langur,Gaur,8,8.46,-0.27,negative
+Golden Langur,Goral,2,1.45,0.471,positive
+Golden Langur,Domestic Livestock,0,1.21,-1.217,negative
+Golden Langur,Leopard Cat,8,6.04,1.154,positive
+Golden Langur,Tiger,4,4.11,-0.075,negative
+Golden Langur,Himalayan Crestless Porcupine,2,1.93,0.024,positive
+Golden Langur,Red Junglefowl,3,1.45,1.441,positive
+Golden Langur,Himalayan Serow,5,4.43,0.322,positive
+Golden Langur,Indian Peafowl,1,0.81,0.205,positive
+Golden Langur,Invertebrate,1,0.72,0.281,positive
+Golden Langur,Dhole,5,4.75,0.119,positive
+Golden Langur,Large Indian Civet,5,1.77,2.81,positive
+Golden Langur,Masked Palm Civet,3,0.48,3.783,positive
+Golden Langur,Monitor Lizard,1,0.56,0.63,positive
+Golden Langur,Clouded Leopard,1,2.17,-0.967,negative
+Golden Langur,Marbled Cat,0,2.09,-1.649,negative
+Golden Langur,Rodent sp.,1,2.5,-1.133,negative
+Golden Langur,Yellow-throated Marten,3,4.67,-0.975,negative
+Golden Langur,Asiatic Black Bear,5,5.96,-0.582,negative
+Golden Langur,Black Stork,3,0.64,3.177,positive
+Golden Langur,Tawny Fish Owl,2,0.56,2.119,positive
+Golden Langur,Blue Whistling Thrush,1,0.81,0.227,positive
+Golden Langur,Brush-tailed Porcupine,1,0.89,0.111,positive
+Golden Langur,Malayan Giant Squirrel,1,0.48,0.755,positive
+Golden Langur,Asiatic Golden Cat,0,2.26,-1.729,negative
+Golden Langur,Bird sp.,6,6.52,-0.299,negative
+Golden Langur,Squirrel sp.,1,1.05,-0.099,negative
+Golden Langur,Domestic Animal,2,1.05,1.066,positive
+Golden Langur,Himalayan Palm Civet,3,2.9,0.15,positive
+Golden Langur,Porcupine sp.,0,1.45,-1.256,negative
+Golden Langur,Civet sp.,0,2.66,-1.946,negative
+Golden Langur,Monkey sp.,0,0.56,-0.806,negative
+Golden Langur,Mongoose sp.,1,1.45,-0.433,negative
+Golden Langur,Asiatic Water Buffalo,1,0.56,0.556,positive
+Golden Langur,Capped Langur,0,0.4,-0.661,negative
+Kalij Pheasant,Sambar,21,21.23,-0.113,negative
+Kalij Pheasant,Wild Boar,23,20.67,1.112,positive
+Kalij Pheasant,Gaur,13,19.73,-3.048,negative
+Kalij Pheasant,Goral,5,3.38,1.046,positive
+Kalij Pheasant,Domestic Livestock,8,2.82,3.61,positive
+Kalij Pheasant,Leopard Cat,16,14.09,0.73,positive
+Kalij Pheasant,Tiger,4,9.58,-2.481,negative
+Kalij Pheasant,Himalayan Crestless Porcupine,5,4.51,0.228,positive
+Kalij Pheasant,Red Junglefowl,6,3.38,1.622,positive
+Kalij Pheasant,Himalayan Serow,15,10.34,1.999,positive
+Kalij Pheasant,Indian Peafowl,3,1.88,0.957,positive
+Kalij Pheasant,Invertebrate,2,1.69,0.247,positive
+Kalij Pheasant,Dhole,12,11.09,0.393,positive
+Kalij Pheasant,Large Indian Civet,4,4.13,-0.053,negative
+Kalij Pheasant,Masked Palm Civet,1,1.13,-0.156,negative
+Kalij Pheasant,Monitor Lizard,0,1.32,-1.306,negative
+Kalij Pheasant,Clouded Leopard,10,5.07,2.581,positive
+Kalij Pheasant,Marbled Cat,8,4.89,1.71,positive
+Kalij Pheasant,Rodent sp.,5,5.83,-0.406,negative
+Kalij Pheasant,Yellow-throated Marten,15,10.9,1.739,positive
+Kalij Pheasant,Asiatic Black Bear,11,13.91,-1.158,negative
+Kalij Pheasant,Black Stork,1,1.5,-0.515,negative
+Kalij Pheasant,Tawny Fish Owl,2,1.32,0.693,positive
+Kalij Pheasant,Blue Whistling Thrush,5,1.88,2.61,positive
+Kalij Pheasant,Brush-tailed Porcupine,4,2.07,1.506,positive
+Kalij Pheasant,Malayan Giant Squirrel,1,1.13,-0.082,negative
+Kalij Pheasant,Asiatic Golden Cat,7,5.26,0.945,positive
+Kalij Pheasant,Bird sp.,2,15.22,-5.467,negative
+Kalij Pheasant,Squirrel sp.,1,2.44,-0.992,negative
+Kalij Pheasant,Domestic Animal,0,2.44,-1.727,negative
+Kalij Pheasant,Himalayan Palm Civet,11,6.77,2.108,positive
+Kalij Pheasant,Porcupine sp.,0,3.38,-2.173,negative
+Kalij Pheasant,Civet sp.,0,6.2,-2.98,negative
+Kalij Pheasant,Monkey sp.,0,1.32,-1.317,negative
+Kalij Pheasant,Mongoose sp.,0,3.38,-2.185,negative
+Kalij Pheasant,Asiatic Water Buffalo,0,1.32,-1.363,negative
+Kalij Pheasant,Capped Langur,0,0.94,-1.106,negative
+Sambar,Wild Boar,85,83.42,0.696,positive
+Sambar,Gaur,89,79.63,3.929,positive
+Sambar,Goral,11,13.65,-1.596,negative
+Sambar,Domestic Livestock,11,11.38,-0.255,negative
+Sambar,Leopard Cat,55,56.88,-0.712,negative
+Sambar,Tiger,47,38.68,3.474,positive
+Sambar,Himalayan Crestless Porcupine,20,18.2,0.973,positive
+Sambar,Red Junglefowl,17,13.65,1.954,positive
+Sambar,Himalayan Serow,37,41.71,-1.764,negative
+Sambar,Indian Peafowl,10,7.58,1.905,positive
+Sambar,Invertebrate,9,6.83,1.814,positive
+Sambar,Dhole,45,44.74,0.128,positive
+Sambar,Large Indian Civet,20,16.68,1.797,positive
+Sambar,Masked Palm Civet,6,4.55,1.426,positive
+Sambar,Monitor Lizard,6,5.31,0.609,positive
+Sambar,Clouded Leopard,15,20.48,-2.709,negative
+Sambar,Marbled Cat,18,19.72,-0.855,negative
+Sambar,Rodent sp.,22,23.51,-0.686,negative
+Sambar,Yellow-throated Marten,38,43.99,-2.191,negative
+Sambar,Asiatic Black Bear,56,56.12,0.006,positive
+Sambar,Black Stork,8,6.07,1.591,positive
+Sambar,Tawny Fish Owl,7,5.31,1.562,positive
+Sambar,Blue Whistling Thrush,7,7.58,-0.469,negative
+Sambar,Brush-tailed Porcupine,7,8.34,-0.941,negative
+Sambar,Malayan Giant Squirrel,5,4.55,0.441,positive
+Sambar,Asiatic Golden Cat,20,21.23,-0.586,negative
+Sambar,Bird sp.,62,61.43,0.247,positive
+Sambar,Squirrel sp.,8,9.86,-1.261,negative
+Sambar,Domestic Animal,8,9.86,-1.292,negative
+Sambar,Himalayan Palm Civet,20,27.3,-3.191,negative
+Sambar,Porcupine sp.,11,13.65,-1.49,negative
+Sambar,Civet sp.,25,25.03,-0.029,negative
+Sambar,Monkey sp.,5,5.31,-0.242,negative
+Sambar,Mongoose sp.,13,13.65,-0.367,negative
+Sambar,Asiatic Water Buffalo,7,5.31,1.52,positive
+Sambar,Capped Langur,5,3.79,1.258,positive
+Wild Boar,Gaur,83,77.52,2.296,positive
+Wild Boar,Goral,12,13.29,-0.763,negative
+Wild Boar,Domestic Livestock,11,11.07,-0.058,negative
+Wild Boar,Leopard Cat,61,55.37,2.067,positive
+Wild Boar,Tiger,44,37.65,2.351,positive
+Wild Boar,Himalayan Crestless Porcupine,21,17.72,1.626,positive
+Wild Boar,Red Junglefowl,17,13.29,2.121,positive
+Wild Boar,Himalayan Serow,41,40.6,0.193,positive
+Wild Boar,Indian Peafowl,9,7.38,1.223,positive
+Wild Boar,Invertebrate,8,6.64,1.067,positive
+Wild Boar,Dhole,43,43.56,-0.198,negative
+Wild Boar,Large Indian Civet,22,16.24,3.09,positive
+Wild Boar,Masked Palm Civet,6,4.43,1.471,positive
+Wild Boar,Monitor Lizard,5,5.17,-0.111,negative
+Wild Boar,Clouded Leopard,20,19.93,0.019,positive
+Wild Boar,Marbled Cat,14,19.19,-2.566,negative
+Wild Boar,Rodent sp.,21,22.89,-0.871,negative
+Wild Boar,Yellow-throated Marten,43,42.82,0.075,positive
+Wild Boar,Asiatic Black Bear,59,54.63,1.586,positive
+Wild Boar,Black Stork,8,5.91,1.724,positive
+Wild Boar,Tawny Fish Owl,7,5.17,1.598,positive
+Wild Boar,Blue Whistling Thrush,10,7.38,1.969,positive
+Wild Boar,Brush-tailed Porcupine,8,8.12,-0.117,negative
+Wild Boar,Malayan Giant Squirrel,6,4.43,1.506,positive
+Wild Boar,Asiatic Golden Cat,15,20.67,-2.584,negative
+Wild Boar,Bird sp.,58,59.8,-0.618,negative
+Wild Boar,Squirrel sp.,8,9.6,-1.023,negative
+Wild Boar,Domestic Animal,6,9.6,-2.408,negative
+Wild Boar,Himalayan Palm Civet,25,26.58,-0.695,negative
+Wild Boar,Porcupine sp.,14,13.29,0.431,positive
+Wild Boar,Civet sp.,24,24.36,-0.087,negative
+Wild Boar,Monkey sp.,6,5.17,0.749,positive
+Wild Boar,Mongoose sp.,16,13.29,1.547,positive
+Wild Boar,Asiatic Water Buffalo,7,5.17,1.6,positive
+Wild Boar,Capped Langur,4,3.69,0.334,positive
+Gaur,Goral,11,12.68,-0.938,negative
+Gaur,Domestic Livestock,6,10.57,-2.75,negative
+Gaur,Leopard Cat,57,52.85,1.412,positive
+Gaur,Tiger,50,35.94,5.156,positive
+Gaur,Himalayan Crestless Porcupine,18,16.91,0.511,positive
+Gaur,Red Junglefowl,15,12.68,1.261,positive
+Gaur,Himalayan Serow,32,38.76,-2.409,negative
+Gaur,Indian Peafowl,8,7.05,0.688,positive
+Gaur,Invertebrate,7,6.34,0.485,positive
+Gaur,Dhole,47,41.58,1.857,positive
+Gaur,Large Indian Civet,21,15.5,2.902,positive
+Gaur,Masked Palm Civet,6,4.23,1.579,positive
+Gaur,Monitor Lizard,6,4.93,0.88,positive
+Gaur,Clouded Leopard,19,19.03,-0.05,negative
+Gaur,Marbled Cat,15,18.32,-1.586,negative
+Gaur,Rodent sp.,15,21.85,-3.054,negative
+Gaur,Yellow-throated Marten,37,40.87,-1.433,negative
+Gaur,Asiatic Black Bear,54,52.15,0.615,positive
+Gaur,Black Stork,8,5.64,1.823,positive
+Gaur,Tawny Fish Owl,7,4.93,1.733,positive
+Gaur,Blue Whistling Thrush,6,7.05,-0.773,negative
+Gaur,Brush-tailed Porcupine,6,7.75,-1.156,negative
+Gaur,Malayan Giant Squirrel,5,4.23,0.713,positive
+Gaur,Asiatic Golden Cat,17,19.73,-1.247,negative
+Gaur,Bird sp.,58,57.08,0.309,positive
+Gaur,Squirrel sp.,9,9.16,-0.126,negative
+Gaur,Domestic Animal,9,9.16,-0.133,negative
+Gaur,Himalayan Palm Civet,16,25.37,-4.086,negative
+Gaur,Porcupine sp.,11,12.68,-0.943,negative
+Gaur,Civet sp.,25,23.26,0.683,positive
+Gaur,Monkey sp.,5,4.93,0.07,positive
+Gaur,Mongoose sp.,14,12.68,0.716,positive
+Gaur,Asiatic Water Buffalo,7,4.93,1.799,positive
+Gaur,Capped Langur,5,3.52,1.424,positive
+Goral,Domestic Livestock,4,1.81,1.848,positive
+Goral,Leopard Cat,13,9.06,1.965,positive
+Goral,Tiger,3,6.16,-1.684,negative
+Goral,Himalayan Crestless Porcupine,2,2.9,-0.627,negative
+Goral,Red Junglefowl,3,2.17,0.607,positive
+Goral,Himalayan Serow,12,6.64,2.864,positive
+Goral,Indian Peafowl,2,1.21,0.754,positive
+Goral,Invertebrate,0,1.09,-1.155,negative
+Goral,Dhole,8,7.13,0.467,positive
+Goral,Large Indian Civet,5,2.66,1.517,positive
+Goral,Masked Palm Civet,0,0.72,-0.915,negative
+Goral,Monitor Lizard,0,0.85,-1.009,negative
+Goral,Clouded Leopard,3,3.26,-0.199,negative
+Goral,Marbled Cat,4,3.14,0.569,positive
+Goral,Rodent sp.,6,3.74,1.357,positive
+Goral,Yellow-throated Marten,9,7.01,1.057,positive
+Goral,Asiatic Black Bear,4,8.94,-2.433,negative
+Goral,Black Stork,2,0.97,1.082,positive
+Goral,Tawny Fish Owl,2,0.85,1.354,positive
+Goral,Blue Whistling Thrush,3,1.21,1.888,positive
+Goral,Brush-tailed Porcupine,3,1.33,1.578,positive
+Goral,Malayan Giant Squirrel,0,0.72,-0.966,negative
+Goral,Asiatic Golden Cat,2,3.38,-0.915,negative
+Goral,Bird sp.,5,9.79,-2.383,negative
+Goral,Squirrel sp.,1,1.57,-0.494,negative
+Goral,Domestic Animal,0,1.57,-1.345,negative
+Goral,Himalayan Palm Civet,7,4.35,1.531,positive
+Goral,Porcupine sp.,0,2.17,-1.686,negative
+Goral,Civet sp.,0,3.99,-2.528,negative
+Goral,Monkey sp.,0,0.85,-1.047,negative
+Goral,Mongoose sp.,1,2.17,-0.902,negative
+Goral,Asiatic Water Buffalo,0,0.85,-1.002,negative
+Goral,Capped Langur,0,0.6,-0.815,negative
+Domestic Livestock,Leopard Cat,9,7.55,0.73,positive
+Domestic Livestock,Tiger,1,5.13,-2.416,negative
+Domestic Livestock,Himalayan Crestless Porcupine,3,2.42,0.36,positive
+Domestic Livestock,Red Junglefowl,5,1.81,2.506,positive
+Domestic Livestock,Himalayan Serow,7,5.54,0.878,positive
+Domestic Livestock,Indian Peafowl,4,1.01,3.111,positive
+Domestic Livestock,Invertebrate,1,0.91,0.094,positive
+Domestic Livestock,Dhole,5,5.94,-0.531,negative
+Domestic Livestock,Large Indian Civet,5,2.21,2.25,positive
+Domestic Livestock,Masked Palm Civet,0,0.6,-0.866,negative
+Domestic Livestock,Monitor Lizard,0,0.7,-0.909,negative
+Domestic Livestock,Clouded Leopard,5,2.72,1.593,positive
+Domestic Livestock,Marbled Cat,4,2.62,1.019,positive
+Domestic Livestock,Rodent sp.,1,3.12,-1.368,negative
+Domestic Livestock,Yellow-throated Marten,7,5.84,0.617,positive
+Domestic Livestock,Asiatic Black Bear,7,7.45,-0.202,negative
+Domestic Livestock,Black Stork,2,0.81,1.515,positive
+Domestic Livestock,Tawny Fish Owl,1,0.7,0.436,positive
+Domestic Livestock,Blue Whistling Thrush,1,1.01,0.018,positive
+Domestic Livestock,Brush-tailed Porcupine,3,1.11,2.049,positive
+Domestic Livestock,Malayan Giant Squirrel,0,0.6,-0.866,negative
+Domestic Livestock,Asiatic Golden Cat,3,2.82,0.142,positive
+Domestic Livestock,Bird sp.,3,8.15,-2.904,negative
+Domestic Livestock,Squirrel sp.,0,1.31,-1.286,negative
+Domestic Livestock,Domestic Animal,0,1.31,-1.282,negative
+Domestic Livestock,Himalayan Palm Civet,8,3.62,2.69,positive
+Domestic Livestock,Porcupine sp.,1,1.81,-0.667,negative
+Domestic Livestock,Civet sp.,1,3.32,-1.516,negative
+Domestic Livestock,Monkey sp.,0,0.7,-0.876,negative
+Domestic Livestock,Mongoose sp.,1,1.81,-0.685,negative
+Domestic Livestock,Asiatic Water Buffalo,0,0.7,-0.929,negative
+Domestic Livestock,Capped Langur,0,0.5,-0.718,negative
+Leopard Cat,Tiger,31,25.67,1.927,positive
+Leopard Cat,Himalayan Crestless Porcupine,15,12.08,1.282,positive
+Leopard Cat,Red Junglefowl,10,9.06,0.443,positive
+Leopard Cat,Himalayan Serow,34,27.68,2.191,positive
+Leopard Cat,Indian Peafowl,4,5.03,-0.698,negative
+Leopard Cat,Invertebrate,2,4.53,-1.738,negative
+Leopard Cat,Dhole,31,29.7,0.449,positive
+Leopard Cat,Large Indian Civet,13,11.07,0.827,positive
+Leopard Cat,Masked Palm Civet,4,3.02,0.792,positive
+Leopard Cat,Monitor Lizard,4,3.52,0.352,positive
+Leopard Cat,Clouded Leopard,17,13.59,1.403,positive
+Leopard Cat,Marbled Cat,11,13.09,-0.821,negative
+Leopard Cat,Rodent sp.,18,15.6,0.973,positive
+Leopard Cat,Yellow-throated Marten,28,29.19,-0.392,negative
+Leopard Cat,Asiatic Black Bear,39,37.25,0.57,positive
+Leopard Cat,Black Stork,5,4.03,0.737,positive
+Leopard Cat,Tawny Fish Owl,5,3.52,1.115,positive
+Leopard Cat,Blue Whistling Thrush,7,5.03,1.341,positive
+Leopard Cat,Brush-tailed Porcupine,5,5.54,-0.371,negative
+Leopard Cat,Malayan Giant Squirrel,4,3.02,0.862,positive
+Leopard Cat,Asiatic Golden Cat,16,14.09,0.786,positive
+Leopard Cat,Bird sp.,42,40.77,0.375,positive
+Leopard Cat,Squirrel sp.,6,6.54,-0.266,negative
+Leopard Cat,Domestic Animal,8,6.54,0.855,positive
+Leopard Cat,Himalayan Palm Civet,23,18.12,1.826,positive
+Leopard Cat,Porcupine sp.,12,9.06,1.496,positive
+Leopard Cat,Civet sp.,19,16.61,0.912,positive
+Leopard Cat,Monkey sp.,3,3.52,-0.43,negative
+Leopard Cat,Mongoose sp.,8,9.06,-0.468,negative
+Leopard Cat,Asiatic Water Buffalo,2,3.52,-1.137,negative
+Leopard Cat,Capped Langur,3,2.52,0.405,positive
+Tiger,Himalayan Crestless Porcupine,10,8.21,0.824,positive
+Tiger,Red Junglefowl,6,6.16,-0.059,negative
+Tiger,Himalayan Serow,10,18.83,-3.149,negative
+Tiger,Indian Peafowl,1,3.42,-1.668,negative
+Tiger,Invertebrate,6,3.08,2.085,positive
+Tiger,Dhole,21,20.19,0.291,positive
+Tiger,Large Indian Civet,14,7.53,3.007,positive
+Tiger,Masked Palm Civet,4,2.05,1.672,positive
+Tiger,Monitor Lizard,4,2.4,1.301,positive
+Tiger,Clouded Leopard,8,9.24,-0.571,negative
+Tiger,Marbled Cat,2,8.9,-3.135,negative
+Tiger,Rodent sp.,7,10.61,-1.584,negative
+Tiger,Yellow-throated Marten,12,19.85,-2.743,negative
+Tiger,Asiatic Black Bear,29,25.33,1.29,positive
+Tiger,Black Stork,4,2.74,0.987,positive
+Tiger,Tawny Fish Owl,4,2.4,1.331,positive
+Tiger,Blue Whistling Thrush,2,3.42,-0.94,negative
+Tiger,Brush-tailed Porcupine,1,3.77,-1.778,negative
+Tiger,Malayan Giant Squirrel,3,2.05,0.856,positive
+Tiger,Asiatic Golden Cat,5,9.58,-2,negative
+Tiger,Bird sp.,31,27.72,1.17,positive
+Tiger,Squirrel sp.,7,4.45,1.604,positive
+Tiger,Domestic Animal,3,4.45,-0.931,negative
+Tiger,Himalayan Palm Civet,5,12.32,-2.838,negative
+Tiger,Porcupine sp.,7,6.16,0.396,positive
+Tiger,Civet sp.,13,11.3,0.71,positive
+Tiger,Monkey sp.,5,2.4,2.178,positive
+Tiger,Mongoose sp.,10,6.16,2.051,positive
+Tiger,Asiatic Water Buffalo,7,2.4,3.77,positive
+Tiger,Capped Langur,5,1.71,3.168,positive
+Himalayan Crestless Porcupine,Red Junglefowl,2,2.9,-0.628,negative
+Himalayan Crestless Porcupine,Himalayan Serow,7,8.86,-0.875,negative
+Himalayan Crestless Porcupine,Indian Peafowl,1,1.61,-0.543,negative
+Himalayan Crestless Porcupine,Invertebrate,1,1.45,-0.468,negative
+Himalayan Crestless Porcupine,Dhole,8,9.5,-0.645,negative
+Himalayan Crestless Porcupine,Large Indian Civet,5,3.54,0.81,positive
+Himalayan Crestless Porcupine,Masked Palm Civet,0,0.97,-1.118,negative
+Himalayan Crestless Porcupine,Monitor Lizard,2,1.13,0.936,positive
+Himalayan Crestless Porcupine,Clouded Leopard,4,4.35,-0.151,negative
+Himalayan Crestless Porcupine,Marbled Cat,5,4.19,0.448,positive
+Himalayan Crestless Porcupine,Rodent sp.,6,4.99,0.508,positive
+Himalayan Crestless Porcupine,Yellow-throated Marten,7,9.34,-1.109,negative
+Himalayan Crestless Porcupine,Asiatic Black Bear,13,11.92,0.497,positive
+Himalayan Crestless Porcupine,Black Stork,0,1.29,-1.244,negative
+Himalayan Crestless Porcupine,Tawny Fish Owl,0,1.13,-1.236,negative
+Himalayan Crestless Porcupine,Blue Whistling Thrush,2,1.61,0.371,positive
+Himalayan Crestless Porcupine,Brush-tailed Porcupine,0,1.77,-1.488,negative
+Himalayan Crestless Porcupine,Malayan Giant Squirrel,0,0.97,-1.085,negative
+Himalayan Crestless Porcupine,Asiatic Golden Cat,5,4.51,0.336,positive
+Himalayan Crestless Porcupine,Bird sp.,15,13.05,0.871,positive
+Himalayan Crestless Porcupine,Squirrel sp.,4,2.09,1.499,positive
+Himalayan Crestless Porcupine,Domestic Animal,4,2.09,1.514,positive
+Himalayan Crestless Porcupine,Himalayan Palm Civet,9,5.8,1.692,positive
+Himalayan Crestless Porcupine,Porcupine sp.,0,2.9,-1.983,negative
+Himalayan Crestless Porcupine,Civet sp.,2,5.32,-1.778,negative
+Himalayan Crestless Porcupine,Monkey sp.,0,1.13,-1.186,negative
+Himalayan Crestless Porcupine,Mongoose sp.,0,2.9,-2.02,negative
+Himalayan Crestless Porcupine,Asiatic Water Buffalo,3,1.13,2.016,positive
+Himalayan Crestless Porcupine,Capped Langur,0,0.81,-0.991,negative
+Red Junglefowl,Himalayan Serow,9,6.64,1.177,positive
+Red Junglefowl,Indian Peafowl,8,1.21,6.647,positive
+Red Junglefowl,Invertebrate,1,1.09,-0.05,negative
+Red Junglefowl,Dhole,8,7.13,0.5,positive
+Red Junglefowl,Large Indian Civet,10,2.66,5.397,positive
+Red Junglefowl,Masked Palm Civet,3,0.72,2.811,positive
+Red Junglefowl,Monitor Lizard,2,0.85,1.314,positive
+Red Junglefowl,Clouded Leopard,1,3.26,-1.502,negative
+Red Junglefowl,Marbled Cat,1,3.14,-1.373,negative
+Red Junglefowl,Rodent sp.,0,3.74,-2.348,negative
+Red Junglefowl,Yellow-throated Marten,4,7.01,-1.562,negative
+Red Junglefowl,Asiatic Black Bear,8,8.94,-0.471,negative
+Red Junglefowl,Black Stork,5,0.97,4.345,positive
+Red Junglefowl,Tawny Fish Owl,6,0.85,5.978,positive
+Red Junglefowl,Blue Whistling Thrush,3,1.21,1.846,positive
+Red Junglefowl,Brush-tailed Porcupine,1,1.33,-0.277,negative
+Red Junglefowl,Malayan Giant Squirrel,1,0.72,0.306,positive
+Red Junglefowl,Asiatic Golden Cat,1,3.38,-1.542,negative
+Red Junglefowl,Bird sp.,1,9.79,-4.291,negative
+Red Junglefowl,Squirrel sp.,0,1.57,-1.365,negative
+Red Junglefowl,Domestic Animal,0,1.57,-1.414,negative
+Red Junglefowl,Himalayan Palm Civet,0,4.35,-2.455,negative
+Red Junglefowl,Porcupine sp.,0,2.17,-1.681,negative
+Red Junglefowl,Civet sp.,0,3.99,-2.369,negative
+Red Junglefowl,Monkey sp.,0,0.85,-0.988,negative
+Red Junglefowl,Mongoose sp.,0,2.17,-1.648,negative
+Red Junglefowl,Asiatic Water Buffalo,0,0.85,-1.015,negative
+Red Junglefowl,Capped Langur,0,0.6,-0.835,negative
+Himalayan Serow,Indian Peafowl,6,3.69,1.506,positive
+Himalayan Serow,Invertebrate,1,3.32,-1.627,negative
+Himalayan Serow,Dhole,26,21.78,1.438,positive
+Himalayan Serow,Large Indian Civet,8,8.12,-0.078,negative
+Himalayan Serow,Masked Palm Civet,5,2.21,2.457,positive
+Himalayan Serow,Monitor Lizard,1,2.58,-1.288,negative
+Himalayan Serow,Clouded Leopard,13,9.97,1.356,positive
+Himalayan Serow,Marbled Cat,15,9.6,2.385,positive
+Himalayan Serow,Rodent sp.,16,11.44,1.803,positive
+Himalayan Serow,Yellow-throated Marten,29,21.41,2.598,positive
+Himalayan Serow,Asiatic Black Bear,30,27.32,0.914,positive
+Himalayan Serow,Black Stork,6,2.95,2.296,positive
+Himalayan Serow,Tawny Fish Owl,4,2.58,1.139,positive
+Himalayan Serow,Blue Whistling Thrush,6,3.69,1.582,positive
+Himalayan Serow,Brush-tailed Porcupine,7,4.06,1.91,positive
+Himalayan Serow,Malayan Giant Squirrel,2,2.21,-0.23,negative
+Himalayan Serow,Asiatic Golden Cat,16,10.34,2.414,positive
+Himalayan Serow,Bird sp.,21,29.9,-3.011,negative
+Himalayan Serow,Squirrel sp.,4,4.8,-0.484,negative
+Himalayan Serow,Domestic Animal,3,4.8,-1.069,negative
+Himalayan Serow,Himalayan Palm Civet,18,13.29,1.807,positive
+Himalayan Serow,Porcupine sp.,6,6.64,-0.299,negative
+Himalayan Serow,Civet sp.,9,12.18,-1.291,negative
+Himalayan Serow,Monkey sp.,3,2.58,0.324,positive
+Himalayan Serow,Mongoose sp.,2,6.64,-2.458,negative
+Himalayan Serow,Asiatic Water Buffalo,0,2.58,-2.001,negative
+Himalayan Serow,Capped Langur,0,1.85,-1.746,negative
+Indian Peafowl,Invertebrate,1,0.6,0.519,positive
+Indian Peafowl,Dhole,3,3.96,-0.647,negative
+Indian Peafowl,Large Indian Civet,4,1.48,2.297,positive
+Indian Peafowl,Masked Palm Civet,3,0.4,3.958,positive
+Indian Peafowl,Monitor Lizard,1,0.47,0.78,positive
+Indian Peafowl,Clouded Leopard,1,1.81,-0.636,negative
+Indian Peafowl,Marbled Cat,0,1.74,-1.525,negative
+Indian Peafowl,Rodent sp.,1,2.08,-0.896,negative
+Indian Peafowl,Yellow-throated Marten,1,3.89,-1.938,negative
+Indian Peafowl,Asiatic Black Bear,5,4.97,0.014,positive
+Indian Peafowl,Black Stork,4,0.54,4.876,positive
+Indian Peafowl,Tawny Fish Owl,2,0.47,2.445,positive
+Indian Peafowl,Blue Whistling Thrush,2,0.67,1.763,positive
+Indian Peafowl,Brush-tailed Porcupine,2,0.74,1.538,positive
+Indian Peafowl,Malayan Giant Squirrel,1,0.4,1.039,positive
+Indian Peafowl,Asiatic Golden Cat,1,1.88,-0.743,negative
+Indian Peafowl,Bird sp.,0,5.44,-3.462,negative
+Indian Peafowl,Squirrel sp.,1,0.87,0.176,positive
+Indian Peafowl,Domestic Animal,0,0.87,-0.973,negative
+Indian Peafowl,Himalayan Palm Civet,0,2.42,-1.895,negative
+Indian Peafowl,Porcupine sp.,0,1.21,-1.194,negative
+Indian Peafowl,Civet sp.,0,2.21,-1.736,negative
+Indian Peafowl,Monkey sp.,0,0.47,-0.755,negative
+Indian Peafowl,Mongoose sp.,0,1.21,-1.175,negative
+Indian Peafowl,Asiatic Water Buffalo,0,0.47,-0.776,negative
+Indian Peafowl,Capped Langur,0,0.34,-0.643,negative
+Invertebrate,Dhole,5,3.56,1.027,positive
+Invertebrate,Large Indian Civet,4,1.33,2.654,positive
+Invertebrate,Masked Palm Civet,1,0.36,1.17,positive
+Invertebrate,Monitor Lizard,0,0.42,-0.703,negative
+Invertebrate,Clouded Leopard,1,1.63,-0.574,negative
+Invertebrate,Marbled Cat,0,1.57,-1.414,negative
+Invertebrate,Rodent sp.,0,1.87,-1.606,negative
+Invertebrate,Yellow-throated Marten,2,3.5,-1.031,negative
+Invertebrate,Asiatic Black Bear,2,4.47,-1.623,negative
+Invertebrate,Black Stork,1,0.48,0.811,positive
+Invertebrate,Tawny Fish Owl,1,0.42,0.947,positive
+Invertebrate,Blue Whistling Thrush,0,0.6,-0.829,negative
+Invertebrate,Brush-tailed Porcupine,0,0.66,-0.888,negative
+Invertebrate,Malayan Giant Squirrel,2,0.36,2.913,positive
+Invertebrate,Asiatic Golden Cat,0,1.69,-1.492,negative
+Invertebrate,Bird sp.,6,4.89,0.877,positive
+Invertebrate,Squirrel sp.,0,0.79,-0.947,negative
+Invertebrate,Domestic Animal,0,0.79,-0.931,negative
+Invertebrate,Himalayan Palm Civet,0,2.17,-1.799,negative
+Invertebrate,Porcupine sp.,0,1.09,-1.12,negative
+Invertebrate,Civet sp.,1,1.99,-0.799,negative
+Invertebrate,Monkey sp.,1,0.42,0.936,positive
+Invertebrate,Mongoose sp.,1,1.09,-0.12,negative
+Invertebrate,Asiatic Water Buffalo,2,0.42,2.521,positive
+Invertebrate,Capped Langur,1,0.3,1.442,positive
+Dhole,Large Indian Civet,11,8.71,1.069,positive
+Dhole,Masked Palm Civet,3,2.38,0.529,positive
+Dhole,Monitor Lizard,1,2.77,-1.355,negative
+Dhole,Clouded Leopard,12,10.69,0.579,positive
+Dhole,Marbled Cat,13,10.3,1.143,positive
+Dhole,Rodent sp.,13,12.28,0.378,positive
+Dhole,Yellow-throated Marten,27,22.97,1.386,positive
+Dhole,Asiatic Black Bear,31,29.3,0.606,positive
+Dhole,Black Stork,4,3.17,0.58,positive
+Dhole,Tawny Fish Owl,5,2.77,1.812,positive
+Dhole,Blue Whistling Thrush,5,3.96,0.666,positive
+Dhole,Brush-tailed Porcupine,3,4.36,-0.792,negative
+Dhole,Malayan Giant Squirrel,4,2.38,1.338,positive
+Dhole,Asiatic Golden Cat,16,11.09,2.102,positive
+Dhole,Bird sp.,30,32.07,-0.704,negative
+Dhole,Squirrel sp.,3,5.15,-1.296,negative
+Dhole,Domestic Animal,9,5.15,2.175,positive
+Dhole,Himalayan Palm Civet,14,14.26,-0.096,negative
+Dhole,Porcupine sp.,5,7.13,-1.035,negative
+Dhole,Civet sp.,12,13.07,-0.437,negative
+Dhole,Monkey sp.,2,2.77,-0.663,negative
+Dhole,Mongoose sp.,3,7.13,-2.138,negative
+Dhole,Asiatic Water Buffalo,2,2.77,-0.592,negative
+Dhole,Capped Langur,3,1.98,0.925,positive
+Large Indian Civet,Masked Palm Civet,4,0.89,3.622,positive
+Large Indian Civet,Monitor Lizard,1,1.03,-0.006,negative
+Large Indian Civet,Clouded Leopard,1,3.99,-1.812,negative
+Large Indian Civet,Marbled Cat,1,3.84,-1.705,negative
+Large Indian Civet,Rodent sp.,0,4.58,-2.564,negative
+Large Indian Civet,Yellow-throated Marten,6,8.56,-1.242,negative
+Large Indian Civet,Asiatic Black Bear,9,10.93,-0.928,negative
+Large Indian Civet,Black Stork,7,1.18,6.3,positive
+Large Indian Civet,Tawny Fish Owl,7,1.03,6.732,positive
+Large Indian Civet,Blue Whistling Thrush,3,1.48,1.363,positive
+Large Indian Civet,Brush-tailed Porcupine,2,1.62,0.339,positive
+Large Indian Civet,Malayan Giant Squirrel,3,0.89,2.531,positive
+Large Indian Civet,Asiatic Golden Cat,1,4.13,-1.934,negative
+Large Indian Civet,Bird sp.,7,11.96,-2.257,negative
+Large Indian Civet,Squirrel sp.,2,1.92,0.123,positive
+Large Indian Civet,Domestic Animal,0,1.92,-1.585,negative
+Large Indian Civet,Himalayan Palm Civet,1,5.32,-2.229,negative
+Large Indian Civet,Porcupine sp.,0,2.66,-1.857,negative
+Large Indian Civet,Civet sp.,0,4.87,-2.639,negative
+Large Indian Civet,Monkey sp.,0,1.03,-1.165,negative
+Large Indian Civet,Mongoose sp.,0,2.66,-1.894,negative
+Large Indian Civet,Asiatic Water Buffalo,3,1.03,2.198,positive
+Large Indian Civet,Capped Langur,1,0.74,0.306,positive
+Masked Palm Civet,Monitor Lizard,1,0.28,1.41,positive
+Masked Palm Civet,Clouded Leopard,0,1.09,-1.166,negative
+Masked Palm Civet,Marbled Cat,0,1.05,-1.18,negative
+Masked Palm Civet,Rodent sp.,1,1.25,-0.261,negative
+Masked Palm Civet,Yellow-throated Marten,2,2.34,-0.319,negative
+Masked Palm Civet,Asiatic Black Bear,2,2.98,-0.829,negative
+Masked Palm Civet,Black Stork,5,0.32,8.48,positive
+Masked Palm Civet,Tawny Fish Owl,3,0.28,5.322,positive
+Masked Palm Civet,Blue Whistling Thrush,1,0.4,0.998,positive
+Masked Palm Civet,Brush-tailed Porcupine,1,0.44,0.881,positive
+Masked Palm Civet,Malayan Giant Squirrel,2,0.24,3.646,positive
+Masked Palm Civet,Asiatic Golden Cat,0,1.13,-1.237,negative
+Masked Palm Civet,Bird sp.,0,3.26,-2.766,negative
+Masked Palm Civet,Squirrel sp.,0,0.52,-0.775,negative
+Masked Palm Civet,Domestic Animal,0,0.52,-0.774,negative
+Masked Palm Civet,Himalayan Palm Civet,0,1.45,-1.378,negative
+Masked Palm Civet,Porcupine sp.,0,0.72,-0.935,negative
+Masked Palm Civet,Civet sp.,0,1.33,-1.37,negative
+Masked Palm Civet,Monkey sp.,0,0.28,-0.581,negative
+Masked Palm Civet,Mongoose sp.,0,0.72,-0.964,negative
+Masked Palm Civet,Asiatic Water Buffalo,0,0.28,-0.546,negative
+Masked Palm Civet,Capped Langur,0,0.2,-0.465,negative
+Monitor Lizard,Clouded Leopard,0,1.27,-1.298,negative
+Monitor Lizard,Marbled Cat,0,1.22,-1.223,negative
+Monitor Lizard,Rodent sp.,2,1.46,0.528,positive
+Monitor Lizard,Yellow-throated Marten,1,2.72,-1.4,negative
+Monitor Lizard,Asiatic Black Bear,5,3.48,1.183,positive
+Monitor Lizard,Black Stork,0,0.38,-0.651,negative
+Monitor Lizard,Tawny Fish Owl,0,0.33,-0.581,negative
+Monitor Lizard,Blue Whistling Thrush,0,0.47,-0.706,negative
+Monitor Lizard,Brush-tailed Porcupine,0,0.52,-0.791,negative
+Monitor Lizard,Malayan Giant Squirrel,0,0.28,-0.546,negative
+Monitor Lizard,Asiatic Golden Cat,0,1.32,-1.266,negative
+Monitor Lizard,Bird sp.,4,3.81,0.169,positive
+Monitor Lizard,Squirrel sp.,2,0.61,1.81,positive
+Monitor Lizard,Domestic Animal,2,0.61,2.007,positive
+Monitor Lizard,Himalayan Palm Civet,2,1.69,0.253,positive
+Monitor Lizard,Porcupine sp.,2,0.85,1.332,positive
+Monitor Lizard,Civet sp.,1,1.55,-0.525,negative
+Monitor Lizard,Monkey sp.,0,0.33,-0.61,negative
+Monitor Lizard,Mongoose sp.,1,0.85,0.222,positive
+Monitor Lizard,Asiatic Water Buffalo,0,0.33,-0.618,negative
+Monitor Lizard,Capped Langur,0,0.23,-0.52,negative
+Clouded Leopard,Marbled Cat,7,4.71,1.176,positive
+Clouded Leopard,Rodent sp.,9,5.62,1.821,positive
+Clouded Leopard,Yellow-throated Marten,17,10.51,2.764,positive
+Clouded Leopard,Asiatic Black Bear,14,13.41,0.269,positive
+Clouded Leopard,Black Stork,0,1.45,-1.357,negative
+Clouded Leopard,Tawny Fish Owl,0,1.27,-1.31,negative
+Clouded Leopard,Blue Whistling Thrush,2,1.81,0.117,positive
+Clouded Leopard,Brush-tailed Porcupine,4,1.99,1.605,positive
+Clouded Leopard,Malayan Giant Squirrel,1,1.09,-0.05,negative
+Clouded Leopard,Asiatic Golden Cat,9,5.07,2.085,positive
+Clouded Leopard,Bird sp.,15,14.68,0.13,positive
+Clouded Leopard,Squirrel sp.,1,2.36,-1.071,negative
+Clouded Leopard,Domestic Animal,4,2.36,1.223,positive
+Clouded Leopard,Himalayan Palm Civet,11,6.52,2.275,positive
+Clouded Leopard,Porcupine sp.,3,3.26,-0.187,negative
+Clouded Leopard,Civet sp.,7,5.98,0.515,positive
+Clouded Leopard,Monkey sp.,1,1.27,-0.221,negative
+Clouded Leopard,Mongoose sp.,2,3.26,-0.81,negative
+Clouded Leopard,Asiatic Water Buffalo,0,1.27,-1.286,negative
+Clouded Leopard,Capped Langur,1,0.91,0.114,positive
+Marbled Cat,Rodent sp.,9,5.41,1.865,positive
+Marbled Cat,Yellow-throated Marten,19,10.12,3.864,positive
+Marbled Cat,Asiatic Black Bear,14,12.91,0.472,positive
+Marbled Cat,Black Stork,0,1.4,-1.38,negative
+Marbled Cat,Tawny Fish Owl,0,1.22,-1.232,negative
+Marbled Cat,Blue Whistling Thrush,0,1.74,-1.535,negative
+Marbled Cat,Brush-tailed Porcupine,4,1.92,1.717,positive
+Marbled Cat,Malayan Giant Squirrel,0,1.05,-1.156,negative
+Marbled Cat,Asiatic Golden Cat,12,4.89,3.843,positive
+Marbled Cat,Bird sp.,16,14.13,0.819,positive
+Marbled Cat,Squirrel sp.,3,2.27,0.56,positive
+Marbled Cat,Domestic Animal,3,2.27,0.538,positive
+Marbled Cat,Himalayan Palm Civet,14,6.28,4.007,positive
+Marbled Cat,Porcupine sp.,1,3.14,-1.394,negative
+Marbled Cat,Civet sp.,4,5.76,-0.943,negative
+Marbled Cat,Monkey sp.,1,1.22,-0.232,negative
+Marbled Cat,Mongoose sp.,1,3.14,-1.418,negative
+Marbled Cat,Asiatic Water Buffalo,0,1.22,-1.239,negative
+Marbled Cat,Capped Langur,0,0.87,-1.028,negative
+Rodent sp.,Yellow-throated Marten,18,12.07,2.523,positive
+Rodent sp.,Asiatic Black Bear,19,15.4,1.477,positive
+Rodent sp.,Black Stork,1,1.66,-0.623,negative
+Rodent sp.,Tawny Fish Owl,0,1.46,-1.416,negative
+Rodent sp.,Blue Whistling Thrush,2,2.08,-0.086,negative
+Rodent sp.,Brush-tailed Porcupine,4,2.29,1.349,positive
+Rodent sp.,Malayan Giant Squirrel,1,1.25,-0.239,negative
+Rodent sp.,Asiatic Golden Cat,10,5.83,2.065,positive
+Rodent sp.,Bird sp.,22,16.85,2.155,positive
+Rodent sp.,Squirrel sp.,5,2.7,1.67,positive
+Rodent sp.,Domestic Animal,4,2.7,0.924,positive
+Rodent sp.,Himalayan Palm Civet,13,7.49,2.666,positive
+Rodent sp.,Porcupine sp.,6,3.74,1.456,positive
+Rodent sp.,Civet sp.,10,6.87,1.534,positive
+Rodent sp.,Monkey sp.,0,1.46,-1.389,negative
+Rodent sp.,Mongoose sp.,5,3.74,0.706,positive
+Rodent sp.,Asiatic Water Buffalo,0,1.46,-1.378,negative
+Rodent sp.,Capped Langur,1,1.04,-0.005,negative
+Yellow-throated Marten,Asiatic Black Bear,32,28.81,0.996,positive
+Yellow-throated Marten,Black Stork,2,3.11,-0.827,negative
+Yellow-throated Marten,Tawny Fish Owl,1,2.72,-1.375,negative
+Yellow-throated Marten,Blue Whistling Thrush,5,3.89,0.722,positive
+Yellow-throated Marten,Brush-tailed Porcupine,8,4.28,2.373,positive
+Yellow-throated Marten,Malayan Giant Squirrel,1,2.34,-1.157,negative
+Yellow-throated Marten,Asiatic Golden Cat,19,10.9,3.4,positive
+Yellow-throated Marten,Bird sp.,33,31.53,0.483,positive
+Yellow-throated Marten,Squirrel sp.,5,5.06,-0.022,negative
+Yellow-throated Marten,Domestic Animal,4,5.06,-0.651,negative
+Yellow-throated Marten,Himalayan Palm Civet,22,14.01,3.182,positive
+Yellow-throated Marten,Porcupine sp.,6,7.01,-0.496,negative
+Yellow-throated Marten,Civet sp.,15,12.85,0.902,positive
+Yellow-throated Marten,Monkey sp.,2,2.72,-0.522,negative
+Yellow-throated Marten,Mongoose sp.,6,7.01,-0.491,negative
+Yellow-throated Marten,Asiatic Water Buffalo,0,2.72,-2.169,negative
+Yellow-throated Marten,Capped Langur,1,1.95,-0.837,negative
+Asiatic Black Bear,Black Stork,3,3.97,-0.689,negative
+Asiatic Black Bear,Tawny Fish Owl,2,3.48,-1.156,negative
+Asiatic Black Bear,Blue Whistling Thrush,1,4.97,-2.578,negative
+Asiatic Black Bear,Brush-tailed Porcupine,7,5.46,0.989,positive
+Asiatic Black Bear,Malayan Giant Squirrel,5,2.98,1.656,positive
+Asiatic Black Bear,Asiatic Golden Cat,18,13.91,1.71,positive
+Asiatic Black Bear,Bird sp.,47,40.23,2.244,positive
+Asiatic Black Bear,Squirrel sp.,7,6.46,0.275,positive
+Asiatic Black Bear,Domestic Animal,6,6.46,-0.269,negative
+Asiatic Black Bear,Himalayan Palm Civet,17,17.88,-0.376,negative
+Asiatic Black Bear,Porcupine sp.,12,8.94,1.473,positive
+Asiatic Black Bear,Civet sp.,22,16.39,2.259,positive
+Asiatic Black Bear,Monkey sp.,5,3.48,1.23,positive
+Asiatic Black Bear,Mongoose sp.,12,8.94,1.448,positive
+Asiatic Black Bear,Asiatic Water Buffalo,4,3.48,0.414,positive
+Asiatic Black Bear,Capped Langur,4,2.48,1.351,positive
+Black Stork,Tawny Fish Owl,5,0.38,7.854,positive
+Black Stork,Blue Whistling Thrush,3,0.54,3.426,positive
+Black Stork,Brush-tailed Porcupine,1,0.59,0.532,positive
+Black Stork,Malayan Giant Squirrel,2,0.32,3.114,positive
+Black Stork,Asiatic Golden Cat,0,1.5,-1.453,negative
+Black Stork,Bird sp.,0,4.35,-3.103,negative
+Black Stork,Squirrel sp.,0,0.7,-0.905,negative
+Black Stork,Domestic Animal,0,0.7,-0.919,negative
+Black Stork,Himalayan Palm Civet,0,1.93,-1.671,negative
+Black Stork,Porcupine sp.,0,0.97,-1.097,negative
+Black Stork,Civet sp.,0,1.77,-1.609,negative
+Black Stork,Monkey sp.,0,0.38,-0.626,negative
+Black Stork,Mongoose sp.,0,0.97,-1.078,negative
+Black Stork,Asiatic Water Buffalo,0,0.38,-0.604,negative
+Black Stork,Capped Langur,0,0.27,-0.547,negative
+Tawny Fish Owl,Blue Whistling Thrush,2,0.47,2.392,positive
+Tawny Fish Owl,Brush-tailed Porcupine,0,0.52,-0.74,negative
+Tawny Fish Owl,Malayan Giant Squirrel,2,0.28,3.27,positive
+Tawny Fish Owl,Asiatic Golden Cat,0,1.32,-1.214,negative
+Tawny Fish Owl,Bird sp.,0,3.81,-2.866,negative
+Tawny Fish Owl,Squirrel sp.,0,0.61,-0.803,negative
+Tawny Fish Owl,Domestic Animal,0,0.61,-0.838,negative
+Tawny Fish Owl,Himalayan Palm Civet,0,1.69,-1.483,negative
+Tawny Fish Owl,Porcupine sp.,0,0.85,-0.99,negative
+Tawny Fish Owl,Civet sp.,0,1.55,-1.399,negative
+Tawny Fish Owl,Monkey sp.,0,0.33,-0.595,negative
+Tawny Fish Owl,Mongoose sp.,0,0.85,-0.991,negative
+Tawny Fish Owl,Asiatic Water Buffalo,0,0.33,-0.631,negative
+Tawny Fish Owl,Capped Langur,0,0.23,-0.525,negative
+Blue Whistling Thrush,Brush-tailed Porcupine,2,0.74,1.525,positive
+Blue Whistling Thrush,Malayan Giant Squirrel,0,0.4,-0.699,negative
+Blue Whistling Thrush,Asiatic Golden Cat,1,1.88,-0.705,negative
+Blue Whistling Thrush,Bird sp.,0,5.44,-3.611,negative
+Blue Whistling Thrush,Squirrel sp.,0,0.87,-1.01,negative
+Blue Whistling Thrush,Domestic Animal,0,0.87,-1.012,negative
+Blue Whistling Thrush,Himalayan Palm Civet,4,2.42,1.233,positive
+Blue Whistling Thrush,Porcupine sp.,0,1.21,-1.151,negative
+Blue Whistling Thrush,Civet sp.,0,2.21,-1.789,negative
+Blue Whistling Thrush,Monkey sp.,0,0.47,-0.75,negative
+Blue Whistling Thrush,Mongoose sp.,0,1.21,-1.2,negative
+Blue Whistling Thrush,Asiatic Water Buffalo,0,0.47,-0.721,negative
+Blue Whistling Thrush,Capped Langur,0,0.34,-0.569,negative
+Brush-tailed Porcupine,Malayan Giant Squirrel,0,0.44,-0.695,negative
+Brush-tailed Porcupine,Asiatic Golden Cat,2,2.07,-0.052,negative
+Brush-tailed Porcupine,Bird sp.,4,5.98,-1.212,negative
+Brush-tailed Porcupine,Squirrel sp.,1,0.96,0.099,positive
+Brush-tailed Porcupine,Domestic Animal,1,0.96,0.052,positive
+Brush-tailed Porcupine,Himalayan Palm Civet,5,2.66,1.659,positive
+Brush-tailed Porcupine,Porcupine sp.,2,1.33,0.643,positive
+Brush-tailed Porcupine,Civet sp.,0,2.44,-1.873,negative
+Brush-tailed Porcupine,Monkey sp.,2,0.52,2.175,positive
+Brush-tailed Porcupine,Mongoose sp.,2,1.33,0.589,positive
+Brush-tailed Porcupine,Asiatic Water Buffalo,0,0.52,-0.762,negative
+Brush-tailed Porcupine,Capped Langur,0,0.37,-0.649,negative
+Malayan Giant Squirrel,Asiatic Golden Cat,1,1.13,-0.14,negative
+Malayan Giant Squirrel,Bird sp.,3,3.26,-0.207,negative
+Malayan Giant Squirrel,Squirrel sp.,0,0.52,-0.744,negative
+Malayan Giant Squirrel,Domestic Animal,1,0.52,0.736,positive
+Malayan Giant Squirrel,Himalayan Palm Civet,1,1.45,-0.362,negative
+Malayan Giant Squirrel,Porcupine sp.,1,0.72,0.336,positive
+Malayan Giant Squirrel,Civet sp.,1,1.33,-0.397,negative
+Malayan Giant Squirrel,Monkey sp.,0,0.28,-0.555,negative
+Malayan Giant Squirrel,Mongoose sp.,0,0.72,-0.975,negative
+Malayan Giant Squirrel,Asiatic Water Buffalo,0,0.28,-0.556,negative
+Malayan Giant Squirrel,Capped Langur,1,0.2,1.965,positive
+Asiatic Golden Cat,Bird sp.,16,15.22,0.355,positive
+Asiatic Golden Cat,Squirrel sp.,1,2.44,-1.019,negative
+Asiatic Golden Cat,Domestic Animal,5,2.44,1.948,positive
+Asiatic Golden Cat,Himalayan Palm Civet,11,6.77,2.107,positive
+Asiatic Golden Cat,Porcupine sp.,2,3.38,-0.864,negative
+Asiatic Golden Cat,Civet sp.,8,6.2,0.837,positive
+Asiatic Golden Cat,Monkey sp.,0,1.32,-1.34,negative
+Asiatic Golden Cat,Mongoose sp.,1,3.38,-1.509,negative
+Asiatic Golden Cat,Asiatic Water Buffalo,0,1.32,-1.267,negative
+Asiatic Golden Cat,Capped Langur,0,0.94,-1.116,negative
+Bird sp.,Squirrel sp.,11,7.07,2.343,positive
+Bird sp.,Domestic Animal,10,7.07,1.761,positive
+Bird sp.,Himalayan Palm Civet,20,19.57,0.178,positive
+Bird sp.,Porcupine sp.,16,9.79,3.318,positive
+Bird sp.,Civet sp.,30,17.94,4.788,positive
+Bird sp.,Monkey sp.,6,3.81,1.721,positive
+Bird sp.,Mongoose sp.,16,9.79,3.165,positive
+Bird sp.,Asiatic Water Buffalo,6,3.81,1.708,positive
+Bird sp.,Capped Langur,5,2.72,2.012,positive
+Squirrel sp.,Domestic Animal,1,1.13,-0.12,negative
+Squirrel sp.,Himalayan Palm Civet,5,3.14,1.3,positive
+Squirrel sp.,Porcupine sp.,2,1.57,0.384,positive
+Squirrel sp.,Civet sp.,3,2.88,0.033,positive
+Squirrel sp.,Monkey sp.,2,0.61,1.907,positive
+Squirrel sp.,Mongoose sp.,2,1.57,0.422,positive
+Squirrel sp.,Asiatic Water Buffalo,1,0.61,0.491,positive
+Squirrel sp.,Capped Langur,0,0.44,-0.739,negative
+Domestic Animal,Himalayan Palm Civet,5,3.14,1.368,positive
+Domestic Animal,Porcupine sp.,1,1.57,-0.468,negative
+Domestic Animal,Civet sp.,3,2.88,0.071,positive
+Domestic Animal,Monkey sp.,0,0.61,-0.865,negative
+Domestic Animal,Mongoose sp.,0,1.57,-1.377,negative
+Domestic Animal,Asiatic Water Buffalo,0,0.61,-0.854,negative
+Domestic Animal,Capped Langur,0,0.44,-0.692,negative
+Himalayan Palm Civet,Porcupine sp.,2,4.35,-1.338,negative
+Himalayan Palm Civet,Civet sp.,0,7.97,-3.595,negative
+Himalayan Palm Civet,Monkey sp.,1,1.69,-0.672,negative
+Himalayan Palm Civet,Mongoose sp.,1,4.35,-1.958,negative
+Himalayan Palm Civet,Asiatic Water Buffalo,0,1.69,-1.491,negative
+Himalayan Palm Civet,Capped Langur,0,1.21,-1.335,negative
+Porcupine sp.,Civet sp.,12,3.99,4.674,positive
+Porcupine sp.,Monkey sp.,4,0.85,3.596,positive
+Porcupine sp.,Mongoose sp.,9,2.17,5.16,positive
+Porcupine sp.,Asiatic Water Buffalo,0,0.85,-1.027,negative
+Porcupine sp.,Capped Langur,0,0.6,-0.871,negative
+Civet sp.,Monkey sp.,3,1.55,1.303,positive
+Civet sp.,Mongoose sp.,13,3.99,5.496,positive
+Civet sp.,Asiatic Water Buffalo,1,1.55,-0.533,negative
+Civet sp.,Capped Langur,3,1.11,2.013,positive
+Monkey sp.,Mongoose sp.,4,0.85,3.804,positive
+Monkey sp.,Asiatic Water Buffalo,1,0.33,1.116,positive
+Monkey sp.,Capped Langur,0,0.23,-0.509,negative
+Mongoose sp.,Asiatic Water Buffalo,1,0.85,0.189,positive
+Mongoose sp.,Capped Langur,1,0.6,0.567,positive
+Asiatic Water Buffalo,Capped Langur,0,0.23,-0.536,negative

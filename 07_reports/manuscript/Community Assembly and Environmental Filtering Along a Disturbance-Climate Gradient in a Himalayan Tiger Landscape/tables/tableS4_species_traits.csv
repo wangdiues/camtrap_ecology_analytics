@@ -1,0 +1,8 @@
+Species,body_mass_log,body_length,diet_breadth,habitat_breadth,activity_pattern,longevity,reproductive_rate,social_structure,dispersal_ability,conservation_concern
+Barking Deer,3.5,1.2,0.6,0.8,1,15,0.8,1,0.7,0
+Sambar Deer,4.2,1.8,0.7,0.9,1,20,0.6,2,0.8,0
+Gaur,5.1,2.5,0.4,0.3,1,25,0.3,2,0.5,1
+Elephant,3.2,1,0.8,0.7,2,12,1.2,1,0.9,0
+Human,2.8,0.6,0.9,0.9,3,8,2,1,0.9,0
+Bird,4.5,2,0.3,0.2,3,12,0.4,1,0.3,2
+Wild Boar,3,0.9,0.7,0.8,1,10,1.5,1,0.8,0

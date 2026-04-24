@@ -1,0 +1,18 @@
+services:
+  analytics:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: camtrap_ecology_analytics:latest
+    container_name: camtrap_analytics
+    # Mount data and results so outputs persist on the host
+    volumes:
+      - ./02_data:/project/02_data:ro          # raw + interim data (read-only)
+      - ./08_results:/project/08_results        # pipeline outputs (writable)
+      - ./07_reports:/project/07_reports        # reports (writable)
+      - ./logs:/project/logs                    # log files (writable)
+    environment:
+      - R_LIBS_USER=/project/renv/library/linux/R-4.4/x86_64-pc-linux-gnu
+    # Override CMD to run a specific stage:
+    #   docker compose run analytics Rscript run_stage.R phase3
+    command: Rscript run_all.R

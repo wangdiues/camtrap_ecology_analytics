@@ -1,0 +1,21 @@
+lulc_class,guild,mean_RAI,n_records,n_stations
+Agriculture Land,Carnivore,2.6344878408253503,5,2
+Agriculture Land,Primate,1.0869565217391304,1,1
+Agriculture Land,Rodent,1.0869565217391304,1,1
+Agriculture Land,Ungulate,3.4714180440046323,7,2
+Forests,Bird,3.6395429734920715,93,44
+Forests,Carnivore,8.988803431482909,491,130
+Forests,Pangolin,2.378602365483925,3,3
+Forests,Primate,3.6489873887481727,41,35
+Forests,Reptile,13.746088794381663,8,8
+Forests,Rodent,60.32481276918111,39,39
+Forests,Ungulate,35.446165066282454,502,136
+Sandy Bank,Ungulate,22.22222222222222,2,1
+Shrubs,Carnivore,3.668478260869565,8,1
+Shrubs,Pangolin,1.0869565217391304,1,1
+Shrubs,Rodent,8.695652173913043,1,1
+Shrubs,Ungulate,27.17391304347826,5,1
+Water Bodies,Bird,18.29268292682927,2,1
+Water Bodies,Carnivore,42.004918693475766,32,9
+Water Bodies,Primate,64.98578784532803,5,5
+Water Bodies,Ungulate,1024.805756303766,38,9

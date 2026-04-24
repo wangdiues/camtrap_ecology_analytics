@@ -1,0 +1,6 @@
+Species,GOF_pvalue,Chat,Adequate_Fit
+Barking Deer,0.915,0.978,TRUE
+Sambar Deer,0.868,0.962,TRUE
+Gaur,0.87,0.949,TRUE
+Elephant,0.704,0.972,TRUE
+Human,0.414,1.006,TRUE

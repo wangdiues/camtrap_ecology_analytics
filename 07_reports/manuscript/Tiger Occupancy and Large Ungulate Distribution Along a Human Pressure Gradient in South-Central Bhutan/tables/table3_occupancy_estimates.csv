@@ -1,0 +1,6 @@
+Species,Occupancy_Probability,Occupancy_SE,Detection_Probability,Detection_SE
+Barking Deer,0.973,0.013,0.147,0.005
+Sambar Deer,0.759,0.079,0.133,0.006
+Gaur,0.705,0.075,0.123,0.006
+Elephant,0.619,0.059,0.101,0.006
+Human,1,0.001,0.083,0.005
